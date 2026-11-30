@@ -1,0 +1,1086 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Multiphase Chemistry Cheat Sheet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;1,400&display=swap">
+<style>
+/* Layout: one phase-coded schematic up top, then dense multi-column reference panels; three live calculators span the full width. */
+:root{
+  --bg:#f1f4f8; --panel:#ffffff; --sunk:#e8edf3; --ink:#13202d; --ink2:#44566a; --mute:#6e7f92; --line:#d3dbe5;
+  --gas:#6a5fc4; --int:#0b8f84; --aq:#1c68c9; --sol:#a9701b; --pho:#c8452a;
+  --gas-t:#eceafa; --int-t:#dcf3f0; --aq-t:#e2eefb; --sol-t:#f6ecd9; --pho-t:#fbe6e0;
+  --s1:#1c68c9; --s2:#c8452a; --s3:#7a4fc0; --s4:#0b8f84;
+  --shadow:0 10px 30px rgba(19,32,45,.16);
+  --f-d:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
+  --f-b:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-m:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-e:"STIX Two Text","Cambria Math",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0c151f; --panel:#131f2b; --sunk:#0f1a25; --ink:#e7eef5; --ink2:#aebccb; --mute:#8091a4; --line:#27384a;
+  --gas:#a79ff2; --int:#3fcfc1; --aq:#63abf7; --sol:#e0a850; --pho:#f4805f;
+  --gas-t:#221f45; --int-t:#0f3532; --aq-t:#13304f; --sol-t:#3a2c12; --pho-t:#44201a;
+  --s1:#4a93e6; --s2:#e36a4a; --s3:#9274dc; --s4:#1fa193;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0c151f; --panel:#131f2b; --sunk:#0f1a25; --ink:#e7eef5; --ink2:#aebccb; --mute:#8091a4; --line:#27384a;
+  --gas:#a79ff2; --int:#3fcfc1; --aq:#63abf7; --sol:#e0a850; --pho:#f4805f;
+  --gas-t:#221f45; --int-t:#0f3532; --aq-t:#13304f; --sol-t:#3a2c12; --pho-t:#44201a;
+  --s1:#4a93e6; --s2:#e36a4a; --s3:#9274dc; --s4:#1fa193;
+  --shadow:0 10px 30px rgba(0,0,0,.5); color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--f-b);margin:0}
+.wrap{max-width:1320px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-d);text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;font-weight:700;letter-spacing:-.02em}
+h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+p{margin:0}
+a{color:var(--aq)}
+header.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:20px}
+.lede{color:var(--ink2);max-width:62ch;margin-top:10px;font-size:15px}
+.eyebrow{font:500 11px/1 var(--f-m);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.legend{display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--ink2)}
+.legend .row{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.ph{display:inline-flex;align-items:center;justify-content:center;font:500 10.5px/1 var(--f-m);padding:3px 6px;border-radius:4px;letter-spacing:.04em}
+.ph.g{background:var(--gas-t);color:var(--gas)} .ph.i{background:var(--int-t);color:var(--int)}
+.ph.a{background:var(--aq-t);color:var(--aq)} .ph.s{background:var(--sol-t);color:var(--sol)} .ph.x{background:var(--pho-t);color:var(--pho)}
+.pill{font:500 10px/1 var(--f-m);padding:3px 6px;border-radius:99px;border:1px solid var(--line);color:var(--mute);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+nav.jump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 22px}
+nav.jump a{font:500 12px/1 var(--f-m);text-decoration:none;color:var(--ink2);padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+nav.jump a:hover,nav.jump a:focus-visible{border-color:var(--aq);color:var(--aq)}
+section{margin-top:34px}
+.sec-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.sec-h span{color:var(--mute);font-size:13px}
+.cols{columns:340px 3;column-gap:16px}
+.p{break-inside:avoid;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.wide{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.p p,.wide p{color:var(--ink2);font-size:13px}
+.note{font-size:12px;color:var(--mute)}
+ul.fx{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+ul.fx li{display:flex;gap:8px;justify-content:space-between;align-items:baseline;border-bottom:1px dashed var(--line);padding-bottom:5px}
+ul.fx li:last-child{border-bottom:0;padding-bottom:0}
+ul.fx li>span:first-child{color:var(--ink2);min-width:0}
+ul.fx li>span:last-child{font-family:var(--f-m);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+ul.rx{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-family:var(--f-e);font-size:15px}
+ul.rx li{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+ul.rx li em{font:normal 11px var(--f-m);color:var(--mute);white-space:nowrap}
+.eq{font-family:var(--f-e);font-size:16px;line-height:1.5;background:var(--sunk);border-radius:6px;padding:8px 10px;overflow-x:auto;white-space:nowrap}
+.eq i{font-style:italic}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.25}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .25em}.fr>span:last-child{padding:0 .25em}
+.tt{border-bottom:1.5px dotted var(--aq);cursor:help;color:inherit}
+.tt:hover,.tt:focus-visible{background:var(--aq-t);outline:none}
+[data-k]{cursor:help}
+[data-k]:focus-visible{outline:2px solid var(--aq);outline-offset:2px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{font:500 10.5px/1.2 var(--f-m);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:baseline}
+td.n,th.n{text-align:right;font-family:var(--f-m);font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr[data-k]:hover,tbody tr[data-k]:focus-visible{background:var(--aq-t)}
+tbody tr:last-child td{border-bottom:0}
+td.f{font-family:var(--f-e);font-size:14.5px;white-space:nowrap}
+/* hero */
+.hero{display:flex;flex-direction:column}
+.hero2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.hero figure{max-width:900px;margin:0 auto;width:100%}
+figure{margin:0}
+figcaption{font-size:12px;color:var(--mute);margin-top:6px}
+svg{max-width:100%;height:auto;display:block}
+svg text{font-family:var(--f-b);fill:var(--ink)}
+svg .m{fill:var(--mute)} svg .mono{font-family:var(--f-m)}
+.hs circle.b{stroke:var(--panel);stroke-width:2}
+.hs text.nb{fill:var(--panel);font:600 12px var(--f-m)}
+.hs:hover circle.b,.hs:focus-visible circle.b{stroke:var(--ink)}
+.hs:focus-visible{outline:none}
+.hs text.lb{font-size:12.5px;font-weight:500}
+/* widgets */
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 18px}
+.ctl label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink2);min-width:0}
+.ctl label b{font:500 12px var(--f-m);color:var(--ink);font-variant-numeric:tabular-nums}
+.ctl input[type=range]{width:100%;accent-color:var(--aq)}
+.ctl select,.ctl input[type=number]{font:13px var(--f-m);padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:100%}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+button.pre{font:500 12px var(--f-m);padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink2);cursor:pointer}
+button.pre:hover,button.pre:focus-visible{border-color:var(--aq);color:var(--aq)}
+.lg{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
+.lg i{display:inline-block;width:18px;height:0;border-top:2.5px solid;vertical-align:middle;margin-right:6px}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.out{background:var(--sunk);border-radius:6px;padding:8px 10px;min-width:0}
+.out span{display:block;font-size:11px;color:var(--mute)}
+.out b{font:500 14px var(--f-m);font-variant-numeric:tabular-nums}
+.rbar{display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden}
+.rbar div{min-width:2px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+/* small graphics */
+.ladder{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+.ladder .st{flex:1 1 150px;border-radius:8px;padding:8px 10px;font-size:12px;min-width:0}
+.ladder .st b{display:block;font:500 10.5px var(--f-m);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.phs{position:relative;display:grid;grid-template-columns:118px minmax(0,1fr);gap:5px 8px;font-size:12px;align-items:center}
+.phs .trk{position:relative;height:16px;background:var(--sunk);border-radius:3px}
+.phs .trk i{position:absolute;top:0;bottom:0;border-radius:3px}
+.phs .ax{position:relative;height:16px;font:10.5px var(--f-m);color:var(--mute)}
+.phs .ax span{position:absolute;transform:translateX(-50%)}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.tl div{border-top:3px solid var(--ink);padding-top:6px;font-size:12px;color:var(--ink2)}
+.tl b{display:block;font:500 12px var(--f-m);color:var(--ink)}
+.refs{columns:420px 2;column-gap:28px;margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--ink2)}
+.refs li{break-inside:avoid;margin:0 0 7px;padding-left:2.6em;text-indent:-2.6em;overflow-wrap:anywhere}
+.refs li b{font:500 11px var(--f-m);color:var(--mute);display:inline-block;width:2.6em;text-indent:0}
+.refs a{text-decoration:none}.refs a:hover{text-decoration:underline}
+/* tooltip */
+#tip{position:fixed;z-index:50;max-width:min(380px,calc(100vw - 16px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:12px 14px;font-size:12.5px;line-height:1.45;pointer-events:none;display:flex;flex-direction:column;gap:7px}
+#tip h4{margin:0;font:700 14px/1.2 var(--f-d);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#tip .eq{font-size:15px;padding:6px 8px;white-space:normal}
+#tip .ref{color:var(--mute);font-size:11px}
+#tip p{color:var(--ink2)}
+#tip table{font-size:12px} #tip td{padding:2px 6px 2px 0;border:0}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:6px;max-width:95ch}
+@media (max-width:860px){header.top,.hero2,.split{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.tt,nav.jump a,button.pre{transition:background .12s,border-color .12s,color .12s}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="eyebrow">Troposphere · gas ⇌ interface ⇌ aqueous ⇌ solid · 298 K unless noted</div>
+    <h1>Atmospheric Multiphase Chemistry Cheat Sheet</h1>
+    <p class="lede">Equations, constants and rules of thumb for moving a molecule from the gas phase through the interface into cloud water and deliquesced particles, and for what happens to it there. Built around the ChemTexts lecture text by Scheres Firak, Schaefer, Mujahid and Herrmann (2026), in the spirit of the Jimenez group cheat sheet.</p>
+  </div>
+  <div class="legend">
+    <div class="row"><span class="ph g">G</span> gas <span class="ph i">I</span> interface <span class="ph a">AQ</span> aqueous bulk <span class="ph s">S</span> solid / particle core <span class="ph x">hν</span> photochemistry</div>
+    <div class="row"><span><span class="tt" data-k="howto" tabindex="0">Dotted terms</span>, table rows, chart marks and diagram nodes open a card on hover (tap on a touch screen, Tab on a keyboard) and close when the pointer leaves.</span></div>
+    <div class="row"><span class="pill">debated</span> <span>marks numbers or mechanisms the literature has not settled.</span></div>
+  </div>
+</header>
+
+<nav class="jump" aria-label="Sections">
+  <a href="#system">System</a><a href="#units">Units</a><a href="#transfer">Phase transfer</a><a href="#thermo">pH &amp; non-ideality</a><a href="#oxidants">Oxidants</a><a href="#sulfur">Sulfur</a><a href="#nitrogen">Nitrogen</a><a href="#organics">Organics</a><a href="#interface">Interface</a><a href="#particles">Particles</a><a href="#models">Models</a><a href="#sources">Sources</a>
+</nav>
+
+<!-- ============ SYSTEM ============ -->
+<section id="system" style="margin-top:0">
+<div class="hero">
+  <div class="wide">
+    <h3>One droplet, six coupled steps</h3>
+    <figure>
+    <svg viewBox="0 0 760 430" role="img" aria-label="A trace gas diffuses to a droplet, accommodates at the interface, dissolves, diffuses and reacts in the bulk or reacts at the interface itself. Light, transition metals, acid-base equilibria and a solid core modify each step.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+      </defs>
+      <!-- droplet -->
+      <circle cx="480" cy="218" r="188" fill="var(--int-t)" stroke="var(--int)" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <circle cx="480" cy="218" r="168" fill="var(--aq-t)" stroke="var(--aq)" stroke-width="1.5"/>
+      <text x="480" y="24" text-anchor="middle" class="mono" font-size="11" fill="var(--int)" style="fill:var(--int)">interface · 3–10 Å</text>
+      <text x="480" y="78" text-anchor="middle" class="mono" font-size="11" style="fill:var(--aq)">aqueous bulk</text>
+      <text x="92" y="30" class="mono" font-size="11" style="fill:var(--gas)">gas phase</text>
+      <!-- solid core -->
+      <g class="hs" data-k="core" tabindex="0">
+        <path d="M545 262l34-10 26 20 4 34-28 22-36-8-16-30z" fill="var(--sol-t)" stroke="var(--sol)" stroke-width="1.5"/>
+        <text x="575" y="296" text-anchor="middle" class="lb" style="fill:var(--sol)">dust / soot</text>
+      </g>
+      <!-- arrows -->
+      <g style="color:var(--gas)" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M70 178H276" marker-end="url(#ah)"/>
+        <path d="M288 268C240 300 190 306 120 300" marker-end="url(#ah)"/>
+      </g>
+      <g style="color:var(--int)" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M296 178H328" marker-end="url(#ah)"/>
+        <path d="M352 366A188 188 0 0 0 420 398" marker-end="url(#ah)"/>
+      </g>
+      <g style="color:var(--aq)" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M338 178H420" marker-end="url(#ah)"/>
+        <path d="M452 190C470 160 505 160 520 186" marker-end="url(#ah)"/>
+        <path d="M612 150L668 96" marker-end="url(#ah)"/>
+        <path d="M418 262h36" marker-end="url(#ah)" marker-start="url(#ah)"/>
+        <path d="M474 318a22 22 0 1 1 30 0" marker-end="url(#ah)"/>
+      </g>
+      <g style="color:var(--pho)" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M250 60L372 128" marker-end="url(#ah)"/>
+      </g>
+      <circle cx="228" cy="48" r="16" fill="var(--pho-t)" stroke="var(--pho)" stroke-width="1.5"/>
+      <!-- molecules -->
+      <g fill="var(--gas)"><circle cx="60" cy="178" r="5"/><circle cx="120" cy="120" r="4"/><circle cx="170" cy="240" r="4"/><circle cx="98" cy="356" r="4"/><circle cx="200" cy="380" r="4"/></g>
+      <!-- hotspots -->
+      <g class="hs" data-k="gdiff" tabindex="0"><circle class="b" cx="172" cy="178" r="13" fill="var(--gas)"/><text class="nb" x="172" y="182.5" text-anchor="middle">1</text><text class="lb" x="172" y="158" text-anchor="middle">gas diffusion  Γ<tspan baseline-shift="sub" font-size="9">g</tspan></text></g>
+      <g class="hs" data-k="acc" tabindex="0"><circle class="b" cx="300" cy="178" r="13" fill="var(--int)"/><text class="nb" x="300" y="182.5" text-anchor="middle">2</text><text class="lb" x="300" y="148" text-anchor="middle">α</text></g>
+      <g class="hs" data-k="des" tabindex="0"><rect x="150" y="312" width="92" height="22" rx="11" fill="var(--panel)" stroke="var(--gas)" stroke-width="1.5"/><text class="lb" x="196" y="327.5" text-anchor="middle">desorption</text></g>
+      <g class="hs" data-k="bdiff" tabindex="0"><circle class="b" cx="380" cy="178" r="13" fill="var(--aq)"/><text class="nb" x="380" y="182.5" text-anchor="middle">3</text><text class="lb" x="382" y="158" text-anchor="middle">diffusion  Γ<tspan baseline-shift="sub" font-size="9">sol</tspan></text></g>
+      <g class="hs" data-k="henry" tabindex="0"><circle class="b" cx="436" cy="262" r="13" fill="var(--aq)"/><text class="nb" x="436" y="266.5" text-anchor="middle">4</text><text class="lb" x="436" y="244" text-anchor="middle">A(g) ⇌ A(aq)</text><text class="lb" x="372" y="266" text-anchor="middle" style="fill:var(--ink2)">Henry</text></g>
+      <g class="hs" data-k="brxn" tabindex="0"><circle class="b" cx="486" cy="160" r="13" fill="var(--aq)"/><text class="nb" x="486" y="164.5" text-anchor="middle">5</text><text class="lb" x="486" y="130" text-anchor="middle">A + •OH → P   Γ<tspan baseline-shift="sub" font-size="9">rxn</tspan></text></g>
+      <g class="hs" data-k="irxn" tabindex="0"><circle class="b" cx="384" cy="386" r="13" fill="var(--int)"/><text class="nb" x="384" y="390.5" text-anchor="middle">6</text><text class="lb" x="290" y="412" text-anchor="middle">interfacial reaction  Γ<tspan baseline-shift="sub" font-size="9">s</tspan></text></g>
+      <g class="hs" data-k="photo" tabindex="0"><circle cx="228" cy="48" r="20" fill="transparent"/><text class="lb" x="228" y="52.5" text-anchor="middle" style="fill:var(--pho)">hν</text><text class="lb" x="342" y="66" text-anchor="middle">photolysis, ³PS*</text></g>
+      <g class="hs" data-k="tmi" tabindex="0"><rect x="430" y="322" width="118" height="24" rx="12" fill="var(--panel)" stroke="var(--aq)" stroke-width="1.5"/><text class="lb" x="489" y="338.5" text-anchor="middle">Fe(II) ⇌ Fe(III)</text></g>
+      <g class="hs" data-k="ab" tabindex="0"><rect x="536" y="196" width="104" height="24" rx="12" fill="var(--panel)" stroke="var(--aq)" stroke-width="1.5"/><text class="lb" x="588" y="212.5" text-anchor="middle">HA ⇌ H⁺ + A⁻</text></g>
+      <g class="hs" data-k="out" tabindex="0"><rect x="646" y="64" width="104" height="24" rx="12" fill="var(--panel)" stroke="var(--aq)" stroke-width="1.5"/><text class="lb" x="698" y="80.5" text-anchor="middle">products out</text></g>
+      <g class="hs" data-k="h2o" tabindex="0"><rect x="20" y="388" width="124" height="24" rx="12" fill="var(--panel)" stroke="var(--gas)" stroke-width="1.5"/><text class="lb" x="82" y="404.5" text-anchor="middle">H₂O(g) ⇌ LWC</text></g>
+    </svg>
+    <figcaption>Steps 1–6 follow the resistance picture of trace-gas uptake. Hover a node for its equation, time scale and typical numbers.</figcaption>
+    </figure>
+    <div class="eq" data-e="resist"></div>
+    <p class="note">Resistances in series: gas diffusion, then accommodation, then reaction and solubility acting in parallel (Eq. 7 of the lecture text).</p>
+  </div>
+  <div class="hero2">
+    <div class="p">
+      <h3>Where the water is <span class="ph a">AQ</span></h3>
+      <div class="tw"><table id="t-comp"></table></div>
+      <p class="note">Ranges are typical, not limits. Hover a row for what the regime means for chemistry.</p>
+    </div>
+    <div class="p">
+      <h3>How much interface there is <span class="ph i">I</span></h3>
+      <ul class="fx" id="l-scale"></ul>
+      <p class="note">Order-of-magnitude estimates from the lecture text (Sect. "Chemistry at the water–air interface").</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============ UNITS ============ -->
+<section id="units">
+<div class="sec-h"><h2>Units and conversions</h2><span>the arithmetic that goes wrong most often</span></div>
+<div class="cols">
+  <div class="p"><h3>Gas phase <span class="ph g">G</span></h3><ul class="fx" id="l-gas"></ul></div>
+  <div class="p"><h3>Liquid water content <span class="ph a">AQ</span></h3><ul class="fx" id="l-lwc"></ul><div class="eq" data-e="aq2gas"></div></div>
+  <div class="p"><h3>Henry's law units <span class="ph g">G</span><span class="ph a">AQ</span></h3><ul class="fx" id="l-hunit"></ul><p class="note">Check which direction a source defines: solubility (<i>H</i> = <i>c</i>/<i>p</i>, used here) or volatility (<i>K</i> = <i>p</i>/<i>c</i>).</p></div>
+  <div class="p"><h3>Rate constants across phases</h3><ul class="fx" id="l-kunit"></ul></div>
+  <div class="p"><h3>Constants and transport</h3><ul class="fx" id="l-const"></ul></div>
+  <div class="p"><h3>Aerosol water molality <span class="ph a">AQ</span></h3><div class="eq" data-e="molal"></div><p>10 µg m⁻³ sulfate (96 g mol⁻¹) in 20 µg m⁻³ of particle water is 5.2 mol kg⁻¹. The same sulfate in a 0.3 g m⁻³ cloud is 0.35 mM. This factor of ~10⁴ is why <span class="tt" data-k="ionic" tabindex="0">ionic strength</span> separates aerosol chemistry from cloud chemistry.</p></div>
+</div>
+</section>
+
+<!-- ============ TRANSFER ============ -->
+<section id="transfer">
+<div class="sec-h"><h2>Phase transfer</h2><span>equilibrium first, then how fast it is reached</span></div>
+<div class="wide">
+  <h3>Partitioning explorer <span class="ph g">G</span><span class="ph a">AQ</span></h3>
+  <p>Fraction of a species that sits in the aqueous phase at Henry equilibrium, <i>ε</i><sub>aq</sub> = <i>H*RTL</i> / (1 + <i>H*RTL</i>). Move the liquid water content from particle water to cloud, change pH, and watch which species cross over.</p>
+  <div class="ctl">
+    <label>Liquid water content <b id="o-lwc"></b><input type="range" id="i-lwc" min="-6" max="0.5" step="0.05" value="-0.52"></label>
+    <label>pH <b id="o-ph"></b><input type="range" id="i-ph" min="0" max="8" step="0.1" value="4.5"></label>
+    <label>Temperature <b id="o-T"></b><input type="range" id="i-T" min="258" max="308" step="1" value="298"></label>
+    <div class="presets" aria-label="Presets"><button class="pre" data-l="-4.52" data-p="2">Particle water 30 µg m⁻³</button><button class="pre" data-l="-1.3" data-p="4">Fog 0.05 g m⁻³</button><button class="pre" data-l="-0.52" data-p="4.5">Cloud 0.3 g m⁻³</button></div>
+  </div>
+  <figure><svg id="c-part" viewBox="0 0 760 330" role="img" aria-label="Aqueous fraction versus effective Henry constant for about 25 atmospheric species."></svg>
+  <figcaption id="cap-part"></figcaption></figure>
+</div>
+<div class="cols">
+  <div class="p"><h3>Henry equilibrium</h3>
+    <div class="eq" data-e="henry"></div><div class="eq" data-e="heff"></div><div class="eq" data-e="eps"></div><div class="eq" data-e="hT"></div>
+    <p>Half of a species is dissolved when <i>H*</i> = 1/(<i>RTL</i>): about 1.4×10⁵ M atm⁻¹ in a 0.3 g m⁻³ cloud and 1.4×10⁹ M atm⁻¹ in 30 µg m⁻³ of particle water.</p></div>
+  <div class="p"><h3>Henry constants, 298 K</h3>
+    <div class="tw"><table id="t-henry"></table></div>
+    <p class="note">Rounded values after the Sander compilation and the sources named in each card. <i>B</i> = d ln <i>H</i>/d(1/<i>T</i>) = −Δ<sub>sol</sub><i>H</i>/<i>R</i>.</p></div>
+  <div class="p"><h3>Mass transfer (Schwartz)</h3>
+    <div class="eq" data-e="kt"></div><div class="eq" data-e="schw"></div>
+    <p><span class="tt" data-k="kt" tabindex="0"><i>k</i><sub>t</sub></span> lumps gas-phase diffusion and interfacial transfer into one first-order coefficient. This is the form used in CAPRAM/SPACCIM and most cloud chemistry models.</p></div>
+  <div class="p"><h3>Uptake coefficient</h3>
+    <div class="eq" data-e="gamma"></div><div class="eq" data-e="grxn"></div><div class="eq" data-e="khet"></div>
+    <p><i>γ</i> is the net loss probability per collision. <span class="tt" data-k="alpha" tabindex="0"><i>α</i></span> is its upper limit. The <span class="tt" data-k="rdl" tabindex="0">reacto-diffusive length</span> <i>l</i> decides between surface-shell and whole-volume reaction.</p></div>
+  <div class="p"><h3>Accommodation and uptake, typical</h3>
+    <div class="tw"><table id="t-alpha"></table></div>
+    <p class="note">Single values are those in the CAPRAM 4.0 data file. Laboratory ranges are in the cards.</p></div>
+  <div class="p"><h3>Organic gas–particle partitioning <span class="ph g">G</span><span class="ph s">S</span></h3>
+    <div class="eq" data-e="pankow"></div>
+    <p><span class="tt" data-k="pankow" tabindex="0">Absorptive (Pankow) partitioning</span> assumes instant equilibrium with an organic phase. The <span class="tt" data-k="vbs" tabindex="0">volatility basis set</span> bins <i>C*</i> by decades. Neither includes water, ions or diffusion limits. For those use Henry partitioning or a layered kinetic model.</p></div>
+</div>
+<div class="wide">
+  <h3>Uptake and time-scale calculator <span class="ph g">G</span><span class="ph i">I</span><span class="ph a">AQ</span></h3>
+  <p>Which step limits uptake? Pick a gas, a particle radius and a first-order aqueous loss rate <i>k</i><sup>I</sup>. The bar splits 1/<i>γ</i> into its three resistances.</p>
+  <div class="split">
+    <div class="ctl" style="align-content:start">
+      <label>Species preset<select id="u-sp"></select></label>
+      <label>Radius <b id="o-r"></b><input type="range" id="u-r" min="-2" max="2" step="0.05" value="1"></label>
+      <label>Aqueous loss rate <i>k</i><sup>I</sup> <b id="o-k"></b><input type="range" id="u-k" min="-3" max="8" step="0.1" value="2"></label>
+      <label>Mass accommodation <i>α</i> <b id="o-a"></b><input type="range" id="u-a" min="-4" max="0" step="0.01" value="-1"></label>
+      <label><i>H*</i> (M atm⁻¹) <b id="o-h"></b><input type="range" id="u-h" min="-3" max="9" step="0.01" value="-1.96"></label>
+      <label>Molar mass (g mol⁻¹)<input type="number" id="u-m" min="2" max="500" step="1" value="48"></label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+      <div class="rbar" id="u-bar" role="img" aria-label="Share of each resistance in 1/γ"></div>
+      <div class="lg" id="u-lg"></div>
+      <div class="outs" id="u-out"></div>
+      <p class="note" id="u-txt"></p>
+    </div>
+  </div>
+  <p class="note">Assumes 298 K, <i>D</i><sub>g</sub> = 0.15 cm² s⁻¹, <i>D</i><sub>aq</sub> = 2×10⁻⁵ cm² s⁻¹, steady state (Γ<sub>sol</sub> → 0), continuum gas diffusion, and no surface reaction.</p>
+</div>
+</section>
+
+<!-- ============ THERMO ============ -->
+<section id="thermo">
+<div class="sec-h"><h2>Acidity, ionic strength and water</h2><span>what makes particle water a different solvent</span></div>
+<div class="cols">
+  <div class="p"><h3>pH by regime <span class="pill">approximate</span></h3>
+    <div class="phs" id="g-ph"></div>
+    <p class="note">Particle ranges read from Fig. 4 of the lecture text (after Pye et al. 2020). Particle pH is modelled, not measured.</p></div>
+  <div class="p"><h3>Acid dissociation, 298 K</h3><div class="tw"><table id="t-pka"></table></div></div>
+  <div class="p"><h3>What sets particle pH</h3>
+    <ul class="fx" id="l-phdrv"></ul>
+    <p>The gas–particle ratios of <span class="tt" data-k="nh3part" tabindex="0">NH₃/NH₄⁺</span> and <span class="tt" data-k="hno3part" tabindex="0">HNO₃/NO₃⁻</span> are the practical pH meters of particle water, read through a thermodynamic model such as <span class="tt" data-k="isor" tabindex="0">ISORROPIA or E-AIM</span>.</p></div>
+  <div class="p"><h3>Ionic strength and activity <span class="ph a">AQ</span></h3>
+    <div class="eq" data-e="ionic"></div><div class="eq" data-e="dh"></div><div class="eq" data-e="davies"></div>
+    <p>Seawater is about 0.6 M. Deliquesced particles often exceed 10 M, far beyond <span class="tt" data-k="dh" tabindex="0">Debye–Hückel</span> and <span class="tt" data-k="davies" tabindex="0">Davies</span>. Use <span class="tt" data-k="aiomfac" tabindex="0">Pitzer or AIOMFAC</span> there.</p></div>
+  <div class="p"><h3>Kinetic salt effects <span class="ph a">AQ</span></h3>
+    <div class="eq" data-e="salt"></div><div class="eq" data-e="setsch"></div>
+    <p>Ion–ion rates follow the <span class="tt" data-k="salt" tabindex="0">Brønsted–Bjerrum</span> relation at low <i>I</i>. Gas solubility follows <span class="tt" data-k="setsch" tabindex="0">Setschenow</span>. In a non-ideal SPACCIM run, Fenton chemistry was suppressed by about <span class="tt" data-k="fe70" tabindex="0">70 %</span> relative to the ideal solution.</p></div>
+  <div class="p"><h3>Water uptake and phase state <span class="ph g">G</span><span class="ph a">AQ</span></h3>
+    <div class="eq" data-e="kohler"></div>
+    <ul class="fx" id="l-hyg"></ul>
+    <p><span class="tt" data-k="kappa" tabindex="0">κ</span> sets how much water a dry particle holds below saturation. <span class="tt" data-k="drh" tabindex="0">Deliquescence and efflorescence</span> give hysteresis, so LWC depends on RH history.</p></div>
+</div>
+</section>
+
+<!-- ============ OXIDANTS ============ -->
+<section id="oxidants">
+<div class="sec-h"><h2>Oxidants and radicals in water</h2><span>sources, levels, and how fast they react</span></div>
+<div class="cols">
+  <div class="p"><h3>Aqueous •OH sources <span class="ph x">hν</span><span class="ph a">AQ</span></h3><div class="tw"><table id="t-ohsrc"></table></div>
+    <p class="note">In clouds, uptake from the gas phase and H₂O₂ photolysis usually lead. In particles, Fenton-type and photosensitised routes gain weight.</p></div>
+  <div class="p"><h3>Typical aqueous levels <span class="pill">order of magnitude</span></h3><div class="tw"><table id="t-conc"></table></div></div>
+  <div class="p"><h3>Rate constants, 298 K (M⁻¹ s⁻¹)</h3><div class="tw"><table id="t-k"></table></div>
+    <p class="note">Diffusion limit in water ≈ 10¹⁰ M⁻¹ s⁻¹. Hover for sources.</p></div>
+  <div class="p"><h3><span>HO<sub>x</sub>–TMI cycling</span> <span class="ph a">AQ</span></h3>
+    <ul class="rx" id="l-tmi"></ul>
+    <p>Cu and Fe convert HO₂/O₂•⁻ into H₂O₂ catalytically and set the Fe(II)/Fe(III) ratio. In cloud water more than 90 % of iron is bound to <span class="tt" data-k="felig" tabindex="0">strong organic ligands</span>, which changes every rate in this list.</p></div>
+  <div class="p"><h3>Fenton: radical or ferryl? <span class="pill">debated</span></h3>
+    <ul class="rx" id="l-fen"></ul>
+    <div class="tw"><table id="t-ferryl"></table></div>
+    <p>Ligands (oxalate, amino acids) and pH above about 5 shift the branching towards <span class="tt" data-k="ferryl" tabindex="0">Fe(IV)=O</span>, a far more selective oxidant than •OH. Table 1 of the lecture text.</p></div>
+  <div class="p"><h3>Photosensitisation <span class="ph x">hν</span><span class="ph a">AQ</span></h3>
+    <ul class="rx" id="l-ps"></ul>
+    <p><span class="tt" data-k="ps" tabindex="0">Photosensitisers</span>: brown carbon, aromatic carbonyls, HULIS, imidazole-2-carboxaldehyde. In organic-rich particles the triplet is mostly quenched by the matrix. Model results put physical deactivation of <span class="tt" data-k="o2s" tabindex="0">¹O₂</span> by water at 97 % of its fate.</p></div>
+</div>
+</section>
+
+<!-- ============ SULFUR ============ -->
+<section id="sulfur">
+<div class="sec-h"><h2>Sulfur</h2><span>S(IV) → S(VI), the oldest multiphase problem</span></div>
+<div class="wide">
+  <h3>S(IV) oxidation rate against pH <span class="ph a">AQ</span></h3>
+  <p>Open system at Henry equilibrium with fixed gas-phase mixing ratios, 298 K, dilute solution. The H₂O₂ path is almost flat in pH. O₃, NO₂ and metal catalysis climb steeply as S(IV) solubility grows.</p>
+  <div class="ctl">
+    <label>SO₂ <b id="o-so2"></b><input type="range" id="s-so2" min="-1" max="2" step="0.05" value="0.7"></label>
+    <label>H₂O₂ <b id="o-h2o2"></b><input type="range" id="s-h2o2" min="-2" max="1" step="0.05" value="0"></label>
+    <label>O₃ <b id="o-o3"></b><input type="range" id="s-o3" min="0" max="2.2" step="0.05" value="1.7"></label>
+    <label>NO₂ <b id="o-no2"></b><input type="range" id="s-no2" min="-1" max="2" step="0.05" value="0"></label>
+    <label>Fe(III) <b id="o-fe"></b><input type="range" id="s-fe" min="-2" max="1.5" step="0.05" value="-0.52"></label>
+    <label>Mn(II) <b id="o-mn"></b><input type="range" id="s-mn" min="-3" max="1" step="0.05" value="-1.52"></label>
+    <label>LWC for % h⁻¹ <b id="o-slwc"></b><input type="range" id="s-lwc" min="-5" max="0.5" step="0.05" value="-0.52"></label>
+  </div>
+  <div class="lg" id="s-lg"></div>
+  <figure><svg id="c-siv" viewBox="0 0 760 340" role="img" aria-label="Aqueous S(IV) oxidation rates by hydrogen peroxide, ozone, nitrogen dioxide and iron-manganese catalysis as a function of pH."></svg>
+  <figcaption>Move over the plot for rates at a given pH. Rate laws and their validity ranges are in the pathway table below. High ionic strength changes all of them. Above about pH 5.5 the O₃ and NO₂ curves exceed what gas-phase supply to a droplet can sustain: rates beyond roughly 100 % SO₂ h⁻¹ are mass-transfer limited in reality. The NO₂ curve uses the Lee and Schwartz constants, the low end of the published range by a factor of 10 to 100.</figcaption></figure>
+</div>
+<div class="cols">
+  <div class="p"><h3>S(IV) equilibria</h3>
+    <ul class="rx" id="l-siv"></ul><div class="eq" data-e="hsiv"></div>
+    <p><i>H*</i>(SO₂) rises from 16.4 to 1524 M atm⁻¹ between pH 3 and 5. HSO₃⁻ dominates from pH 2 to 7.</p></div>
+  <div class="p"><h3>Oxidation pathways</h3><div class="tw"><table id="t-siv"></table></div></div>
+  <div class="p"><h3>Metal catalysis as a radical chain <span class="ph a">AQ</span></h3>
+    <p>CAPRAM has no rate law for "Fe/Mn-catalysed oxidation". It carries the elementary steps, and the catalysis emerges from them. Rate constants in M⁻¹ s⁻¹ at 298 K as in the MCM3.3.1–CAPRAM4.0 file; several steps carry a temperature term there.</p>
+    <div class="tw"><table id="t-chain"></table></div>
+    <p class="note">The Fe(III) + Mn(II) curve in the plot above is the empirical <span class="tt" data-k="empir" tabindex="0">Ibusuki–Takeuchi fit</span>, not this mechanism. The two have not been compared here and need not agree.</p></div>
+  <div class="p"><h3>NO₂ + S(IV) <span class="ph a">AQ</span><span class="ph i">I</span> <span class="pill">debated</span></h3>
+    <ul class="rx" id="l-no2s"></ul>
+    <ul class="fx" id="l-no2k"></ul>
+    <p>Limited by the low solubility of NO₂ and by its need for <span class="tt" data-k="no2ph" tabindex="0">pH above about 5</span>. The first step makes SO₃•⁻, so NO₂ also starts the radical chain; sulfate per NO₂ then exceeds the ½ of the overall equation, with O₂ as the oxidant. <span class="tt" data-k="no2capram" tabindex="0">Not in CAPRAM 4.0</span> as a direct reaction.</p></div>
+  <div class="p"><h3>The missing sulfate <span class="pill">debated</span></h3>
+    <p>Cloud-only mechanisms underpredict sulfate in winter haze. Candidates under discussion:</p>
+    <ul class="fx" id="l-miss"></ul></div>
+  <div class="p"><h3>Hydroxymethanesulfonate <span class="ph a">AQ</span></h3>
+    <ul class="rx" id="l-hms"></ul>
+    <p><span class="tt" data-k="hms" tabindex="0">HMS</span> forms from free (unhydrated) HCHO and S(IV), is stable at low pH and can be misread as sulfate by some instruments. Whether high ionic strength speeds the reaction up or slows it down is not settled.</p></div>
+</div>
+</section>
+
+<!-- ============ NITROGEN ============ -->
+<section id="nitrogen">
+<div class="sec-h"><h2>Nitrogen</h2><span>nitrate, HONO and the night</span></div>
+<div class="cols">
+  <div class="p"><h3><span>NO<sub>x</sub> → nitrate</span></h3><ul class="rx" id="l-n"></ul>
+    <p>Daytime: OH + NO₂. Night and winter: <span class="tt" data-k="n2o5" tabindex="0">N₂O₅ hydrolysis</span> on wet particles, with <span class="tt" data-k="clno2" tabindex="0">ClNO₂</span> as a side product where chloride is present.</p></div>
+  <div class="p"><h3>HONO <span class="ph i">I</span><span class="ph x">hν</span></h3><ul class="rx" id="l-hono"></ul>
+    <p><span class="tt" data-k="hono" tabindex="0">HONO</span> builds up at night on wet surfaces and releases •OH after sunrise. Particulate nitrate photolysis as a daytime source is still disputed.</p></div>
+  <div class="p"><h3>Ammonium salts <span class="ph g">G</span><span class="ph s">S</span></h3><ul class="rx" id="l-nh4"></ul><div class="eq" data-e="kp"></div>
+    <p><span class="tt" data-k="nh4no3" tabindex="0">NH₄NO₃</span> is semi-volatile, and sulfate takes ammonia first. With SO₂ falling faster than NO<sub>x</sub> and NH₃ rising, nitrate is expected to dominate future inorganic particle mass.</p></div>
+</div>
+</section>
+
+<!-- ============ ORGANICS ============ -->
+<section id="organics">
+<div class="sec-h"><h2>Organics</h2><span>from emitted VOC to oxalate</span></div>
+<div class="wide">
+  <h3>The O/C ladder <span class="ph g">G</span><span class="ph a">AQ</span></h3>
+  <div class="ladder" id="g-ladder"></div>
+  <p class="note">Each oxidation step raises polarity and <i>H*</i>. The carbonyl rung is where most carbon crosses into water. After Tilgner and Herrmann (2010), Fig. 3 of the lecture text.</p>
+</div>
+<div class="cols">
+  <div class="p"><h3>Autoxidation and HOM <span class="ph g">G</span></h3>
+    <ul class="rx" id="l-hom"></ul>
+    <p><span class="tt" data-k="hom" tabindex="0">HOM</span> form in seconds when the RO₂ <span class="tt" data-k="hshift" tabindex="0">H-shift</span> outruns bimolecular loss. Products are multifunctional hydroperoxides with very low vapour pressure.</p>
+    <ul class="fx" id="l-ro2"></ul></div>
+  <div class="p"><h3>aqSOA routes <span class="ph a">AQ</span></h3>
+    <ul class="fx" id="l-aqsoa"></ul></div>
+  <div class="p"><h3>Isoprene → IEPOX → particle</h3>
+    <ul class="rx" id="l-iepox"></ul><div class="eq" data-e="iepox"></div>
+    <p><span class="tt" data-k="iepox" tabindex="0">IEPOX</span> ring-opening needs acidity and a nucleophile. It does not happen in the gas phase. A reduced model with only IEPOX and glyoxal uptake already explains most aqueous SOA (<span class="tt" data-k="sgamma" tabindex="0">simpleGAMMA</span>).</p></div>
+  <div class="p"><h3>Brown carbon <span class="ph a">AQ</span><span class="ph x">hν</span></h3>
+    <ul class="fx" id="l-brc"></ul></div>
+  <div class="p"><h3>Tracers and what they indicate</h3><div class="tw"><table id="t-trace"></table></div></div>
+  <div class="p"><h3>Emission scale</h3><ul class="fx" id="l-emis"></ul></div>
+</div>
+</section>
+
+<!-- ============ INTERFACE ============ -->
+<section id="interface">
+<div class="sec-h"><h2>The air–water interface</h2><span>a third phase, a few molecules thick</span></div>
+<div class="cols">
+  <div class="p"><h3>Structure <span class="ph i">I</span></h3><ul class="fx" id="l-intf"></ul></div>
+  <div class="p"><h3>Gibbs adsorption <span class="ph i">I</span></h3><div class="eq" data-e="gae"></div>
+    <p><span class="tt" data-k="gae" tabindex="0">Surface excess</span> <i>c</i><sub>s</sub> &gt; 0 means the solute lowers surface tension and collects at the surface. Surfactant films change CCN activation and can block or promote uptake.</p></div>
+  <div class="p"><h3>Surface acidity <span class="pill">debated</span></h3>
+    <p>Hydronium is enriched in the outermost layer and hydroxide is pushed into the sub-surface, an <span class="tt" data-k="surfph" tabindex="0">electrical double layer</span>. Thermodynamic pH is uniform across the droplet. Kinetics at the surface see the local H₃O⁺ excess.</p>
+    <ul class="fx" id="l-spka"></ul></div>
+  <div class="p"><h3>Ions at the surface <span class="ph i">I</span></h3>
+    <p><span class="tt" data-k="hofmeister" tabindex="0">Hofmeister ordering</span>: weakly hydrated, polarisable anions go to the surface, strongly hydrated ions stay in the bulk.</p>
+    <ul class="rx" id="l-sint"></ul>
+    <p>For <span class="tt" data-k="so2int" tabindex="0">SO₂ hydrolysis</span>, bisulfite (H on oxygen) is depleted at the surface relative to its sulfonate tautomer (H on sulfur).</p></div>
+  <div class="p"><h3>Spontaneous H₂O₂ in microdroplets <span class="pill">debated</span></h3>
+    <ul class="rx" id="l-h2o2"></ul>
+    <p>Proposed chain started by electron loss from OH⁻ in the <span class="tt" data-k="spont" tabindex="0">interfacial electric field</span>. Yields, artefacts and thermodynamic feasibility are contested.</p></div>
+  <div class="p"><h3>Surface rate laws <span class="ph i">I</span><span class="ph s">S</span></h3>
+    <div class="eq" data-e="lh"></div><div class="eq" data-e="er"></div>
+    <p><span class="tt" data-k="lh" tabindex="0">Langmuir–Hinshelwood</span>: both reactants adsorbed, the rate saturates. <span class="tt" data-k="er" tabindex="0">Eley–Rideal</span>: one adsorbed, one from the gas, the rate stays linear in the gas reactant.</p></div>
+</div>
+</section>
+
+<!-- ============ PARTICLES ============ -->
+<section id="particles">
+<div class="sec-h"><h2>Solid particles</h2><span>dust, soot and viscous organics</span></div>
+<div class="cols">
+  <div class="p"><h3>Mineral dust <span class="ph s">S</span></h3><div class="tw"><table id="t-dust"></table></div>
+    <p><span class="tt" data-k="fesol" tabindex="0">Iron leaching</span> grows with acidity, ligands, reductants and light. It feeds the Fenton cycle above.</p></div>
+  <div class="p"><h3>Soot / black carbon <span class="ph s">S</span></h3><ul class="fx" id="l-soot"></ul>
+    <p>Formed by <span class="tt" data-k="haca" tabindex="0">HACA</span>. Fresh soot is hydrophobic. <span class="tt" data-k="sootage" tabindex="0">Ageing</span> by O₃, NO₂ and •OH adds C=O, OH and COOH groups, which lets a water film form.</p></div>
+  <div class="p"><h3>Viscosity and mixing <span class="ph s">S</span><span class="ph a">AQ</span></h3>
+    <div class="eq" data-e="se"></div><ul class="fx" id="l-visc"></ul>
+    <p>Organic-rich particles can be <span class="tt" data-k="visc" tabindex="0">semi-solid or glassy</span> when cold or dry. Bulk diffusion then becomes the slowest step and equilibrium partitioning fails.</p></div>
+</div>
+</section>
+
+<!-- ============ MODELS ============ -->
+<section id="models">
+<div class="sec-h"><h2>Models and mechanisms</h2><span>how the pieces are put together</span></div>
+<div class="wide"><h3>How the field moved</h3><div class="tl" id="g-tl"></div></div>
+<div class="cols">
+  <div class="p"><h3>Box model equations</h3><div class="eq" data-e="ode1"></div><div class="eq" data-e="ode2"></div>
+    <p>Stiff, sparse ODE system, usually size-resolved. Coupling to microphysics moves LWC, radius and ionic strength during the run. See <span class="tt" data-k="spaccim" tabindex="0">SPACCIM</span>.</p></div>
+  <div class="p"><h3>Tools</h3><div class="tw"><table id="t-models"></table></div></div>
+  <div class="p"><h3>Open problems</h3><ul class="fx" id="l-open"></ul></div>
+</div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section id="sources">
+<div class="sec-h"><h2>Resources and references</h2><span>where the numbers come from and where to look them up</span></div>
+<div class="wide"><h3>Data compilations, models and tools</h3><ul class="refs" id="r-res"></ul>
+  <p class="note">Web addresses are given as I know them and were not opened while building this page.</p></div>
+<div class="wide"><h3>References cited on this sheet that are in the lecture text</h3>
+  <p class="note">Number in front = number in the reference list of Scheres Firak et al. (2026). DOIs as printed there. The full list of 197 references is in the paper.</p>
+  <ul class="refs" id="r-paper"></ul></div>
+<div class="wide"><h3>Further references cited on this sheet <span class="pill">not verified</span></h3>
+  <p class="note">Written from memory, without DOI. Authors, year and journal should be right; check volume and page before citing.</p>
+  <ul class="refs" id="r-more"></ul></div>
+</section>
+
+<footer>
+  <p><b>Primary source.</b> Scheres Firak D., Schaefer T., Mujahid A., Herrmann H. (2026) Atmospheric chemistry: from the gas phase to the multiphase system. ChemTexts 12:12. <a href="https://doi.org/10.1007/s40828-026-00226-w">doi:10.1007/s40828-026-00226-w</a> (CC BY 4.0). Layout idea: J. L. Jimenez, Atmospheric Chemistry Cheat Sheet, v1.29 (2015).</p>
+  <p><b>Numbers.</b> Henry constants after Sander (Atmos. Chem. Phys. 2015, 2023). Aqueous kinetics after Herrmann et al. (Chem. Rev. 2015), Buxton et al. (1988), the CAPRAM mechanism and the papers named in each card. S(IV) rate laws after Hoffmann and Calvert (1985), Hoffmann (1986), Ibusuki and Takeuchi (1987), Lee and Schwartz (1983) as given in Seinfeld and Pandis. Values are rounded for orientation. Take the primary reference before putting one into a model or a paper.</p>
+  <p><b>Cross-check.</b> Henry constants, acid constants, accommodation coefficients and the tabulated rate constants were compared with the MCM3.3.1–CAPRAM4.0 mechanism and data files of this SPACCIM installation. Where the mechanism differs by more than about 10 %, the card says so; smaller differences in pK<sub>a</sub> (a few hundredths) and in <i>B</i> (up to 100 K) are not listed. A second, independent review recomputed the calculators and worked examples and checked about 45 of these entries against the files. Not covered: DMS, isoprene and IEPOX solubilities, the Fe(II)-oxalate Fenton rate, the N₂O₅ and ClNO₂ parameterisations, the Ibusuki–Takeuchi rate law and everything outside the aqueous mechanism.</p>
+  <p><b>Three places where this sheet departs from the printed lecture text</b>: the acid constant is a product, <i>K</i><sub>a1</sub> = [H⁺][L⁻]/[HL]; the complexation term in the pseudo-Henry constant multiplies rather than divides (mass balance); and redox potentials are in volts (the text also prints the surface tension as 72 mJ cm⁻², which should be mJ m⁻²). Details are in the cards for <span class="tt" data-k="felig" tabindex="0">ligands</span> and <span class="tt" data-k="ferryl" tabindex="0">ferryl</span>.</p>
+</footer>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const E=s=>`<div class="eq">${s}</div>`, R=s=>`<div class="ref">${s}</div>`, P=s=>`<p>${s}</p>`;
+const PH={g:'G',i:'I',a:'AQ',s:'S',p:'hν'};
+const chips=s=>(s||'').split('').map(c=>`<span class="ph ${c==="p"?"x":c}">${PH[c]}</span>`).join('');
+const sup=n=>String(n).replace(/[-0-9]/g,c=>'⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]);
+const sci=(x,d=1)=>{ if(!isFinite(x))return '–'; if(x===0)return '0'; const e=Math.floor(Math.log10(Math.abs(x))); if(e>=-2&&e<4) return (+x.toPrecision(d+1)).toString(); let m=(x/10**e).toFixed(d); if(+m>=10){m=(1).toFixed(d);return m+'×10'+sup(e+1)} return m+'×10'+sup(e) };
+const tfmt=s=>{ if(!isFinite(s))return '∞'; const u=[[1e-9,'ns'],[1e-6,'µs'],[1e-3,'ms'],[1,'s'],[60,'min'],[3600,'h'],[86400,'d'],[3.156e7,'yr']]; let k=0; for(let i=0;i<u.length;i++) if(s>=u[i][0]) k=i; return (+(s/u[k][0]).toPrecision(2))+' '+u[k][1] };
+
+/* ---------- equations ---------- */
+const EQ={
+resist:`${F('1','<i>γ</i>')} = ${F('1','Γ<sub>g</sub>')} + ${F('1','<i>α</i>')} + ${F('1','Γ<sub>rxn</sub> + Γ<sub>sol</sub>')}`,
+aq2gas:`<i>C</i><sub>air</sub> = <i>c</i><sub>aq</sub> · <i>L</i> · ${F('<i>N</i><sub>A</sub>','1000')} &nbsp; [molec cm⁻³]`,
+molal:`<i>m</i> = ${F('<i>c</i><sub>solute</sub> / <i>M</i>','<i>W</i>')} × 10³ &nbsp; [mol kg⁻¹], &nbsp;<i>c</i>, <i>W</i> in µg m⁻³`,
+henry:`[A]<sub>aq</sub> = <i>H</i><sub>A</sub> · <i>p</i><sub>A</sub>`,
+heff:`<i>H*</i> = <i>H</i> ( 1 + ${F('<i>K</i><sub>a1</sub>','[H⁺]')} + ${F('<i>K</i><sub>a1</sub><i>K</i><sub>a2</sub>','[H⁺]²')} )`,
+eps:`<i>ε</i><sub>aq</sub> = ${F('<i>H*RTL</i>','1 + <i>H*RTL</i>')}, &nbsp; <i>L</i> = LWC [g m⁻³] × 10⁻⁶`,
+hT:`<i>H</i>(<i>T</i>) = <i>H</i><sub>298</sub> exp[ <i>B</i> ( ${F('1','<i>T</i>')} − ${F('1','298')} ) ]`,
+kt:`<i>k</i><sub>t</sub> = ( ${F('<i>r</i>²','3<i>D</i><sub>g</sub>')} + ${F('4<i>r</i>','3<i>c̄α</i>')} )<sup>−1</sup>, &nbsp; <i>c̄</i> = √(8<i>RT</i>/π<i>M</i>)`,
+schw:`${F('d<i>c</i><sub>aq</sub>','d<i>t</i>')} = ${F('<i>k</i><sub>t</sub>','<i>RT</i>')} ( <i>p</i> − ${F('<i>c</i><sub>aq</sub>','<i>H*</i>')} ) + <i>R</i><sub>aq</sub>`,
+gamma:`${F('1','<i>γ</i>')} = ${F('<i>c̄r</i>','4<i>D</i><sub>g</sub>')} + ${F('1','<i>α</i>')} + ${F('1','Γ<sub>rxn</sub>')}`,
+grxn:`Γ<sub>rxn</sub> = ${F('4<i>HRT</i>','<i>c̄</i>')} √(<i>D</i><sub>aq</sub><i>k</i><sup>I</sup>) [ coth <i>q</i> − ${F('1','<i>q</i>')} ], &nbsp; <i>q</i> = <i>r</i>/<i>l</i>`,
+khet:`<i>k</i><sub>het</sub> = ${F('<i>γ c̄ S</i>','4')}, &nbsp; <i>S</i> = surface area density`,
+pankow:`<i>F</i><sub>p</sub> = ( 1 + ${F('<i>C*</i>','<i>C</i><sub>OA</sub>')} )<sup>−1</sup>, &nbsp; <i>C*</i> = ${F('10⁶ <i>M ζ p</i>°<sub>L</sub>','<i>RT</i>')}`,
+ionic:`<i>I</i> = ½ Σ <i>c</i><sub>i</sub> <i>z</i><sub>i</sub>²`,
+dh:`log <i>γ</i><sub>i</sub> = −<i>A z</i><sub>i</sub>² √<i>I</i>, &nbsp; <i>A</i> = 0.509 &nbsp;(<i>I</i> ≲ 0.01 M)`,
+davies:`log <i>γ</i><sub>i</sub> = −<i>A z</i><sub>i</sub>² ( ${F('√<i>I</i>','1 + √<i>I</i>')} − 0.3<i>I</i> ) &nbsp;(<i>I</i> ≲ 0.5 M)`,
+salt:`log ${F('<i>k</i>','<i>k</i><sub>0</sub>')} = 2<i>A z</i><sub>A</sub><i>z</i><sub>B</sub> ${F('√<i>I</i>','1 + √<i>I</i>')}`,
+setsch:`log ${F('<i>H</i><sub>0</sub>','<i>H</i>')} = <i>K</i><sub>s</sub> · <i>c</i><sub>salt</sub>`,
+kohler:`<i>S</i> = <i>a</i><sub>w</sub> exp( ${F('4<i>σM</i><sub>w</sub>','<i>RTρ</i><sub>w</sub><i>D</i>')} ), &nbsp; <i>a</i><sub>w</sub> = ${F('<i>D</i>³ − <i>D</i><sub>d</sub>³','<i>D</i>³ − <i>D</i><sub>d</sub>³(1 − <i>κ</i>)')}`,
+hsiv:`[S(IV)] = <i>H p</i><sub>SO₂</sub> ( 1 + ${F('<i>K</i><sub>a1</sub>','[H⁺]')} + ${F('<i>K</i><sub>a1</sub><i>K</i><sub>a2</sub>','[H⁺]²')} )`,
+kp:`ln <i>K</i><sub>p</sub> = 118.87 − ${F('24084','<i>T</i>')} − 6.025 ln <i>T</i> &nbsp; [ppb²]`,
+iepox:`<i>k</i> = <i>k</i><sub>H⁺</sub> <i>a</i><sub>H⁺</sub> + Σ <i>k</i><sub>nuc</sub> [nuc] <i>a</i><sub>H⁺</sub> + <i>k</i><sub>HSO₄</sub>[HSO₄⁻]`,
+gae:`<i>c</i><sub>s</sub> = − ${F('1','<i>RT</i>')} ( ${F('∂<i>σ</i>','∂ ln <i>a</i><sub>s</sub>')} )`,
+lh:`<i>R</i><sub>LH</sub> = <i>k</i><sub>s</sub> [Y]<sub>s</sub> ${F('<i>K</i><sub>X</sub>[X]<sub>g</sub>','1 + <i>K</i><sub>X</sub>[X]<sub>g</sub>')}`,
+er:`<i>R</i><sub>ER</sub> = <i>γ</i><sub>0</sub> ${F('<i>c̄</i>','4')} [X]<sub>g</sub> <i>θ</i><sub>Y</sub>`,
+se:`<i>D</i> = ${F('<i>k</i><sub>B</sub><i>T</i>','6π<i>ηa</i>')}, &nbsp; <i>τ</i><sub>mix</sub> = ${F('<i>d</i><sub>p</sub>²','4π²<i>D</i>')}`,
+ode1:`${F('d<i>c</i><sub>g</sub>','d<i>t</i>')} = <i>R</i><sub>g</sub> − Σ<sub>k</sub> <i>k</i><sub>t,k</sub><i>L</i><sub>k</sub> ( <i>c</i><sub>g</sub> − ${F('<i>c</i><sub>aq,k</sub>','<i>H*RT</i>')} )`,
+ode2:`${F('d<i>c</i><sub>aq,k</sub>','d<i>t</i>')} = <i>R</i><sub>aq,k</sub> + <i>k</i><sub>t,k</sub> ( <i>c</i><sub>g</sub> − ${F('<i>c</i><sub>aq,k</sub>','<i>H*RT</i>')} )`
+};
+$$('[data-e]').forEach(e=>e.innerHTML=EQ[e.dataset.e]);
+
+/* ---------- tooltip registry ---------- */
+const T={};
+const tip=(t,ph,h)=>({t,ph,h});
+Object.assign(T,{
+howto:tip('How to read this sheet','', P('Every card gives the equation or number, the conditions it holds for, and where it comes from. On a touch screen, tap to open and tap elsewhere to close. With a keyboard, Tab moves through the hoverable items.')),
+gdiff:tip('1 · Gas-phase diffusion','g', E(`<i>τ</i><sub>dg</sub> = ${F('<i>r</i>²','3<i>D</i><sub>g</sub>')}, &nbsp; ${F('1','Γ<sub>g</sub>')} = ${F('<i>c̄ r</i>','4<i>D</i><sub>g</sub>')}`)+P('<i>D</i><sub>g</sub> ≈ 0.1–0.2 cm² s⁻¹ at 1 atm. For r = 10 µm, <i>τ</i><sub>dg</sub> ≈ 2 µs; for r = 0.1 µm it is about 0.2 ns.')+P('It limits uptake only when <i>γ</i> is large and the drop is big: •OH, HO₂, HNO₃, N₂O₅ on cloud droplets. For submicron particles the transition regime applies (Fuchs–Sutugin correction).')),
+acc:tip('2 · Mass accommodation α','i', E(`<i>τ</i><sub>i</sub> = ${F('4<i>r</i>','3<i>c̄α</i>')}`)+P('<i>α</i> is the probability that a molecule striking the surface enters the liquid. It is the upper limit of <i>γ</i>.')+P('Typical values 0.01–1. Small soluble molecules on water are mostly ≥ 0.05; molecular dynamics tends to give values near 1, droplet-train experiments lower.')+R('Kolb et al. 2010, Atmos. Chem. Phys. 10, 10561')),
+des:tip('Desorption','gi', P('A molecule adsorbed at the surface either crosses into the bulk or returns to the gas. Surface residence times are ns to µs for small molecules on water.')+P('Thermal accommodation is near unity, so desorbing molecules leave at the surface temperature. If the bulk is saturated, the return flux equals the incoming flux and the net uptake goes to zero.')),
+bdiff:tip('3 · Aqueous diffusion','a', E(`<i>τ</i><sub>da</sub> = ${F('<i>r</i>²','π²<i>D</i><sub>aq</sub>')}, &nbsp; Γ<sub>sol</sub> = ${F('4<i>HRT</i>','<i>c̄</i>')} √(${F('<i>D</i><sub>aq</sub>','π<i>t</i>')})`)+P('<i>D</i><sub>aq</sub> ≈ 1–2×10⁻⁵ cm² s⁻¹. r = 10 µm mixes in about 5 ms, r = 0.1 µm in about 0.5 µs.')+P('Γ<sub>sol</sub> decays with time as the bulk saturates. In viscous organic particles <i>D</i> can drop by ten orders of magnitude and this step takes over.')),
+henry:tip('4 · Henry equilibrium','ga', E(`[A]<sub>aq</sub> = <i>H</i> <i>p</i><sub>A</sub>, &nbsp; <i>τ</i><sub>eq</sub> ≈ <i>H*RT</i> ( ${F('<i>r</i>²','3<i>D</i><sub>g</sub>')} + ${F('4<i>r</i>','3<i>c̄α</i>')} )`)+P('Sparingly soluble gases (O₃, NO₂) equilibrate in under a millisecond. Very soluble ones (HNO₃, S(IV) at high pH, oxalic acid) take seconds to minutes in cloud drops, limited by depletion of the gas around the drop, and the equilibrium assumption breaks down. H₂O₂ needs a few seconds at r = 10 µm.')+P('Equilibrium also fails when aqueous reaction is faster than resupply. Then use the kinetic form with <i>k</i><sub>t</sub>.')),
+brxn:tip('5 · Reaction in the bulk','a', E(`Γ<sub>rxn</sub> = ${F('4<i>HRT</i>','<i>c̄</i>')} √(<i>D</i><sub>aq</sub><i>k</i><sup>I</sup>) [ coth <i>q</i> − ${F('1','<i>q</i>')} ]`)+P('<i>k</i><sup>I</sup> = Σ <i>k</i><sub>i</sub>[X<sub>i</sub>] is the pseudo-first-order loss. If <i>q</i> = <i>r</i>/<i>l</i> ≪ 1 the whole volume reacts and uptake scales with volume. If <i>q</i> ≫ 1 the reaction is confined to a shell of thickness <i>l</i> and uptake scales with surface.')+P('Example: •OH in cloud water with <i>k</i><sup>I</sup> ≈ 10⁵ s⁻¹ gives <i>l</i> ≈ 0.14 µm, a thin shell of a 10 µm drop.')),
+irxn:tip('6 · Reaction at the interface','i', E(`${F('1','<i>γ</i>')} = ${F('1','Γ<sub>g</sub>')} + ${F('1','Γ<sub>s</sub> + ( 1/<i>α</i> + 1/(Γ<sub>rxn</sub>+Γ<sub>sol</sub>) )<sup>−1</sup>')}`)+P('A surface channel Γ<sub>s</sub> acts in parallel with the bulk branch, so molecules can react without ever dissolving.')+P('Cases in the lecture text: SO₂ hydrolysis, NO₂ + S(IV) on deliquesced particles (Liu and Abbatt 2021), Mn-catalysed S(IV) oxidation on particle surfaces (Wang et al. 2021), O₃ + PAH on soot.')+P('Why it can be faster: enrichment of sparingly soluble species, partial solvation, local H₃O⁺ excess, lower water density.')),
+photo:tip('Photochemistry in the condensed phase','pa', P('Actinic flux inside a cloud droplet is enhanced by roughly 1.5–2 over the surrounding air through refraction and internal reflection.')+P('Chromophores: H₂O₂, NO₃⁻, NO₂⁻/HONO, Fe(III)–hydroxo and Fe(III)–carboxylato complexes, organic peroxides, brown carbon and carbonyl photosensitisers.')+P('Cage effects lower quantum yields compared with the gas phase: NO₃⁻ → •OH has Φ ≈ 0.017.')),
+tmi:tip('Transition-metal redox cycling','as', P('Fe, Cu and Mn shuttle between oxidation states. They consume HO₂/O₂•⁻, make H₂O₂ and •OH (Fenton), catalyse S(IV) oxidation and photolyse as carboxylate complexes.')+P('Dissolved Fe in cloud water: 0.1–10 µM. In particle water concentrations reach the mM range.')+P('Speciation controls everything: aquo, hydroxo, sulfato and oxalato complexes differ in rate constants by orders of magnitude.')),
+ab:tip('Acid–base speciation','a', E(`<i>α</i><sub>A⁻</sub> = ${F('<i>K</i><sub>a</sub>','<i>K</i><sub>a</sub> + [H⁺]')}`)+P('Proton transfer is close to diffusion-controlled, so models treat it as an instantaneous equilibrium (or as fast forward and back reactions).')+P('Speciation changes both solubility (<i>H*</i>) and reactivity: SO₃²⁻ reacts with O₃ 4000 times faster than HSO₃⁻, formate with •OH 25 times faster than formic acid.')),
+core:tip('Insoluble core','s', P('Mineral dust, soot or fly ash inside the droplet or under an aqueous film.')+P('It supplies transition metals by dissolution, offers a solid surface for heterogeneous reactions (TiO₂ and Fe oxides are photocatalysts) and, as carbonate, buffers acidity.')+P('Aitken (1881): "dust is the germ of which fogs and clouds are the developed phenomena".')),
+out:tip('Products leave or stay','ga', P('Volatile products return to the gas phase: HCOOH, CO₂, HONO, ClNO₂, Br₂, small carbonyls.')+P('Low-volatility products stay after the water evaporates: sulfate, oxalate, organosulfates, oligomers. This residue is aqSOA and secondary inorganic aerosol.')+P('One cloud cycle lasts minutes to an hour, and an air parcel passes through about ten cycles before rain-out.')),
+h2o:tip('Water exchange','ga', P('Below 100 % RH the particle holds water in equilibrium, <i>a</i><sub>w</sub> = RH/100 (neglecting curvature). Above the critical supersaturation the particle activates into a cloud droplet and LWC rises by a factor of 10⁴ or more.')+P('Every evaporation step concentrates solutes, raises ionic strength and lowers pH. Chemistry that is negligible in the cloud can run in the residual particle.')),
+ionic:tip('Ionic strength','a', E(EQ.ionic)+P('Cloud and rain 10⁻⁵–10⁻² M, fog up to 0.1 M, seawater 0.6 M, deliquesced particles 1 to more than 10 M.')+P('At high <i>I</i>, activities replace concentrations: <i>a</i><sub>i</sub> = <i>γ</i><sub>i</sub><i>c</i><sub>i</sub>. Equilibria, Henry constants and rate constants all shift.')),
+kt:tip('Mass-transfer coefficient','gi', E(EQ.kt)+P('Units s⁻¹ per unit aqueous volume. Multiply by <i>L</i> for the gas-side first-order loss.')+P('r = 10 µm, <i>α</i> = 0.1, M = 34: <i>k</i><sub>t</sub> ≈ 4×10⁵ s⁻¹. With <i>α</i> = 0.001 the interfacial term dominates and <i>k</i><sub>t</sub> drops to about 3×10⁴ s⁻¹.')+R('Schwartz 1986, in Chemistry of Multiphase Atmospheric Systems (ed. Jaeschke)')),
+alpha:tip('α versus γ','i', P('<i>α</i>: probability of crossing the interface into the liquid. A property of the molecule and the surface.')+P('<i>γ</i>: net probability of irreversible loss per collision. It includes gas diffusion, saturation and reaction, depends on time and conditions, and can never exceed <i>α</i>.')+P('Lab studies report <i>γ</i>. Models need <i>α</i> plus explicit chemistry, or a parameterised <i>γ</i> for lumped heterogeneous reactions such as N₂O₅.')),
+rdl:tip('Reacto-diffusive length','a', E(`<i>l</i> = √( ${F('<i>D</i><sub>aq</sub>','<i>k</i><sup>I</sup>')} )`)+P('The distance a dissolved molecule diffuses before it reacts. With <i>D</i> = 2×10⁻⁵ cm² s⁻¹:')+`<table><tr><td>k<sup>I</sup> = 1 s⁻¹</td><td>l ≈ 45 µm</td></tr><tr><td>10³ s⁻¹</td><td>1.4 µm</td></tr><tr><td>10⁶ s⁻¹</td><td>45 nm</td></tr></table>`),
+pankow:tip('Absorptive partitioning','gs', E(EQ.pankow)+P('<i>C*</i> in µg m⁻³ with <i>M</i> in g mol⁻¹, <i>p</i>°<sub>L</sub> in Pa and <i>R</i> = 8.314 J mol⁻¹ K⁻¹; <i>ζ</i> the activity coefficient in the organic phase, <i>p</i>°<sub>L</sub> the sub-cooled liquid vapour pressure, <i>C</i><sub>OA</sub> the absorbing organic mass.')+P('A compound is half in the particle when <i>C*</i> = <i>C</i><sub>OA</sub>. Early aerosol models assumed this equilibrium to be instantaneous.')+R('Pankow 1994, Atmos. Environ. 28, 185')),
+vbs:tip('Volatility classes','gs', `<table><tr><td>ELVOC</td><td><i>C*</i> &lt; 3×10⁻⁴ µg m⁻³</td></tr><tr><td>LVOC</td><td>3×10⁻⁴ – 0.3</td></tr><tr><td>SVOC</td><td>0.3 – 300</td></tr><tr><td>IVOC</td><td>300 – 3×10⁶</td></tr><tr><td>VOC</td><td>&gt; 3×10⁶</td></tr></table>`+P('A rough rule: each added OH or OOH group lowers <i>C*</i> by about 2.2 to 2.5 decades, each C=O by about 1.')+R('Donahue et al. 2011, 2012, Atmos. Chem. Phys.')),
+nh3part:tip('NH₃ / NH₄⁺ partitioning','ga', E(`<i>ε</i>(NH₄⁺) = ${F('<i>H*RTL</i>','1 + <i>H*RTL</i>')}, &nbsp; <i>H*</i> = <i>H</i> ( 1 + ${F('[H⁺]','<i>K</i><sub>a</sub>')} )`)+P('At 30 µg m⁻³ of particle water half of the ammonia is in the particle near pH 2, and almost none above pH 4. In a 0.3 g m⁻³ cloud the 50 % point is near pH 6, which is the value usually quoted. The measured particle fraction therefore constrains particle pH between roughly 1 and 4.')),
+hno3part:tip('HNO₃ / NO₃⁻ partitioning','ga', P('Nitric acid is strong (p<i>K</i><sub>a</sub> ≈ −1.3), but with only µg m⁻³ of water its effective solubility still depends on pH. Below pH ≈ 1.5–3 (depending on LWC and T) nitrate is driven back to the gas phase.')+P('Consequence: reducing sulfate raises pH and lets more nitrate condense. Total inorganic mass falls less than the sulfate reduction.')),
+isor:tip('Thermodynamic equilibrium models','ga', P('ISORROPIA II, E-AIM, MOSAIC and AIOMFAC-based models take total gas plus particle composition, T and RH and return water content, phase state and H⁺ activity.')+P('They disagree by up to about one pH unit depending on activity treatment, on whether organics are included and on the metastable or stable assumption.')+R('Pye et al. 2020, Atmos. Chem. Phys. 20, 4809')),
+dh:tip('Debye–Hückel limiting law','a', E(EQ.dh)+P('Extended form: log <i>γ</i> = −<i>A z</i>² √<i>I</i> / (1 + <i>B å</i> √<i>I</i>), with <i>B</i> = 0.329 Å⁻¹ at 298 K and <i>å</i> the ion size parameter. Usable to about 0.1 M.')+P('Counts only long-range electrostatics. It covers cloud and rain water and fails for particle water.')),
+davies:tip('Davies equation','a', E(EQ.davies)+P('Empirical extension with no ion-specific parameters. Acceptable to about 0.5 M, so for fog and concentrated cloud water.')),
+aiomfac:tip('Concentrated electrolytes','a', P('<b>Pitzer</b>: virial expansion with ion-pair and triplet parameters, accurate for inorganic mixtures up to saturation (basis of E-AIM).')+P('<b>AIOMFAC</b>: group-contribution model combining long-, middle- and short-range terms for mixed organic–inorganic solutions (Zuend et al. 2008, 2011).')+P('<b>SPACCIM</b> uses an AIOMFAC/modified-LIFAC treatment for activity coefficients of ions and organics (Rusumdar et al. 2016, 2020).')),
+salt:tip('Primary kinetic salt effect','a', E(EQ.salt)+P('Like charges: rate goes up with <i>I</i>. Opposite charges: rate goes down. With one neutral partner the limiting law predicts no effect, and the observed dependence is linear, log <i>k</i> = log <i>k</i><sub>0</sub> + <i>bI</i>.')+P('Strictly valid below about 0.1 M. In particle water, rates have to be written in activities: <i>R</i> = <i>k</i> <i>a</i><sub>A</sub> <i>a</i><sub>B</sub> / <i>γ</i><sub>‡</sub>.')+R('Paz 2024, ChemTexts 10, 7; Herrmann 2003, Chem. Rev. 103, 4691')),
+setsch:tip('Setschenow salting','ga', E(EQ.setsch)+P('<i>K</i><sub>s</sub> &gt; 0 is salting-out, the usual case: O₃, SO₂ and most organics dissolve less in salt solutions.')+P('Glyoxal is the well-known exception. It is salted in by sulfate, <i>K</i><sub>s</sub> ≈ −0.24 kg mol⁻¹ in (NH₄)₂SO₄, which raises its effective Henry constant in particle water to 10⁷–10⁸ M atm⁻¹.')+R('Kampf et al. 2013, Environ. Sci. Technol. 47, 4236')),
+fe70:tip('Fenton under non-ideal conditions','a', P('Fe²⁺ + H₂O₂ involves a charged reactant whose activity coefficient falls steeply with ionic strength. Treating deliquesced particles as non-ideal solutions in SPACCIM reduced Fenton turnover by about 70 % compared with the ideal case.')+R('Rusumdar et al. 2020, Atmos. Chem. Phys. 20, 10351')),
+kappa:tip('Hygroscopicity parameter κ','ga', E(EQ.kohler)+`<table><tr><td>NaCl</td><td>1.28</td></tr><tr><td>NH₄NO₃</td><td>0.67</td></tr><tr><td>(NH₄)₂SO₄</td><td>0.61</td></tr><tr><td>SOA</td><td>0.05–0.2</td></tr><tr><td>fresh soot</td><td>≈ 0</td></tr></table>`+P('Volume mixing rule: <i>κ</i> = Σ <i>ε</i><sub>i</sub> <i>κ</i><sub>i</sub>. Continental average about 0.3, marine about 0.7.')+R('Petters and Kreidenweis 2007, Atmos. Chem. Phys. 7, 1961')),
+drh:tip('Deliquescence and efflorescence','ga', `<table><tr><td></td><td>DRH</td><td>ERH</td></tr><tr><td>(NH₄)₂SO₄</td><td>80 %</td><td>35 %</td></tr><tr><td>NaCl</td><td>75 %</td><td>45 %</td></tr><tr><td>NH₄NO₃</td><td>62 %</td><td>often none</td></tr></table>`+P('Between ERH and DRH a particle can be a dry crystal or a supersaturated (metastable) solution. Mixed particles deliquesce at a lower RH than either pure salt.')),
+felig:tip('Ligands and the pseudo-Henry constant','a', E(`<i>K</i>′<sub>H</sub> = <i>K</i><sub>H</sub> [ 1 + ${F('<i>K</i><sub>a1</sub>','[H⁺]')} ( 1 + <i>K</i><sub>ML</sub>[M⁺] ) ]`)+P('From the mass balance <i>T</i>[HL] = [HL] + [L⁻] + [ML]. Complexation pulls more acid into solution, but only matters for acids that are not already fully dissolved.')+P('Example from the text, glycolic acid at pH 5 with <i>K</i><sub>H</sub> = 5×10⁵ M atm⁻¹ and <i>K</i><sub>a1</sub> = 1.58×10⁻⁴: <i>K</i>′<sub>H</sub> = 8.4×10⁶, a 16.8-fold increase. That factor is 1 + <i>K</i><sub>a1</sub>/[H⁺]; the metal term adds to it when <i>K</i><sub>ML</sub>[M⁺] approaches 1.')+P('Printed Eq. 6 has (1 + <i>K</i><sub>ML</sub>[M⁺]) in the denominator, and Eq. 2 has a sum in place of the product [H⁺][L⁻]. The forms here follow from Eqs. 1, 3 and 4.')+P('Fe(III)–oxalate: log <i>K</i> ≈ 9.4, 6.8, 4.6 for the 1:1, 1:2 and 1:3 complexes.')),
+ferryl:tip('Ferryl, Fe(IV)=O','a', P('Two outcomes of [Fe(II)(L)(H₂O₂)]: the radical path gives •OH + Fe(III), the non-radical path gives FeO²⁺ + H₂O.')+P('•OH is unselective and near diffusion-controlled (<i>E</i>° ≈ 2.7 V for •OH, H⁺/H₂O). FeO²⁺ reacts by electron and O-atom transfer and is up to 10⁶ times slower with typical solutes.')+P('The lecture text gives both potentials in eV and quotes 2.8 for ferryl. The ferryl potential depends on the couple and on pH: Koppenol (2022) gives +2.5 ± 0.1 V for the one-electron couple at pH 7 and +1.36 V for the two-electron couple to Fe²⁺. Quote it with the couple.')+R('Jacobsen et al. 1998; Koppenol 2022; Scheres Firak et al. 2025')),
+ps:tip('Photosensitisers','pa', P('A sensitiser absorbs light, crosses to its triplet state ³PS* and passes on energy or an electron. Triplet energies are high enough to oxidise phenols, halides and S(IV) directly.')+P('Steady-state levels in illuminated fog and particle extracts: ³C* ≈ 10⁻¹⁴–10⁻¹³ M, ¹O₂ ≈ 10⁻¹³–10⁻¹² M.')+R('Kaur and Anastasio 2018; Felber et al. 2020; Hoffmann et al. 2025')),
+o2s:tip('Singlet oxygen','pa', P('¹O₂ lives about 4 µs in H₂O before solvent relaxation returns it to the ground state. It reacts selectively with electron-rich compounds: furans, phenolates, sulfides, some amino acids.')+P('CAPRAM-PS1.0 results: triplets are quenched mainly by the organic matrix or metal ions in particles; reaction with O₂ is the main path in cloud water; 97 % of the ¹O₂ formed is lost to physical quenching.')+R('Hoffmann et al. 2025, ACS Earth Space Chem. 9, 1593')),
+hms:tip('Hydroxymethanesulfonate','a', E('HCHO + HSO₃⁻ → HOCH₂SO₃⁻ &nbsp; <i>k</i> = 7.9×10² M⁻¹ s⁻¹')+E('HCHO + SO₃²⁻ → ⁻OCH₂SO₃⁻ &nbsp; <i>k</i> = 2.5×10⁷ M⁻¹ s⁻¹')+P('Both constants refer to free, unhydrated HCHO, which is only about 1/2000 of dissolved formaldehyde. Multiply by [HCHO]<sub>free</sub>, not by the total or by the effective Henry concentration.')+P('Formation is fastest around pH 5–6 where some sulfite is present. The adduct resists oxidation by H₂O₂ and O₃ and decomposes only at high pH.')+P('Detected in winter haze in the North China Plain. One study reports a higher rate constant at high ionic strength, a later one suppression.')+R('Boyce and Hoffmann 1984; Ma et al. 2020; Zhang et al. 2023; Yu et al. 2025')),
+n2o5:tip('N₂O₅ uptake','ia', P('<i>γ</i> ≈ 0.005–0.04 on aqueous particles. Lower with high nitrate (reverse reaction), with organic coatings and at low water content.')+E(`<i>γ</i> = <i>A k</i>′ ( 1 − ${F('1','1 + 0.06 [H₂O]/[NO₃⁻] + 29 [Cl⁻]/[NO₃⁻]')} )`)+P('<i>A</i> = 3.2×10⁻⁸ s, <i>k</i>′ = 1.15×10⁶ (1 − e<sup>−0.13[H₂O]</sup>) s⁻¹, concentrations in M.')+R('Bertram and Thornton 2009, Atmos. Chem. Phys. 9, 8351')),
+clno2:tip('Nitryl chloride yield','ia', E(`<i>φ</i>(ClNO₂) = ( 1 + ${F('[H₂O]','483 [Cl⁻]')} )<sup>−1</sup>`)+P('NO₂⁺ from N₂O₅ ionisation is intercepted by chloride. ClNO₂ photolyses after sunrise to Cl• + NO₂, so half of the NO<sub>x</sub> is returned and a chlorine atom is released.')+P('Field yields are usually below this laboratory expression.')+R('Bertram and Thornton 2009; Roberts et al. 2009')),
+hono:tip('Nitrous acid','ip', P('p<i>K</i><sub>a</sub> = 3.3, <i>H</i> = 49 M atm⁻¹. Dissolved as nitrite in clouds above pH 4, released again from acidic particle water.')+P('Sources beyond 2NO₂ + H₂O: NO₂ reduction on soot and humic surfaces (light-enhanced), soil emissions, direct combustion, and possibly photolysis of particulate nitrate.')+P('Morning HONO photolysis can supply more •OH than O₃ photolysis in polluted boundary layers.')),
+nh4no3:tip('Ammonium nitrate equilibrium','gs', E(EQ.kp)+P('Solid NH₄NO₃ forms when [NH₃][HNO₃] exceeds <i>K</i><sub>p</sub>. The expression gives about 42 ppb² at 298 K and about 3 ppb² at 288 K (±12 %). The older form printed in Seinfeld and Pandis, ln <i>K</i><sub>p</sub> = 84.6 − 24220/<i>T</i> − 6.1 ln(<i>T</i>/298), is a factor of 1.5 lower. Cold and humid air strongly favours nitrate.')+P('Above the deliquescence RH the product over the solution is lower still and depends on composition.')+R('Mozurkewich 1993, Atmos. Environ. 27A, 261')),
+hom:tip('Highly oxygenated organic molecules','g', P('Definition (Bianchi et al. 2019): formed in the gas phase by autoxidation involving peroxy radicals, with six or more oxygen atoms.')+P('Chemically they are mostly multiple hydroperoxides with additional alcohol or carbonyl groups. Molar yields are a few per cent from α-pinene ozonolysis and lower from isoprene.')+P('They are in the LVOC–ELVOC range and condense irreversibly, so they matter for new particle formation and early growth.')+R('Bianchi et al. 2019, Chem. Rev. 119, 3472')),
+hshift:tip('RO₂ H-shift','g', P('Intramolecular H-abstraction by the peroxy group, typically 1,5 to 1,7. Rate constants range from 10⁻³ to above 1 s⁻¹ at 298 K and rise steeply with temperature.')+P('The lecture text gives 0.002 s⁻¹ for the first shift and above 0.1 s⁻¹ for the later, activated step in its example.')+P('Compare with RO₂ + NO: 9×10⁻¹² cm³ s⁻¹ × [NO]. At 1 ppb NO this is 0.2 s⁻¹, at 10 ppt it is 0.002 s⁻¹. Autoxidation wins in clean air and at high temperature.')),
+iepox:tip('Isoprene epoxydiols','ga', P('Formed in the gas phase from ISOPOOH + •OH under low-NO conditions, with •OH regenerated.')+P('<i>H*</i> ≈ 10⁷–10⁸ M atm⁻¹ on particle water (uncertain). Reactive uptake <i>γ</i> ≈ 10⁻⁴–10⁻¹, rising with acidity.')+P('<i>k</i><sub>H⁺</sub> ≈ 0.036–0.05 M⁻¹ s⁻¹. Nucleophilic water gives 2-methyltetrols, sulfate gives organosulfates, and another IEPOX-derived unit gives dimers.')+R('Surratt et al. 2010; Eddingsaas et al. 2010; Cole-Filipiak et al. 2010; Gaston et al. 2014')),
+sgamma:tip('Reduced aqueous SOA models','a', P('simpleGAMMA (Woo and McNeill 2015) keeps IEPOX uptake with acid-catalysed ring opening and glyoxal uptake, and reproduces the full GAMMA mechanism for most conditions.')+P('Full isoprene chemistry now has more than 800 reactions and over 100 species. Reduced schemes such as AMORE-Isoprene keep the main channels at a fraction of the cost.')),
+gae:tip('Gibbs adsorption equation','i', E(EQ.gae)+P('Links surface excess to how surface tension changes with solute activity. Organic surfactants have <i>c</i><sub>s</sub> &gt; 0; most inorganic salts raise <i>σ</i> slightly and are depleted on average.')+P('In a submicron droplet the surface-to-volume ratio is so high that partitioning to the surface can deplete the bulk. Köhler calculations with bulk composition then misjudge CCN activation.')+R('Bzdek et al. 2020; Lin et al. 2018')),
+surfph:tip('Is the water surface acidic?','i', P('Simulations and several spectroscopies find H₃O⁺ at the outermost layer, with its O–H bonds pointing into the liquid, and OH⁻ just below.')+P('The chemical potential of H⁺ is uniform at equilibrium, so there is one thermodynamic pH. What differs at the surface is local concentration, solvation and hence rates.')+P('Electrophoresis and some titration experiments point to a negatively charged, OH⁻-rich surface. The question is open.')+R('de la Puente and Laage 2023; Colussi et al. 2021; Agmon et al. 2016')),
+hofmeister:tip('Hofmeister series','i', P('Surface propensity of anions, roughly:')+E('SO₄²⁻ &lt; F⁻ &lt; Cl⁻ &lt; NO₃⁻ &lt; Br⁻ &lt; I⁻ &lt; ClO₄⁻ &lt; SCN⁻')+P('Large, polarisable ions lose less hydration energy at the surface. This is why bromide and iodide chemistry is surface-driven in sea-spray particles and why O₃ + I⁻ and •OH + Cl⁻ show interfacial rate enhancements.')+R('Gregory et al. 2022, Phys. Chem. Chem. Phys. 24, 12682')),
+so2int:tip('SO₂ at the liquid–vapour interface','i', E('SO₂ ⇌ H₂SO₃ → HSO₂OH ⇌ [HSO₃⁻ ↔ SO₃H⁻] ⇌ SO₃²⁻')+P('Photoelectron spectroscopy shows the two S(IV) tautomers behave differently at the surface. Bisulfite (H on O) dehydrates back to SO₂ more easily, sulfonate (H on S) is stabilised by ion pairing with H₃O⁺.')+P('Whether SO₂ hydrolysis is bulk- or interface-dominated is argued in both directions in recent work.')+R('Buttersack et al. 2024; Du et al. 2026')),
+spont:tip('Microdroplet H₂O₂','i', P('Zare and co-workers reported µM H₂O₂ in sprayed or condensed pure-water microdroplets and attributed it to fields of order 10⁹ V m⁻¹ at the surface.')+P('Later work traces part of the signal to ozone in the carrier gas, to evaporation or to contact electrification, and argues that OH⁻ → •OH + e⁻ is far too endergonic.')+P('If real at atmospheric droplet sizes, it would be a dark oxidant source and might help close the missing-OH gap in aerosol models.')+R('Lee et al. 2019; Nguyen et al. 2023; Angelaki et al. 2024; Li et al. 2023')),
+lh:tip('Langmuir–Hinshelwood','is', E(EQ.lh)+P('X adsorbs first, then reacts with surface-bound Y. The rate saturates at high [X]<sub>g</sub>, and co-adsorbing species such as water compete for sites.')+P('Observed for O₃ + PAH on soot and on organic films.')+R('Pöschl et al. 2007; Shiraiwa et al. 2009')),
+er:tip('Eley–Rideal','is', E(EQ.er)+P('The gas molecule reacts on impact with an adsorbed partner. No saturation in [X]<sub>g</sub>. Hard to prove experimentally, because a short-lived adsorbed precursor gives the same kinetics.')),
+fesol:tip('Iron solubility','s', P('Fractional Fe solubility is below 1 % in fresh Saharan dust and 10 % or more in aged or combustion particles.')+P('Mineral reactivity: ferrihydrite and poorly crystalline oxyhydroxides ≫ goethite, hematite. The ratio is used as an ageing indicator.')+P('Three dissolution routes: proton-promoted (low pH), ligand-promoted (oxalate), reductive (light, quinones).')+R('Shi et al. 2011, 2012')),
+haca:tip('HACA soot formation','s', P('Hydrogen Abstraction, C₂H₂ Addition. An H atom is abstracted from an aromatic ring, acetylene adds, and the chain cyclises into the next ring: benzene → naphthalene → phenanthrene → larger PAH → nuclei.')+P('Primary spherules of 20–50 nm stick together into fractal aggregates.')),
+sootage:tip('Soot ageing','si', P('Initial O₃ uptake is fast (<i>γ</i> ≈ 10⁻⁴–10⁻³) and decays as sites are used up. Ageing is slow when cold and dry, fast when warm and oxidant-rich.')+P('Coatings and oxidation turn soot into a CCN, collapse the aggregate and enhance light absorption through lensing.')+P('Soot absorbs from 290 to 700 nm. Adsorbed PAH can be photo-excited and react with NO₂ to nitro-PAH.')),
+visc:tip('Phase state of organic particles','sa', `<table><tr><td>liquid</td><td>η &lt; 10² Pa s</td></tr><tr><td>semi-solid</td><td>10² – 10¹² Pa s</td></tr><tr><td>glass</td><td>&gt; 10¹² Pa s</td></tr></table>`+P('Water is 10⁻³ Pa s. A 200 nm particle mixes in about a millisecond at 1 Pa s and takes roughly a day at 10⁸ Pa s (0.5 nm molecule, Stokes–Einstein).')+P('Stokes–Einstein underestimates diffusion of small molecules (water, O₃) in viscous matrices.')+R('Reid et al. 2018; Koop et al. 2011')),
+spaccim:tip('SPACCIM','ga', P('SPectral Aerosol Cloud Chemistry Interaction Model (TROPOS). An adiabatic air-parcel model that couples size-resolved cloud microphysics with a multiphase mechanism (MCM or RACM plus CAPRAM).')+P('Phase transfer follows Schwartz, non-ideality follows AIOMFAC-type activity coefficients, and time integration uses implicit multistep methods with sparse linear algebra.')+R('Wolke et al. 2005; Rusumdar et al. 2016, 2020')),
+});
+
+/* ---------- lists ---------- */
+const fx=(id,rows)=>{$(id).innerHTML=rows.map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join('')};
+const rx=(id,rows)=>{$(id).innerHTML=rows.map(r=>`<li><span>${r[0]}</span>${r[1]?`<em>${r[1]}</em>`:''}</li>`).join('')};
+fx('#l-scale',[['Volume of the troposphere','5.6×10⁹ km³'],['Volume occupied by cloud (15 %)','9×10⁸ km³'],['Liquid water in it at 0.3 g m⁻³','270 km³'],['Surface of that water as drops of 10 µm diameter','1.6×10¹¹ km²'],['Ratio to the surface of the Earth','≈ 300 ×'],['Ocean share of the Earth surface','71 %']]);
+fx('#l-gas',[['1 ppb at 298 K, 1 atm','2.46×10¹⁰ molec cm⁻³'],['Other <i>p</i>, <i>T</i>','× (<i>p</i>/1 atm)(298/<i>T</i>)'],['µg m⁻³ from ppb','ppb × 0.0409 × <i>M</i>'],['<i>RT</i> at 298 K','24.47 L atm mol⁻¹'],['1 ppb as partial pressure','10⁻⁹ atm'],['Mean free path of air','65 nm']]);
+fx('#l-lwc',[['1 g m⁻³ of water','<i>L</i> = 10⁻⁶ (vol/vol)'],['Cloud, 0.3 g m⁻³','<i>L</i> = 3×10⁻⁷'],['Particle water, 30 µg m⁻³','<i>L</i> = 3×10⁻¹¹'],['1 µM in cloud water (0.3 g m⁻³)','1.8×10⁸ cm⁻³ ≈ 7 ppt'],['Drops per cm³ (0.3 g m⁻³, r = 10 µm)','≈ 70'],['Surface to volume, 3/<i>r</i>','3×10⁵ m⁻¹ (r = 10 µm)']]);
+fx('#l-hunit',[['M atm⁻¹ → mol m⁻³ Pa⁻¹','÷ 101.325'],['M atm⁻¹ → dimensionless <i>H</i><sup>cc</sup>','× <i>RT</i> (24.47 at 298 K)'],['M atm⁻¹ → mol kg⁻¹ bar⁻¹','÷ 1.013 (dilute)'],['<i>R</i> for this purpose','0.08206 L atm mol⁻¹ K⁻¹']]);
+fx('#l-kunit',[['cm³ molec⁻¹ s⁻¹ → M⁻¹ s⁻¹','× 6.022×10²⁰'],['Gas collision limit','≈ 2.5×10⁻¹⁰ cm³ s⁻¹'],['Aqueous diffusion limit','≈ 10¹⁰ M⁻¹ s⁻¹'],['M s⁻¹ (aq) → molec cm⁻³ s⁻¹ (air)','× <i>L</i> × 6.022×10²⁰'],['M s⁻¹ (aq) → ppb h⁻¹ at 298 K','× <i>L</i> × 8.8×10¹³']]);
+fx('#l-const',[['<i>R</i>','8.314 J mol⁻¹ K⁻¹'],['<i>N</i><sub>A</sub>','6.022×10²³ mol⁻¹'],['<i>k</i><sub>B</sub>','1.381×10⁻²³ J K⁻¹'],['<i>K</i><sub>w</sub> (298 K / 273 K)','10⁻¹⁴·⁰ / 10⁻¹⁴·⁹'],['<i>D</i><sub>g</sub>, small molecule, 1 atm','0.1–0.2 cm² s⁻¹'],['<i>D</i><sub>aq</sub>, small molecule','1–2×10⁻⁵ cm² s⁻¹'],['Surface tension of water (20 °C)','72.8 mN m⁻¹'],['Viscosity of water (25 °C)','0.89 mPa s']]);
+fx('#l-phdrv',[['Acidifying gases','SO₂, NO<sub>x</sub>, HCl, organic acids'],['Neutralising','NH₃, amines'],['Non-volatile cations','Na⁺, K⁺, Ca²⁺, Mg²⁺'],['Losing water','lower pH'],['Larger (dust-rich) particles','higher pH'],['Background CO₂ alone','pH 5.6']]);
+fx('#l-hyg',[['Sub-saturated particle','<i>a</i><sub>w</sub> = RH / 100'],['Kelvin term matters below','≈ 100 nm'],['Particle water at 80–90 % RH','≈ 1–3 × dry mass']]);
+fx('#l-miss',[['H₂O₂ at high ionic strength','rate up to ~50 × faster'],['NO₂ + S(IV), bulk and interface','needs pH ≳ 5'],['Mn(II) on particle surfaces','Wang et al. 2021'],['Fe/Mn catalysis in particle water','strongly pH- and <i>I</i>-dependent'],['Organic peroxides, •OH, HONO','contributing'],['HMS counted as sulfate','measurement issue']]);
+fx('#l-ro2',[['RO₂ + NO','9×10⁻¹² cm³ s⁻¹'],['RO₂ + HO₂','≈ 2×10⁻¹¹ cm³ s⁻¹'],['Loss at 1 ppb NO','0.2 s⁻¹'],['Loss at 10 ppt NO','0.002 s⁻¹'],['H-shift (range)','10⁻³ – &gt;1 s⁻¹']]);
+fx('#l-aqsoa',[['Glyoxal → glyoxylic → oxalic acid','•OH, cloud water'],['Glyoxal, methylglyoxal oligomers','evaporating drops, particles'],['Glyoxal + NH₄⁺ / amines','imidazoles, brown carbon'],['IEPOX ring-opening','acidic sulfate particles'],['Phenols + •OH / ³C* / NO₃•','HULIS, nitrophenols'],['Isoprene products + H₂O₂','Claeys et al. 2004'],['Organosulfates','SO₄•⁻ addition, epoxides']]);
+fx('#l-brc',[['Absorbs','near-UV to short visible'],['Phenol oxidation by •OH','HULIS'],['Nitration of aromatics','nitrophenols, nitrocatechols'],['Carbonyl + NH₄⁺ / amine','N-heterocycle oligomers'],['Levoglucosan oxidation','biomass-burning plumes'],['Fate in sunlight','bleaches within hours to days']]);
+fx('#l-emis',[['Biogenic VOC','&gt; 1000 Tg yr⁻¹'],['Isoprene and other terpenes','&gt; 65 % of BVOC mass'],['BVOC to AVOC emission ratio','≈ 10'],['SO₂ emission change, China 2006–2017','≈ −70 %'],['Marine fuel sulfur limit since 2020','3.5 % → 0.5 %'],['Air breathed per person','≈ 10 m³ per day']]);
+fx('#l-intf',[['Thickness (90 % → 10 % of bulk density)','3–10 Å'],['Surface tension','72.8 mN m⁻¹'],['Water molecules with a free O–H','≈ 20 %'],['Reorientation of surface water','2–3 × faster than bulk'],['Probes','SFG, SHG, XPS, MD, AIMD'],['Drop size below which surface dominates','tens of nm']]);
+fx('#l-spka',[['p-Nitrophenol, bulk p<i>K</i><sub>a</sub> 7.15','higher at the surface'],['Octadecylphenol p<i>K</i><sub>a</sub>, bulk → surface','10 → 11.7'],['General trend','neutral form favoured']]);
+fx('#l-soot',[['Share of particle mass','10–50 % (urban)'],['Climate forcing rank','second after CO₂'],['Size reaching deep lung','&lt; 100 nm'],['Carried toxics','PAH, nitro-PAH'],['Absorption range','290–700 nm']]);
+fx('#l-visc',[['Water, 25 °C','10⁻³ Pa s'],['Honey','≈ 10 Pa s'],['Pitch','≈ 10⁸ Pa s'],['Glass transition','10¹² Pa s'],['Raising RH or <i>T</i>','lowers η by decades']]);
+fx('#l-open',[['Missing sulfate in haze','which pathway, where'],['Missing •OH / oxidant in particles','sources too small'],['Interfacial pH and rates','no consensus'],['Kinetics at <i>I</i> &gt; 1 M','few measurements'],['Radical versus ferryl Fenton','ligand- and pH-dependent'],['Role of ¹O₂ and ³C*','limited in particles?'],['Viscosity and phase separation','rarely in 3-D models'],['Future nitrate-dominated particles','pH and water shift']]);
+
+rx('#l-tmi',[['Fe²⁺ + H₂O₂ → Fe³⁺ + •OH + OH⁻','50'],['Fe(II)-oxalate + H₂O₂ → …','≈ 10⁴'],['FeOH²⁺ + hν → Fe²⁺ + •OH','Φ₃₁₃ ≈ 0.14'],['Fe³⁺ + O₂•⁻ → Fe²⁺ + O₂','1.5×10⁸'],['Cu²⁺ + O₂•⁻ → Cu⁺ + O₂','8×10⁹'],['Cu⁺ + HO₂ (+H⁺) → Cu²⁺ + H₂O₂','2.3×10⁹'],['Cu⁺ + Fe³⁺ → Cu²⁺ + Fe²⁺','1.3×10⁷'],['Fe²⁺ + O₃ → FeO²⁺ + O₂','8.2×10⁵']]);
+rx('#l-fen',[['[Fe<sup>II</sup>(L)] + H₂O₂ → [Fe<sup>II</sup>(L)(H₂O₂)]',''],['→ •OH + [Fe<sup>III</sup>(L)] + OH⁻','radical'],['→ [Fe<sup>IV</sup>(L)(O)] + H₂O','non-radical']]);
+rx('#l-ps',[['PS + hν → ³PS*','V'],['³PS* + O₂ → PS + ¹O₂','VI'],['³PS* + X⁻ → PS•⁻ + X•','VII'],['³PS* + SO₂ → PS•⁻ + SO₃•⁻','VIII'],['³PS* + HULIS → PS + HULIS','IX'],['³PS* → PS (in H₂O)','X']]);
+rx('#l-siv',[['SO₂(g) ⇌ SO₂·H₂O','H = 1.23'],['SO₂·H₂O ⇌ H⁺ + HSO₃⁻','pKₐ 1.91'],['HSO₃⁻ ⇌ H⁺ + SO₃²⁻','pKₐ 7.18'],['SO₃²⁻ + oxidant → SO₄²⁻','']]);
+rx('#l-hms',[['HCHO + HSO₃⁻ → HOCH₂SO₃⁻','7.9×10²'],['HCHO + SO₃²⁻ → ⁻OCH₂SO₃⁻','2.5×10⁷']]);
+rx('#l-n',[['NO₂ + •OH → HNO₃','XV'],['NO₂ + O₃ → NO₃• + O₂','XVI'],['NO₂ + NO₃• ⇌ N₂O₅','XVII'],['N₂O₅ + H₂O(aq) → 2 HNO₃','XVIII'],['N₂O₅ + Cl⁻ → ClNO₂ + NO₃⁻','']]);
+rx('#l-hono',[['2 NO₂ + H₂O → HONO + HNO₃','XIX'],['HONO + hν → •OH + NO','XX'],['NO₃⁻ + hν (+H⁺) → NO₂ + •OH','Φ ≈ 0.017'],['NO₂⁻ + hν (+H⁺) → NO + •OH','']]);
+rx('#l-nh4',[['NH₃(g) + HNO₃(g) ⇌ NH₄NO₃(s)','XXI'],['2 NH₃(g) + H₂SO₄(g) ⇌ (NH₄)₂SO₄(s)','XXII']]);
+rx('#l-hom',[['RH + •OH (+O₂) → RO₂•',''],['RO₂• → •QOOH','H-shift'],['•QOOH + O₂ → R′OO•',''],['repeat, or → carbonyl + •OH','termination']]);
+rx('#l-iepox',[['isoprene + •OH (+O₂, HO₂) → ISOPOOH','gas'],['ISOPOOH + •OH → IEPOX + •OH','gas'],['IEPOX + H⁺ → ring-opened cation','aq'],['+ H₂O → 2-methyltetrol',''],['+ SO₄²⁻ → organosulfate','']]);
+rx('#l-sint',[['SO₂ ⇌ H₂SO₃ → HSO₂OH',''],['⇌ [HSO₃⁻ ↔ SO₃H⁻] ⇌ SO₃²⁻','XXVI']]);
+rx('#l-h2o2',[['OH⁻ ⇌ •OH + e⁻','XXVII'],['•OH + •OH → H₂O₂','XXVIII'],['O₂ + e⁻ → O₂•⁻','XXXII'],['O₂•⁻ + H⁺ ⇌ HO₂•','XXXIII'],['HO₂• + HO₂• → H₂O₂ + O₂','XXXIV']]);
+
+/* ---------- tables ---------- */
+let tid=0;
+function tbl(sel,head,rows){
+  const h='<thead><tr>'+head.map(c=>`<th${c.startsWith('#')?' class="n"':''}>${c.replace('#','')}</th>`).join('')+'</tr></thead>';
+  const b=rows.map(r=>{ let k=''; if(r.tip){k='x'+(tid++);T[k]=r.tip}
+    return `<tr${k?` data-k="${k}" tabindex="0"`:''}>`+r.c.map((c,i)=>`<td class="${head[i].startsWith('#')?'n':(r.f&&i===0?'f':'')}">${c}</td>`).join('')+'</tr>'}).join('');
+  $(sel).innerHTML=h+'<tbody>'+b+'</tbody>';
+}
+tbl('#t-comp',['Regime','#LWC g m⁻³','#r µm','#I  M','#pH'],[
+ {c:['Cloud','0.05–3','1–25','10⁻⁵–10⁻²','2–7'],tip:tip('Cloud droplets','a',P('Dilute, close to ideal. About 15 % of the tropospheric volume. A drop lives minutes to an hour, and most evaporate again.')+P('Half of a gas is dissolved at <i>H*</i> ≈ 10⁵ M atm⁻¹. H₂O₂, HNO₃, NH₃ and small acids are scavenged; O₃, NO₂ and most VOC are not.')+P('Main sink for SO₂ globally and the main source of oxalate.'))},
+ {c:['Fog','0.02–0.5','1–20','10⁻⁴–10⁻¹','2–7'],tip:tip('Fog','a',P('Like cloud water but closer to sources, so more concentrated and often more acidic or ammonia-rich. Long contact times near the ground.')+P('Historic London fog and present winter haze share the same S(IV) chemistry at different pH.'))},
+ {c:['Rain','0.1–1','100–3000','10⁻⁵–10⁻³','4–6'],tip:tip('Rain','a',P('Large drops with small surface-to-volume ratio and short fall times. Chemistry during the fall is minor, but below-cloud scavenging of soluble gases and coarse particles is efficient.'))},
+ {c:['Deliquesced particle','10⁻⁶–10⁻⁴','0.01–1','1 – &gt;10','−1–8'],tip:tip('Deliquesced aerosol particles','a',P('Concentrated electrolyte with organics. Non-ideal, sometimes phase-separated or viscous. Lifetime of days.')+P('Only species with <i>H*</i> above about 10⁹ M atm⁻¹ partition by solubility alone. Reactive uptake, salting-in and acid catalysis matter more than Henry equilibrium.')+P('Surface-to-volume ratio is 100 times that of a cloud drop, so interfacial chemistry has its best chance here.'))}
+]);
+const SP=[ // n,name,H,B,pKa[],base,note
+ ['O₃','Ozone',1.1e-2,2400,[],0,'Reaction-limited. Aqueous at 40 ppb: 0.4 nM.'],
+ ['NO₂','Nitrogen dioxide',1.2e-2,2500,[],0,'Reported 0.7–4×10⁻² M atm⁻¹. CAPRAM 4.0: same H, B = 1263 K.'],
+ ['NO','Nitric oxide',1.9e-3,1500,[],0,''],
+ ['•OH','Hydroxyl radical',30,4500,[],0,'25–39 used in models. Uptake is diffusion-limited, not equilibrium. CAPRAM 4.0: 25, B = 5280 K.'],
+ ['HO₂•','Hydroperoxyl radical',5.7e3,5900,[4.8],0,'Reported from 7×10² to 9×10³. Dissociates to O₂•⁻ above pH 4.8. CAPRAM 4.0: 9.0×10³, no T-dependence.'],
+ ['NO₃•','Nitrate radical',0.6,0,[],0,'Poorly known, 0.04–1.8 reported.'],
+ ['H₂O₂','Hydrogen peroxide',8.3e4,7400,[],0,'Strong T-dependence: about 8×10⁵ at 273 K. CAPRAM 4.0: 1.02×10⁵, B = 6340 K.'],
+ ['CH₃OOH','Methyl hydroperoxide',3.1e2,5600,[],0,'Same in CAPRAM 4.0.'],
+ ['SO₂','Sulfur dioxide',1.23,3100,[1.91,7.18],0,'H* = 16.4 at pH 3 and 1524 at pH 5. CAPRAM 4.0: 1.24, B = 3247 K, with Kₐ₁ = 1.74×10⁻² (pKₐ 1.76).'],
+ ['HONO','Nitrous acid',49,4800,[3.29],0,''],
+ ['HNO₃','Nitric acid',2.1e5,8700,[-1.34],0,'Effectively complete uptake into cloud water.'],
+ ['HCl','Hydrogen chloride',1.1,2000,[-6.3],0,'Use H·Kₐ ≈ 2×10⁶ M² atm⁻¹.'],
+ ['NH₃','Ammonia',60,4200,[9.25],1,'Base: H* = H (1 + [H⁺]/Kₐ(NH₄⁺)). CAPRAM 4.0: 60.7, B = 3920 K.'],
+ ['CO₂','Carbon dioxide',3.4e-2,2400,[6.35,10.33],0,'Sets pH 5.6 in clean water at about 420 ppm. CAPRAM 4.0: 3.1×10⁻², B = 2423 K.'],
+ ['HCHO','Formaldehyde',3.2e3,6800,[],0,'Effective value including hydration to CH₂(OH)₂, K_hyd ≈ 2×10³. CAPRAM 4.0: intrinsic 2.5 with explicit hydration, effective 5.0×10³.'],
+ ['glycolald.','Glycolaldehyde',4.1e4,4600,[],0,'Effective, Betterton and Hoffmann 1988. CAPRAM 4.0: intrinsic 4.1×10³ with explicit hydration (K ≈ 9), same effective value.'],
+ ['glyoxal','Glyoxal',4.2e5,7500,[],0,'Pure water, hydrated (Ip et al. 2009). 10⁷–10⁸ in sulfate particle water. CAPRAM 4.0: intrinsic 1.4 with explicit hydration, effective 3.0×10⁵.'],
+ ['MGLY','Methylglyoxal',3.7e3,7500,[],0,'Betterton and Hoffmann 1988. Salted out by sulfate. CAPRAM 4.0: intrinsic 1.4 with explicit hydration, effective 3.8×10³.'],
+ ['HCOOH','Formic acid',8.9e3,6100,[3.75],0,'Johnson et al. 1996. CAPRAM 4.0: 5.5×10³, B = 5630 K.'],
+ ['CH₃COOH','Acetic acid',4.1e3,6300,[4.76],0,'CAPRAM 4.0: 5.5×10³, B = 5890 K.'],
+ ['pyruvic','Pyruvic acid',3.1e5,5100,[2.39],0,'Same H and B in CAPRAM 4.0, with pKₐ 2.45.'],
+ ['oxalic','Oxalic acid',6e8,0,[1.25,4.27],0,'Compernolle and Müller 2014; same value in CAPRAM 4.0 (6.2×10⁸). Essentially all in the condensed phase.'],
+ ['phenol','Phenol',2.9e3,5900,[9.99],0,'After Sander. CAPRAM 4.0 (aromatics module): 6.5×10², B = 7684 K, a factor of 4.5 lower.'],
+ ['acetone','Acetone',27,5300,[],0,'CAPRAM 4.0: 32, B = 5770 K.'],
+ ['DMS','Dimethyl sulfide',0.5,3500,[],0,''],
+ ['isoprene','Isoprene',0.02,0,[],0,'0.01–0.03 reported. Stays in the gas phase; its products do not.'],
+ ['IEPOX','Isoprene epoxydiol',3e7,0,[],0,'Estimated; 10⁶–10⁸ reported. Uptake is reactive.']
+];
+const Hstar=(s,pH,Tk)=>{ let H=s[2]*(s[3]?Math.exp(s[3]*(1/Tk-1/298.15)):1); const h=10**-pH; if(s[5]) return H*(1+h/10**-s[4][0]); let f=1,k=1; s[4].forEach(p=>{k*=10**-p/h; f+=k}); return H*f };
+tbl('#t-henry',['Species','#H  M atm⁻¹','#B  K','#pKₐ'],SP.map(s=>({c:[s[0],sci(s[2]),s[3]||'–',s[4].length?s[4].join(' / '):'–'],
+ tip:tip(s[1],'ga',`<table><tr><td>H (298 K)</td><td>${sci(s[2],2)} M atm⁻¹</td></tr><tr><td>H* at pH 2 / 4 / 6</td><td>${[2,4,6].map(p=>sci(Hstar(s,p,298.15))).join(' / ')}</td></tr><tr><td>ε<sub>aq</sub> cloud, pH 4</td><td>${epsf(Hstar(s,4,298.15),3e-7)}</td></tr><tr><td>ε<sub>aq</sub> particle water, pH 2</td><td>${epsf(Hstar(s,2,298.15),3e-11)}</td></tr></table>`+(s[6]?P(s[6]):'')+R('Cloud 0.3 g m⁻³; particle water 30 µg m⁻³; 298 K'))})));
+function epsf(H,L){const x=H*24.47*L, e=x/(1+x); return e<1e-4?sci(e):e>0.9999?'> 99.99 %':(+(100*e).toPrecision(3))+' %'}
+tbl('#t-alpha',['Gas','#α','Note'],[
+ {c:['SO₂','0.11',''],tip:tip('SO₂','gi',P('<i>α</i> = 0.11 from droplet-train work. Net uptake on neutral water is much lower and controlled by S(IV) solubility; several studies invoke an interfacial complex.'))},
+ {c:['H₂O₂','0.15','0.1–0.2'],tip:tip('H₂O₂','gi',P('CAPRAM 4.0: 0.153. <i>α</i> rises towards 0.2 at 273 K. Not rate-limiting for cloud drops; gas diffusion and solubility are.'))},
+ {c:['HNO₃','0.09','0.05–0.2'],tip:tip('HNO₃','gi',P('CAPRAM 4.0: 0.087. High solubility makes uptake gas-diffusion-limited on cloud droplets. Equilibration takes seconds to minutes.'))},
+ {c:['NH₃','0.09','0.04–0.3'],tip:tip('NH₃','gi',P('CAPRAM 4.0: 0.091. pH-dependent net uptake. Near unity on sulfuric acid.'))},
+ {c:['O₃','0.1','γ ≪ α'],tip:tip('O₃','gi',P('CAPRAM 4.0: 0.1. <i>γ</i> on pure water is below 10⁻⁶ because of low solubility. It reaches 10⁻³–10⁻² with I⁻, S(IV) at high pH or unsaturated organics, with a surface component.'))},
+ {c:['•OH','0.05–1','γ → α'],tip:tip('•OH','gi',P('CAPRAM 4.0 uses 0.05, the older lower limit; simulations give values near 1. Uptake from the gas phase is the main •OH source in clean cloud water and is gas-diffusion-limited.'))},
+ {c:['HO₂•','0.01–1','γ: Cu-controlled'],tip:tip('HO₂','gi',P('CAPRAM 4.0 uses α = 0.01. <i>γ</i> is below 0.01 on pure salt solutions and above 0.2 when Cu is present at 10⁻⁴ M or more. Models commonly use 0.2.'))},
+ {c:['N₂O₅','0.018','γ 0.005–0.04'],tip:T.n2o5},
+ {c:['NO₃•','0.004','γ up to 0.01'],tip:tip('NO₃•','gi',P('CAPRAM 4.0: 4.2×10⁻³. Low on pure water, about 10⁻²–10⁻³ with chloride or organics. High on unsaturated organic films.'))},
+ {c:['IEPOX','–','γ 10⁻⁴–10⁻¹'],tip:T.iepox}
+]);
+tbl('#t-pka',['Acid','#pKₐ₁','#pKₐ₂'],[
+ ['H₂SO₄','< −3','1.99','HSO₄⁻/SO₄²⁻ controls pH below 2 in sulfate particles. Strongly ionic-strength dependent.'],
+ ['HNO₃','−1.34','',''],['HCl','≈ −6','',''],
+ ['SO₂·H₂O','1.91','7.18','CAPRAM 4.0 uses pKₐ₁ = 1.76 and pKₐ₂ = 7.21. The values here reproduce the H* numbers quoted in the lecture text.'],['HONO','3.29','',''],['HO₂•','4.8','','O₂•⁻ is the stronger reductant; HO₂ + O₂•⁻ is the fast self-reaction channel.'],
+ ['CO₂·H₂O','6.35','10.33',''],['NH₄⁺','9.25','',''],['H₂O₂','11.65','',''],
+ ['Fe(H₂O)₆³⁺','2.19','','First hydrolysis to FeOH²⁺, the photoactive Fe(III) species from pH 2.5 to 4.'],
+ ['Oxalic','1.25','4.27','Mono-anion dominates in cloud water and binds Fe(III) strongly. CAPRAM 4.0: pKₐ₁ = 1.19, pKₐ₂ = 4.20.'],
+ ['Pyruvic','2.39','','CAPRAM 4.0: 2.45.'],['Glyoxylic','3.2','','CAPRAM 4.0: 3.36.'],['Formic','3.75','',''],['Glycolic','3.80','','Lecture text value. CAPRAM 4.0: 3.83.'],
+ ['Malonic','2.85','5.70',''],['Succinic','4.21','5.64',''],['Acetic','4.76','',''],
+ ['4-Nitrophenol','7.15','','The phenolate absorbs at longer wavelengths, so brown-carbon absorption is pH-dependent.'],['Phenol','9.99','','']
+].map(r=>({c:[r[0],r[1],r[2]||'–'],tip:r[3]?tip(r[0],'a',P(r[3])):null})));
+tbl('#t-ohsrc',['Source','Reaction','#Yield'],[
+ {c:['Gas uptake','•OH(g) → •OH(aq)','–'],tip:tip('Uptake from the gas phase','ga',P('Flux limited by gas diffusion. Dominant in clean cloud water at midday.'))},
+ {c:['Peroxide','H₂O₂ + hν → 2 •OH','Φ ≈ 1'],tip:tip('H₂O₂ photolysis','pa',P('Quantum yield for •OH close to 1 (0.5 per H₂O₂ destroyed × 2) at 300–350 nm. j ≈ 10⁻⁶–10⁻⁵ s⁻¹ at noon (CAPRAM 4.0 prefactor 8.6×10⁻⁶ s⁻¹).'))},
+ {c:['Nitrate','NO₃⁻ + hν → NO₂ + •OH','0.017'],tip:tip('Nitrate photolysis','pa',P('Φ ≈ 0.017 at 305–313 nm, j of order 10⁻⁷ s⁻¹ (CAPRAM 4.0 prefactor 6.1×10⁻⁷ s⁻¹). Important in nitrate-rich particles and snow. Enhancement at surfaces is under study.')+R('Zellner et al. 1990'))},
+ {c:['Nitrite / HONO','NO₂⁻ + hν → NO + •OH','0.02–0.07'],tip:tip('Nitrite photolysis','pa',P('Higher yield for HONO (about 0.35). Small concentrations, large cross-section.'))},
+ {c:['Fe(III)-hydroxo','FeOH²⁺ + hν → Fe²⁺ + •OH','0.14'],tip:tip('Fe(III) hydroxo photolysis','pa',P('Φ = 0.14 at 313 nm, 0.017 at 360 nm. CAPRAM 4.0 parameterises j with a prefactor of 4.8×10⁻² s⁻¹, about 3.6×10⁻² s⁻¹ for overhead sun.')+R('Faust and Hoigné 1990'))},
+ {c:['Fenton','Fe²⁺ + H₂O₂','see card'],tip:tip('Fenton reaction','a',E('[Fe(H₂O)₆]²⁺ + H₂O₂ → [Fe(H₂O)₆]³⁺ + •OH + OH⁻')+P('<i>k</i> ≈ 50–80 M⁻¹ s⁻¹ for the aquo complex and above 10³ for Fe(II)-oxalato complexes (about 3×10⁴ in Sedlak and Hoigné 1993). Sulfate also accelerates the reaction. Photo-reduction of Fe(III) closes the cycle (photo-Fenton).'))},
+ {c:['Ozone','O₃ + O₂•⁻ → •OH + 2 O₂','1'],tip:tip('O₃ + superoxide','a',P('<i>k</i> = 1.5×10⁹ M⁻¹ s⁻¹, via O₃•⁻ and HO₃•. Needs pH above about 4.5 so that O₂•⁻ is present.'))},
+ {c:['Organics','ROOH, ³C* chemistry','variable'],tip:tip('Organic sources','pa',P('Photolysis of organic hydroperoxides and peroxides from SOA, and triplet-sensitised formation. May explain part of the missing oxidant in particle extracts.'))}
+]);
+tbl('#t-conc',['Species','#Cloud water','#Particle water'],[
+ ['•OH','10⁻¹⁵–10⁻¹³ M','10⁻¹⁶–10⁻¹² M','Model means (CAPRAM). Estimates from measured sinks are often about ten times lower. Lifetime about 10⁻⁵ s; DOC is the main sink at <i>k</i> ≈ 3.8×10⁸ L (mol C)⁻¹ s⁻¹.'],
+ ['NO₃•','10⁻¹⁵–10⁻¹³ M','10⁻¹⁶–10⁻¹³ M','Night-time. Reacts by electron transfer; fast with phenols and S(IV).'],
+ ['HO₂ / O₂•⁻','10⁻⁹–10⁻⁸ M','lower','Controlled by Cu and Fe.'],
+ ['SO₄•⁻, Cl₂•⁻','≲ 10⁻¹² M','≲ 10⁻¹² M','Secondary radicals from •OH or NO₃• with sulfate, S(IV) and halides.'],
+ ['H₂O₂','1–100 µM','µM–mM','Henry-controlled in clouds. In-situ production in particles.'],
+ ['O₃','≈ 0.4 nM','lower (salting-out)','At 40 ppb.'],
+ ['Fe (dissolved)','0.1–10 µM','mM range','More than 90 % organically complexed in cloud water.'],
+ ['Cu / Mn','0.01–1 µM','10–100 × higher',''],
+ ['DOC','1–50 mg C L⁻¹','molal range','']
+].map(r=>({c:r.slice(0,3),tip:r[3]?tip(r[0],'a',P(r[3])+R('Herrmann et al. 2010, 2015; Tilgner et al. 2013; Arakaki et al. 2013')):null})));
+const K=[
+ ['•OH + HSO₃⁻','2.7×10⁹','Buxton et al. 1996; same in CAPRAM 4.0. Starts the SO₃•⁻/SO₅•⁻ chain.'],
+ ['•OH + H₂O₂','3.0×10⁷','CAPRAM 4.0; 2.7×10⁷ in Christensen et al. 1982.'],
+ ['•OH + HO₂ / O₂•⁻','1.0×10¹⁰ / 1.1×10¹⁰','CAPRAM 4.0.'],
+ ['•OH + Cl⁻ ⇌ ClOH•⁻','4.3×10⁹','Reversible (back 6×10⁹ s⁻¹). Net Cl• formation only below pH 3.'],
+ ['•OH + Br⁻','1.1×10¹⁰',''],
+ ['•OH + NO₂⁻','9.1×10⁹','CAPRAM 4.0.'],
+ ['•OH + Fe²⁺','4.3×10⁸','CAPRAM 4.0.'],
+ ['•OH + CH₂(OH)₂','1×10⁹','Hydrated formaldehyde. Product formic acid.'],
+ ['•OH + HCOOH / HCOO⁻','1.3×10⁸ / 3.2×10⁹','Buxton et al. 1988.'],
+ ['•OH + CH₃COOH / CH₃COO⁻','1.7×10⁷ / 7.3×10⁷','CAPRAM 4.0.'],
+ ['•OH + glyoxal (hydr.)','1.1×10⁹','Buxton et al. 1997; Schaefer et al. 2015.'],
+ ['•OH + methylglyoxal','≈ 8×10⁸','CAPRAM 4.0: 8.6×10⁸ (carbonyl form), 7.9×10⁸ (hydrate). Up to 1.1×10⁹ reported.'],
+ ['•OH + HC₂O₄⁻ / C₂O₄²⁻','1.9×10⁸ / 1.6×10⁸','Ervens et al. 2003. H₂C₂O₄: 1.4×10⁶.'],
+ ['•OH + phenol','8.4×10⁹','CAPRAM 4.0 aromatics module. Ring addition.'],
+ ['•OH + DOC','3.8×10⁸ per mol C','Arakaki et al. 2013. General scavenging rate for bulk organic carbon.'],
+ ['NO₃• + HSO₃⁻','1.3×10⁹','Exner et al. 1992.'],
+ ['NO₃• + Cl⁻ ⇌ NO₃⁻ + Cl•','3.4×10⁸','CAPRAM 4.0 treats this as an equilibrium with K = 3.4 and a back reaction of 1×10⁸. Exner et al. 1992 gave 1×10⁷ for the forward step.'],
+ ['NO₃• + HCOO⁻','5×10⁷','Exner et al. 1994. Formic acid: 3.8×10⁵.'],
+ ['NO₃• + phenol','1.9×10⁹','Umschlag et al. 2002; same in CAPRAM 4.0. Route to nitrophenols.'],
+ ['SO₄•⁻ + Cl⁻','2.5×10⁸','CAPRAM 4.0: equilibrium, K = 1.2, back reaction 2.1×10⁸.'],
+ ['SO₄•⁻ + HSO₃⁻','5.8×10⁸','CAPRAM 4.0. Huie and Neta: 7.5×10⁸.'],
+ ['HO₂ + O₂•⁻ (+H⁺)','9.7×10⁷','Bielski et al. 1985. HO₂ + HO₂: 8.3×10⁵. Net rate peaks at pH 4.8. CAPRAM 4.0 carries half of each value (4.85×10⁷ and 4.15×10⁵), so check the rate-law convention before copying.'],
+ ['O₃ + O₂•⁻','1.5×10⁹','']
+];
+tbl('#t-k',['Reaction','#k'],K.map(r=>({c:[r[0],r[1]],f:1,tip:r[2]?tip(r[0],'a',P(r[2])):null})));
+tbl('#t-ferryl',['Compound','#k(•OH)','#k(FeO²⁺)'],[['NO₂⁻','9×10⁹','≤ 10⁵'],['Cl⁻','4×10⁹','1×10²'],['HCOOH','1.3×10⁸','160'],['CH₃COCH₃','1×10⁸','16'],['C₆H₅COOH','1.8×10⁹','80']].map(r=>({c:r})));
+tbl('#t-siv',['Oxidant','Rate law (M s⁻¹)'],[
+ {c:['H₂O₂','<i>k</i>[H⁺][H₂O₂][HSO₃⁻] / (1 + 13[H⁺])'],tip:tip('H₂O₂ + S(IV)','a',P('<i>k</i> = 7.5×10⁷ M⁻² s⁻¹ (CAPRAM 4.0: 7.2×10⁷, written as a plain third-order law without the 1 + 13[H⁺] denominator, with a temperature coefficient of −4000 K). Acid catalysis cancels the falling S(IV) solubility, so the rate is nearly pH-independent from pH 2 to 6. Dominant in most clouds; limited by H₂O₂ supply.')+P('About 800 % h⁻¹ per g m⁻³ of water at 1 ppb H₂O₂.')+R('Hoffmann and Calvert 1985'))},
+ {c:['O₃','(<i>k</i>₀[SO₂·H₂O] + <i>k</i>₁[HSO₃⁻] + <i>k</i>₂[SO₃²⁻]) [O₃]'],tip:tip('O₃ + S(IV)','a',P('<i>k</i>₀ = 2.4×10⁴, <i>k</i>₁ = 3.7×10⁵, <i>k</i>₂ = 1.5×10⁹ M⁻¹ s⁻¹. Important above pH 5 to 5.5. Self-limiting, since the sulfuric acid produced lowers pH.')+R('Hoffmann 1986'))},
+ {c:['NO₂','<i>k</i>[NO₂][S(IV)]'],tip:tip('NO₂ + S(IV)','ai',P('<i>k</i> ≈ 1.4×10⁵ M⁻¹ s⁻¹ at pH 5.3 and at least 2×10⁶ at pH 6.4 (a lower limit); above 10⁷ in later work. The plot interpolates between the first two as if both were measured values. Sources differ on whether <i>k</i> refers to NO₂ or to S(IV) loss, a factor of 2. Proposed for ammonia-rich haze at pH above 5. An interfacial channel on deliquesced particles has been reported.')+P('Not present as a direct NO₂ + S(IV) reaction in the MCM3.3.1–CAPRAM4.0 mechanism file checked here.')+R('Lee and Schwartz 1983; Clifton et al. 1988; Cheng et al. 2016; Liu and Abbatt 2021'))},
+ {c:['Fe(III) + Mn(II)','<i>k</i>[H⁺]<sup>n</sup>[Mn][Fe][S(IV)]'],tip:tip('Metal-catalysed autoxidation','as',P('Synergistic expression: <i>k</i> = 3.72×10⁷, n = −0.74 for pH 2.6–4.2; <i>k</i> = 2.51×10¹³, n = +0.67 for pH 4.2–6.5 (M⁻² s⁻¹ basis, 297 K).')+P('A radical chain through SO₃•⁻, SO₅•⁻ and SO₄•⁻. Inhibited by organics that scavenge the chain carriers and by high ionic strength. Fe solubility falls above pH 4.')+P('CAPRAM does not use this empirical law. It resolves the radical chain and the Fe and Mn steps explicitly.')+R('Ibusuki and Takeuchi 1987; Martin and Good 1991'))},
+ {c:['CH₃OOH','<i>k</i>[H⁺][ROOH][HSO₃⁻]'],tip:tip('Organic peroxides','a',P('<i>k</i> ≈ 1.8×10⁷ M⁻² s⁻¹ for methyl hydroperoxide, higher for peracetic acid. Minor in clouds because of low solubility, more relevant in SOA-rich particles.')+R('Lind et al. 1987'))},
+ {c:['•OH, NO₃•','radical chain'],tip:tip('Radical-initiated oxidation','a',P('•OH + HSO₃⁻ → SO₃•⁻ (2.7×10⁹), then O₂ addition to SO₅•⁻ and chain propagation. Chain lengths are short in real cloud water because organics intercept SO₄•⁻.'))}
+]);
+const ch=(g,r,k,n)=>({c:[g,r,k],tip:n?tip(r,'a',P(n)):null});
+tbl('#t-chain',['Step','Reaction','#k'],[
+ ch('Start','FeOH²⁺ + HSO₃⁻ → Fe²⁺ + SO₃•⁻','30','Slow thermal initiation by Fe(III). Photolysis of Fe(III) complexes and any •OH, NO₃• or Cl₂•⁻ source start the chain much faster in daylight.'),
+ ch('','Mn²⁺ + HSO₃⁻ ⇌ MnHSO₃⁺','K = 3×10⁴','Complex formation, back reaction 1.0×10³ s⁻¹. The complex is the Mn entry point into the chain.'),
+ ch('','MnHSO₃⁺ + Mn³⁺ → 2 Mn²⁺ + SO₃•⁻ + H⁺','1.3×10⁶',''),
+ ch('','•OH / NO₃• + HSO₃⁻ → SO₃•⁻','2.7×10⁹ / 1.3×10⁹','SO₃²⁻ + •OH: 4.6×10⁹. SO₃²⁻ + NO₃•: 3.0×10⁸.'),
+ ch('Carry','SO₃•⁻ + O₂ → SO₅•⁻','2.5×10⁹','Effectively instantaneous in air-saturated water (O₂ ≈ 0.27 mM), so SO₃•⁻ never accumulates.'),
+ ch('','SO₅•⁻ + HSO₃⁻ → HSO₅⁻ + SO₃•⁻','8.6×10³','The slow propagation step. A second channel gives SO₄²⁻ + SO₄•⁻ + H⁺ with 3.6×10². With SO₃²⁻ the two channels are 2.1×10⁵ and 5.5×10⁵, which is one reason the chain speeds up with pH.'),
+ ch('','SO₅•⁻ + Fe²⁺ → HSO₅⁻ + FeOH²⁺','2.65×10⁷','Regenerates Fe(III). With this step iron is a catalyst rather than a reactant.'),
+ ch('','SO₅•⁻ + Mn²⁺ → HSO₅⁻ + Mn³⁺','1×10¹⁰','About 400 times faster than the Fe(II) step. It makes Mn³⁺, which reacts with MnHSO₃⁺ and with Fe²⁺. This coupling is the origin of the Fe–Mn synergy.'),
+ ch('','HSO₅⁻ + Fe²⁺ / Mn²⁺ → SO₄•⁻ + M(III)','3×10⁴','Fenton-like decomposition of peroxymonosulfate.'),
+ ch('','SO₄•⁻ + HSO₃⁻ → SO₄²⁻ + SO₃•⁻ + H⁺','5.8×10⁸','With SO₃²⁻: 3.4×10⁸. SO₄•⁻ + Fe²⁺: 4.6×10⁹. SO₄•⁻ + Mn²⁺: 1.4×10⁷.'),
+ ch('Product','HSO₅⁻ + HSO₃⁻ + H⁺ → 2 SO₄²⁻ + 3 H⁺','7.1×10⁶ M⁻² s⁻¹','Non-radical step that makes two sulfate per peroxymonosulfate. Acid-catalysed, like the H₂O₂ reaction.'),
+ ch('End','SO₅•⁻ + SO₅•⁻ → S₂O₈²⁻ + O₂','4.8×10⁷','The parallel channel to 2 SO₄•⁻ + O₂ (2.2×10⁸) does not terminate.'),
+ ch('','SO₅•⁻ + HO₂ / O₂•⁻','1.7×10⁹ / 2.3×10⁸','HO<sub>x</sub> ends the radical chain, but not sulfate formation: the products SO₅O₂H⁻ and HSO₅⁻ still oxidise HSO₃⁻ to sulfate (3×10⁵ and the peroxymonosulfate steps above). The chain is also ended by Cu⁺ (SO₄•⁻ + Cu⁺: 3.0×10⁸) and every organic or halide that takes SO₄•⁻: SO₄•⁻ + Cl⁻ ⇌ SO₄²⁻ + Cl•, forward 2.5×10⁸.')
+]);
+T.empir=tip('Empirical law versus explicit chain','a',P('Ibusuki and Takeuchi (1987) fitted one expression, <i>k</i>[H⁺]<sup>n</sup>[Mn(II)][Fe(III)][S(IV)], to laboratory solutions of the two metals at 297 K and pH 2.6–6.5.')+P('The explicit chain has no fixed order in metal or S(IV). Its rate depends on the radical sources (light, •OH, NO₃•), on the Fe(II)/Fe(III) and Mn(II)/Mn(III) ratios, on Fe speciation with sulfate, oxalate and hydroxide, and on scavengers of SO₄•⁻ and SO₅•⁻.')+P('In organic-rich cloud water and in particles the chain is expected to be short, so the empirical law probably overestimates there. This is an argument, not a measured comparison. Use the fit for a first estimate in clean, dilute water only.'));
+T.no2ph=tip('Why NO₂ needs high pH','ai',P('[NO₂]<sub>aq</sub> is only about 10⁻¹¹ M per ppb (<i>H</i> = 1.2×10⁻² M atm⁻¹), so the product <i>k</i>[S(IV)] has to be large. That needs S(IV) solubility at pH above 5 and the faster reaction with SO₃²⁻.')+P('The reaction makes acid. It runs only as long as NH₃ or dust keeps the pH up, which is the argument for ammonia-rich haze (Cheng et al. 2016; Wang et al. 2016).')+P('Counter-argument: thermodynamic models put Beijing haze particles at pH 4–5, where this path is slow (Guo et al. 2017; Liu et al. 2017).')+P('With a fast aqueous step, gas diffusion and accommodation of NO₂ limit the rate. Bulk rate laws at Henry equilibrium then overestimate.'));
+T.no2capram=tip('What the mechanism does with aqueous NO₂','a',P('No NO₂ + HSO₃⁻ or NO₂ + SO₃²⁻ reaction exists in the MCM3.3.1–CAPRAM4.0 file of this installation. The NO₂ curve in the plot comes from the literature rate law only.')+P('Present in the file (inorganic part; the aromatics module adds NO₂ reactions with phenols, and CO₃•⁻ + NO₂ is 1×10⁹):')+`<table><tr><td>NO₂ + NO₂ (+H₂O) → HONO + NO₃⁻ + H⁺</td><td>8.4×10⁷</td></tr><tr><td>NO₂ + O₂•⁻ → NO₂⁻ + O₂</td><td>1×10⁸</td></tr><tr><td>NO₂ + •OH → HOONO</td><td>1.2×10¹⁰</td></tr><tr><td>NO₂ + HO₂ ⇌ HNO₄</td><td>K = 2.2×10⁹</td></tr><tr><td>HNO₄ + HSO₃⁻ → HSO₄⁻ + NO₃⁻ + H⁺</td><td>3.3×10⁵</td></tr><tr><td>NO₂⁻ + SO₄•⁻ → NO₂ + SO₄²⁻</td><td>7.2×10⁸</td></tr></table>`+P('S(IV) and NO<sub>y</sub> are therefore coupled through HNO₄ and through the radicals, not through NO₂ itself. A haze simulation that should test the NO₂ path needs the reaction added.'));
+rx('#l-no2s',[['NO₂ + SO₃²⁻ → NO₂⁻ + SO₃•⁻','first step'],['SO₃•⁻ + O₂ → SO₅•⁻ → chain',''],['2 NO₂ + HSO₃⁻ + H₂O → 2 NO₂⁻ + SO₄²⁻ + 3 H⁺','overall, no chain'],['NO₂⁻ + H⁺ ⇌ HONO(aq) ⇌ HONO(g)','pKₐ 3.3']]);
+fx('#l-no2k',[['<i>k</i> at pH 5.3 (Lee and Schwartz 1983)','1.4×10⁵ M⁻¹ s⁻¹'],['<i>k</i> at pH 6.4 (Lee and Schwartz 1983)','≥ 2×10⁶ M⁻¹ s⁻¹'],['<i>k</i> at pH 5.3, rising to pH 13 (Clifton et al. 1988)','1.2×10⁷ → 3×10⁷ M⁻¹ s⁻¹'],['Interfacial channel on deliquesced particles','Liu and Abbatt 2021'],['Side product','HONO, a daytime •OH source']]);
+tbl('#t-trace',['Compound','Indicates'],[
+ ['Oxalate','Aqueous processing; end product of C₂–C₄ oxidation, found in nearly all particles'],
+ ['Levoglucosan','Biomass burning (cellulose pyrolysis); degrades by •OH(aq)'],
+ ['2-Methyltetrols, IEPOX-OS','Isoprene SOA formed on acidic particles'],
+ ['Pinonic / pinic acid, MBTCA','Monoterpene SOA'],
+ ['Hydroxymethanesulfonate','S(IV) + HCHO in fog and haze water'],
+ ['Methanesulfonate','DMS oxidation, marine'],
+ ['Nitrophenols, nitrocatechols','Aromatic nitration; brown carbon'],
+ ['Fe(II)/Fe(III), oxalate ratio','Photochemical and redox state']
+].map(r=>({c:r})));
+tbl('#t-dust',['Mineral','Role'],[
+ {c:['Calcite CaCO₃, dolomite','Neutralises HNO₃, SO₂ → Ca(NO₃)₂; raises pH'],tip:tip('Carbonates','s',P('CaCO₃ + 2 HNO₃ → Ca(NO₃)₂ + CO₂ + H₂O. The product is deliquescent, so an initially dry dust grain acquires an aqueous coating. Much more reactive toward HNO₃ than gypsum.'))},
+ {c:['Ferrihydrite','Poorly crystalline Fe(III), most soluble'],tip:T.fesol},
+ {c:['Goethite, hematite','Crystalline Fe(III); light absorption'],tip:tip('Goethite and hematite','sp',P('Ferrihydrite ages to goethite α-FeO(OH) and hematite α-Fe₂O₃. They dissolve slowly but dominate the short-wave absorption of dust, so mineralogy-resolved models are needed for radiative effects.'))},
+ {c:['TiO₂','Photocatalyst: •OH, O₂•⁻ under UV'],tip:tip('Titanium dioxide','sp',P('The most photoactive dust mineral. Band-gap excitation produces electron–hole pairs that oxidise adsorbed SO₂ and NO₂ and reduce O₂.'))},
+ {c:['Gypsum, clays','Largely inert; water adsorption'],tip:null}
+]);
+tbl('#t-models',['Name','Scope'],[
+ ['MCM','Near-explicit gas-phase VOC degradation'],
+ ['CAPRAM','Aqueous radical mechanism; versions to 4.0 plus halogen, DMS, aromatics, photosensitiser modules'],
+ ['CAPRAM-HET2.0','Bulk–interface partitioning scaled with K<sub>ow</sub> (Aiyuk et al. 2025)'],
+ ['SPACCIM','Parcel model: microphysics + multiphase chemistry + non-ideality'],
+ ['KM-SUB / KM-GAP','Kinetic multilayer: sorption layer, quasi-static layer, bulk layers'],
+ ['K2-SURF','Kinetic double layer for surface reactions (PAH + O₃)'],
+ ['ISORROPIA, E-AIM','Inorganic thermodynamics, water, pH'],
+ ['AIOMFAC','Activity coefficients, organic–inorganic mixtures'],
+ ['GAMMA, simpleGAMMA','Aqueous SOA, full and reduced']
+].map(r=>({c:r})));
+
+/* small graphics */
+const stg=[['VOC','g','isoprene, terpenes, aromatics, ethene','H* &lt; 1 M atm⁻¹. Oxidised in the gas phase by •OH, O₃, NO₃•.'],['Carbonyls','g','glyoxal, methylglyoxal, glycolaldehyde','H* 10³–10⁵. The crossing point: these hydrate and partition into cloud water. The unsaturated C₄ carbonyls MVK and MACR (H ≈ 40 and 6 M atm⁻¹) do not hydrate and stay in the gas phase.'],['Mono-acids','a','glyoxylic, pyruvic, glycolic, acetic','Formed by •OH(aq) at about 10⁹ M⁻¹ s⁻¹. The smaller ones can return to the gas phase.'],['Diacids','a','oxalic, ketomalonic, tartaric','Oxalate is the end product; it stays in the particle and binds iron.'],['CO₂','g','final oxidation state','Reached through •OH or by photolysis of Fe(III)–oxalato complexes (Φ ≈ 1).']];
+$('#g-ladder').innerHTML=stg.map((s,i)=>{const k='lad'+i;T[k]=tip(s[0],s[1],P(s[2])+P(s[3]));return `<div class="st" data-k="${k}" tabindex="0" style="background:var(--${s[1]=='g'?'gas':'aq'}-t)"><b style="color:var(--${s[1]=='g'?'gas':'aq'})">${s[0]} ${i<4?'→':''}</b>${s[2]}</div>`}).join('');
+const phr=[['Sulfate–organic PM',-1,4.6,'aq','Fine continental particles. Typical central values 0 to 3.'],['Biomass burning',1,6,'sol','K⁺ and NH₄⁺ rich; organic acids buffer.'],['Mineral dust',3,8,'sol','Carbonate buffering until the alkalinity is consumed.'],['Sea spray',4,8,'int','Fresh spray near pH 8; acidifies within minutes by HNO₃ and SO₂ uptake.'],['Cloud and fog',2,7,'gas','Measured directly. Most values between 3 and 6.'],['Rain',4,6.5,'gas','']];
+const px=v=>((v+1)/9*100).toFixed(1);
+$('#g-ph').innerHTML=phr.map((r,i)=>{const k='phr'+i;T[k]=tip(r[0],'a',P(`pH ≈ ${r[1]} to ${r[2]}.`)+(r[4]?P(r[4]):'')+R('Pye et al. 2020; Tilgner et al. 2021'));return `<span>${r[0]}</span><div class="trk" data-k="${k}" tabindex="0"><i style="left:${px(r[1])}%;width:${(px(r[2])-px(r[1])).toFixed(1)}%;background:var(--${r[3]})"></i></div>`}).join('')+`<span></span><div class="ax">${[-1,1,3,5,7].map(v=>`<span style="left:${px(v)}%">${v}</span>`).join('')}</div>`;
+$('#g-tl').innerHTML=[['1950–1970','Bulk chemistry: smog, SO₂ in fog'],['1980','VOC oxidation; first aqueous reviews'],['1990','Multiphase chemistry, cloud models'],['2000','SOA emerges; online mass spectrometry'],['2010','HOM and autoxidation; IEPOX'],['2020','The interface']].map(r=>`<div><b>${r[0]}</b>${r[1]}</div>`).join('');
+
+/* ---------- resources and references ---------- */
+const lnk=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t||u.replace(/^https?:\/\//,'')}</a>`;
+$('#r-res').innerHTML=[
+ ['Lecture text (primary source), open access','https://doi.org/10.1007/s40828-026-00226-w'],
+ ['Jimenez group Atmospheric Chemistry Cheat Sheet (2015)','https://cires1.colorado.edu/jimenez-group/Press/2015.05.22-Atmospheric.Chemistry.Cheat.Sheet.pdf'],
+ ['Sander: compilation of Henry\'s law constants','https://www.henrys-law.org'],
+ ['IUPAC Task Group on Atmospheric Chemical Kinetic Data Evaluation (gas, heterogeneous, aqueous)','https://iupac.aeris-data.fr'],
+ ['NASA JPL Chemical Kinetics and Photochemical Data evaluation','https://jpldataeval.jpl.nasa.gov'],
+ ['NIST Solution Kinetics Database (aqueous radical reactions)','https://kinetics.nist.gov/solution/'],
+ ['MPI-Mainz UV/VIS Spectral Atlas (cross-sections, quantum yields)','https://uv-vis-spectral-atlas-mainz.org'],
+ ['TUV radiation model (actinic flux, j values)','https://www2.acom.ucar.edu/modeling/tropospheric-ultraviolet-and-visible-tuv-radiation-model'],
+ ['Master Chemical Mechanism (MCM)','https://mcm.york.ac.uk'],
+ ['CAPRAM mechanism, TROPOS','https://capram.tropos.de'],
+ ['AIOMFAC-web (activity coefficients)','https://aiomfac.lab.mcgill.ca'],
+ ['E-AIM (aerosol inorganic thermodynamics)','http://www.aim.env.uea.ac.uk/aim/aim.php'],
+ ['ISORROPIA','https://isorropia.epfl.ch']
+].map(r=>`<li>${r[0]}: ${lnk(r[1])}</li>`).join('')+
+ `<li>Mechanism files used for the cross-check, in this SPACCIM installation: <code>MODEL/CHEM/MCM331_C40_AM1_update.sys</code> (reactions, Henry and acid constants) and <code>MODEL/CHEM/MCM331_CAPRAM.dat</code> (molar mass, α, D<sub>g</sub>)</li>`+
+ `<li>Books: Seinfeld and Pandis, Atmospheric Chemistry and Physics, 3rd ed., Wiley 2016. Finlayson-Pitts and Pitts, Chemistry of the Upper and Lower Atmosphere, Academic Press 2000. Jaeschke (ed.), Chemistry of Multiphase Atmospheric Systems, Springer 1986.</li>`;
+const RP=[
+ [1,'Jaeschke W (1986) Chemistry of Multiphase Atmospheric Systems. Springer, Berlin',''],
+ [5,'Finlayson-Pitts BJ, Pitts JN (2000) Chemistry of the upper and lower atmosphere. Academic Press',''],
+ [7,'Bianchi F et al. (2019) Highly oxygenated organic molecules (HOM) from gas-phase autoxidation involving peroxy radicals. Chem Rev 119:3472–3509','10.1021/acs.chemrev.8b00395'],
+ [10,'Tilgner A, Herrmann H (2010) Radical-driven carbonyl-to-acid conversion and acid degradation in tropospheric aqueous systems studied by CAPRAM. Atmos Environ 44:5415–5422','10.1016/j.atmosenv.2010.07.050'],
+ [11,'Herrmann H et al. (2015) Tropospheric aqueous-phase chemistry: kinetics, mechanisms, and its coupling to a changing gas phase. Chem Rev 115:4259–4334','10.1021/cr500447k'],
+ [12,'McNeill VF (2015) Aqueous organic chemistry in the atmosphere: sources and chemical processing of organic aerosols. Environ Sci Technol 49:1237–1244','10.1021/es5043707'],
+ [13,'Ervens B, Turpin BJ, Weber RJ (2011) Secondary organic aerosol formation in cloud droplets and aqueous particles (aqSOA). Atmos Chem Phys 11:11069–11102','10.5194/acp-11-11069-2011'],
+ [16,'Paz AP (2024) The salt effect: kinetics and thermodynamics. ChemTexts 10:7','10.1007/s40828-024-00193-0'],
+ [17,'Rusumdar AJ, Tilgner A, Wolke R, Herrmann H (2020) Treatment of non-ideality in the SPACCIM multiphase model – Part 2. Atmos Chem Phys 20:10351–10377','10.5194/acp-20-10351-2020'],
+ [19,'Pye HOT et al. (2020) The acidity of atmospheric particles and clouds. Atmos Chem Phys 20:4809–4888','10.5194/acp-20-4809-2020'],
+ [20,'Tilgner A et al. (2021) Acidity and the multiphase chemistry of atmospheric aqueous particles and clouds. Atmos Chem Phys 21:13483–13536','10.5194/acp-21-13483-2021'],
+ [22,'Felber T, Schaefer T, Herrmann H (2020) Five-membered heterocycles as potential photosensitizers in the tropospheric aqueous phase. J Phys Chem A 124:10029–10039','10.1021/acs.jpca.0c07028'],
+ [23,'Hoffmann EH et al. (2025) Modeling the tropospheric aqueous-phase chemistry of photosensitizers with CAPRAM-PS1.0. ACS Earth Space Chem 9:1593–1606','10.1021/acsearthspacechem.5c00033'],
+ [46,'Wang G et al. (2016) Persistent sulfate formation from London fog to Chinese haze. Proc Natl Acad Sci USA 113:13630–13635','10.1073/pnas.1616540113'],
+ [48,'Liu T, Abbatt JPD (2021) Oxidation of sulfur dioxide by nitrogen dioxide accelerated at the interface of deliquesced aerosol particles. Nat Chem 13:1173–1177','10.1038/s41557-021-00777-0'],
+ [49,'Wang W et al. (2021) Sulfate formation is dominated by manganese-catalyzed oxidation of SO2 on aerosol surfaces during haze events. Nat Commun 12:1993','10.1038/s41467-021-22091-6'],
+ [66,'Claeys M et al. (2004) Formation of secondary organic aerosols from isoprene and its gas-phase oxidation products through reaction with hydrogen peroxide. Atmos Environ 38:4093–4098','10.1016/j.atmosenv.2004.06.001'],
+ [67,'Surratt JD et al. (2010) Reactive intermediates revealed in secondary organic aerosol formation from isoprene. Proc Natl Acad Sci USA 107:6640–6645','10.1073/pnas.0911114107'],
+ [72,'Ma T et al. (2020) Contribution of hydroxymethanesulfonate (HMS) to severe winter haze in the North China Plain. Atmos Chem Phys 20:5887–5897','10.5194/acp-20-5887-2020'],
+ [73,'Zhang H, Xu Y, Jia L (2023) Hydroxymethanesulfonate formation as a significant pathway of transformation of SO2. Atmos Environ 294:119474','10.1016/j.atmosenv.2022.119474'],
+ [74,'Yu C et al. (2025) Ionic strength inhibits the multiphase reaction rate between dissolved SO2 and HCHO in aqueous aerosols. Environ Sci Technol 59:15900–15906','10.1021/acs.est.5c06148'],
+ [87,'Sedlak DL, Hoigné J (1993) The role of copper and oxalate in the redox cycling of iron in atmospheric waters. Atmos Environ A 27:2173–2185','10.1016/0960-1686(93)90047-3'],
+ [89,'Scheres Firak D et al. (2025) Fenton-like reactions in acidic environments: new mechanistic insights and implications to atmospheric particle-phase chemistry. ACS ES&T Air 2:1315–1325','10.1021/acsestair.5c00077'],
+ [92,'Koppenol WH (2022) Ferryl for real. The Fenton reaction near neutral pH. Dalton Trans 51:17496–17502','10.1039/d2dt03168j'],
+ [94,'Jacobsen F, Holcman J, Sehested K (1998) Reactions of the ferryl ion with some compounds found in cloud water. Int J Chem Kinet 30:215–221',''],
+ [106,'Kolb CE et al. (2010) An overview of current issues in the uptake of atmospheric trace gases by aerosols and clouds. Atmos Chem Phys 10:10561–10605','10.5194/acp-10-10561-2010'],
+ [109,'Bzdek BR, Reid JP, Malila J, Prisle NL (2020) The surface tension of surfactant-containing, finite volume droplets. Proc Natl Acad Sci USA 117:8335–8343','10.1073/pnas.1915660117'],
+ [110,'Lin JJ, Malila J, Prisle NL (2018) Cloud droplet activation of organic–salt mixtures predicted from two model treatments of the droplet surface. Environ Sci Process Impacts 20:1611–1629','10.1039/c8em00345a'],
+ [122,'de la Puente M, Laage D (2023) How the acidity of water droplets and films is controlled by the air–water interface. J Am Chem Soc 145:25186–25194','10.1021/jacs.3c07506'],
+ [123,'Colussi AJ, Enami S, Ishizuka S (2021) Hydronium ion acidity above and below the interface of aqueous microdroplets. ACS Earth Space Chem 5:2341–2346','10.1021/acsearthspacechem.1c00067'],
+ [130,'Agmon N et al. (2016) Protons and hydroxide ions in aqueous systems. Chem Rev 116:7642–7672','10.1021/acs.chemrev.5b00736'],
+ [134,'Gregory KP et al. (2022) Understanding specific ion effects and the Hofmeister series. Phys Chem Chem Phys 24:12682–12718','10.1039/D2CP00847E'],
+ [135,'Du M et al. (2026) Bulk phase dominates sulfur dioxide hydrolysis over interfacial processes. Nat Commun 17:558','10.1038/s41467-025-67250-1'],
+ [136,'Buttersack T et al. (2024) Direct observation of the complex S(IV) equilibria at the liquid-vapor interface. Nat Commun 15:8987','10.1038/s41467-024-53186-5'],
+ [137,'Lee JK et al. (2019) Spontaneous generation of hydrogen peroxide from aqueous microdroplets. Proc Natl Acad Sci USA 116:19294–19298','10.1073/pnas.1911883116'],
+ [140,'Angelaki M et al. (2024) Quantification and mechanistic investigation of the spontaneous H2O2 generation at the interfaces of salt-containing aqueous droplets. J Am Chem Soc 146:8327–8334','10.1021/jacs.3c14040'],
+ [141,'Nguyen D, Lyu P, Nguyen SC (2023) Experimental and thermodynamic viewpoints on claims of a spontaneous H2O2 formation at the air–water interface. J Phys Chem B 127:2323–2330','10.1021/acs.jpcb.2c07394'],
+ [143,'Li K et al. (2023) Spontaneous dark formation of OH radicals at the interface of aqueous atmospheric droplets. Proc Natl Acad Sci USA 120:e2220228120','10.1073/pnas.2220228120'],
+ [159,'Shi Z et al. (2012) Impacts on iron solubility in the mineral dust by processes in the source region and the atmosphere: a review. Aeolian Res 5:21–42','10.1016/j.aeolia.2012.03.001'],
+ [160,'Shi Z et al. (2011) Iron dissolution kinetics of mineral dust at low pH during simulated atmospheric processing. Atmos Chem Phys 11:995–1007','10.5194/acp-11-995-2011'],
+ [175,'Pöschl U, Rudich Y, Ammann M (2007) Kinetic model framework for aerosol and cloud surface chemistry and gas-particle interactions – Part 1. Atmos Chem Phys 7:5989–6023','10.5194/acp-7-5989-2007'],
+ [176,'Shiraiwa M, Pfrang C, Pöschl U (2010) Kinetic multi-layer model of aerosol surface and bulk chemistry (KM-SUB). Atmos Chem Phys 10:3673–3691','10.5194/acp-10-3673-2010'],
+ [178,'Shiraiwa M, Garland RM, Pöschl U (2009) Kinetic double-layer model of aerosol surface chemistry and gas-particle interactions (K2-SURF). Atmos Chem Phys 9:9571–9586','10.5194/acp-9-9571-2009'],
+ [180,'Aiyuk MBE et al. (2025) Modeling tropospheric aerosol interfacial chemistry and bulk interaction with CAPRAM-HET2.0. ACS Earth Space Chem 9:1204–1216','10.1021/acsearthspacechem.5c00031'],
+ [184,'Herrmann H et al. (2000) CAPRAM2.3: a chemical aqueous phase radical mechanism for tropospheric chemistry. J Atmos Chem 36:231–284','10.1023/A:1006318622743'],
+ [188,'Pankow JF (1994) An absorption model of gas/particle partitioning of organic compounds in the atmosphere. Atmos Environ 28:185–188','10.1016/1352-2310(94)90093-0'],
+ [191,'Weller C, Horn S, Herrmann H (2013) Photolysis of Fe(III) carboxylato complexes: Fe(II) quantum yields and reaction mechanisms. J Photochem Photobiol A 268:24–36','10.1016/j.jphotochem.2013.06.022'],
+ [193,'Faust BC, Zepp RG (1993) Photochemistry of aqueous iron(III)-polycarboxylate complexes. Environ Sci Technol 27:2517–2522','10.1021/es00048a032'],
+ [194,'Reid JP et al. (2018) The viscosity of atmospherically relevant organic particles. Nat Commun 9:956','10.1038/s41467-018-03027-z'],
+ [196,'Woo JL, McNeill VF (2015) simpleGAMMA v1.0 – a reduced model of secondary organic aerosol formation in the aqueous aerosol phase (aaSOA). Geosci Model Dev 8:1821–1829','10.5194/gmd-8-1821-2015'],
+ [197,'Wiser F et al. (2023) AMORE-Isoprene v1.0: a new reduced mechanism for gas-phase isoprene oxidation. Geosci Model Dev 16:1801–1821','10.5194/gmd-16-1801-2023']
+];
+$('#r-paper').innerHTML=RP.map(r=>`<li><b>${r[0]}</b>${r[1]}${r[2]?'. '+lnk('https://doi.org/'+r[2],'doi:'+r[2]):''}</li>`).join('');
+$('#r-more').innerHTML=[
+ 'Arakaki T et al. (2013) A general scavenging rate constant for reaction of hydroxyl radical with organic carbon in atmospheric waters. Environ Sci Technol 47:8196',
+ 'Bertram TH, Thornton JA (2009) Toward a general parameterization of N2O5 reactivity on aqueous particles. Atmos Chem Phys 9:8351',
+ 'Betterton EA, Hoffmann MR (1988) Henry\'s law constants of some environmentally important aldehydes. Environ Sci Technol 22:1415',
+ 'Bielski BHJ, Cabelli DE, Arudi RL, Ross AB (1985) Reactivity of HO2/O2− radicals in aqueous solution. J Phys Chem Ref Data 14:1041',
+ 'Boyce SD, Hoffmann MR (1984) Kinetics and mechanism of the formation of hydroxymethanesulfonic acid at low pH. J Phys Chem 88:4740',
+ 'Buxton GV, Greenstock CL, Helman WP, Ross AB (1988) Critical review of rate constants for reactions of hydrated electrons, hydrogen atoms and hydroxyl radicals in aqueous solution. J Phys Chem Ref Data 17:513',
+ 'Buxton GV et al. (1996) A study of the spectra and reactivity of oxysulphur-radical anions involved in the chain oxidation of S(IV). Atmos Environ 30:2483',
+ 'Cheng Y et al. (2016) Reactive nitrogen chemistry in aerosol water as a source of sulfate during haze events in China. Sci Adv 2:e1601530',
+ 'Christensen H, Sehested K, Corfitzen H (1982) Reactions of hydroxyl radicals with hydrogen peroxide at ambient and elevated temperatures. J Phys Chem 86:1588',
+ 'Clifton CL, Altstein N, Huie RE (1988) Rate constant for the reaction of nitrogen dioxide with sulfur(IV) over the pH range 5.3–13. Environ Sci Technol 22:586',
+ 'Cole-Filipiak NC, O\'Connor AE, Elrod MJ (2010) Kinetics of the hydrolysis of atmospherically relevant isoprene-derived hydroxy epoxides. Environ Sci Technol 44:6718',
+ 'Compernolle S, Müller J-F (2014) Henry\'s law constants of diacids and hydroxy polyacids. Atmos Chem Phys 14:2699',
+ 'Donahue NM, Epstein SA, Pandis SN, Robinson AL (2011) A two-dimensional volatility basis set: 1. Atmos Chem Phys 11:3303; Donahue NM et al. (2012) Part 2. Atmos Chem Phys 12:615',
+ 'Eddingsaas NC, VanderVelde DG, Wennberg PO (2010) Kinetics and products of the acid-catalyzed ring-opening of atmospherically relevant butyl epoxy alcohols. J Phys Chem A 114:8106',
+ 'Ervens B, Gligorovski S, Herrmann H (2003) Temperature-dependent rate constants for hydroxyl radical reactions with organic compounds in aqueous solutions. Phys Chem Chem Phys 5:1811',
+ 'Exner M, Herrmann H, Zellner R (1992) Laser-based studies of reactions of the nitrate radical in aqueous solution. Ber Bunsenges Phys Chem 96:470; (1994) J Atmos Chem 18:359',
+ 'Faust BC, Hoigné J (1990) Photolysis of Fe(III)-hydroxy complexes as sources of OH radicals in clouds, fog and rain. Atmos Environ 24A:79',
+ 'Gaston CJ et al. (2014) Reactive uptake of an isoprene-derived epoxydiol to submicron aerosol particles. Environ Sci Technol 48:11178',
+ 'Guo H, Weber RJ, Nenes A (2017) High levels of ammonia do not raise fine particle pH sufficiently to yield nitrogen oxide-dominated sulfate production. Sci Rep 7:12109',
+ 'Herrmann H (2003) Kinetics of aqueous phase reactions relevant for atmospheric chemistry. Chem Rev 103:4691',
+ 'Herrmann H, Hoffmann D, Schaefer T, Bräuer P, Tilgner A (2010) Tropospheric aqueous-phase free-radical chemistry: radical sources, spectra, reaction kinetics and prediction tools. ChemPhysChem 11:3796',
+ 'Hoffmann MR (1986) On the kinetics and mechanism of oxidation of aquated sulfur dioxide by ozone. Atmos Environ 20:1145',
+ 'Hoffmann MR, Calvert JG (1985) Chemical transformation modules for Eulerian acid deposition models, Vol. 2: the aqueous-phase chemistry. EPA/600/3-85/017',
+ 'Ibusuki T, Takeuchi K (1987) Sulfur dioxide oxidation by oxygen catalyzed by mixtures of manganese(II) and iron(III) in aqueous solutions at environmental reaction conditions. Atmos Environ 21:1555',
+ 'Ip HSS, Huang XHH, Yu JZ (2009) Effective Henry\'s law constants of glyoxal, glyoxylic acid, and glycolic acid. Geophys Res Lett 36:L01802',
+ 'Johnson BJ, Betterton EA, Craig D (1996) Henry\'s law coefficients of formic and acetic acids. J Atmos Chem 24:113',
+ 'Kampf CJ et al. (2013) Effective Henry\'s law partitioning and the salting constant of glyoxal in aerosols containing sulfate. Environ Sci Technol 47:4236',
+ 'Kaur R, Anastasio C (2018) First measurements of organic triplet excited states in atmospheric waters. Environ Sci Technol 52:5218',
+ 'Koop T, Bookhold J, Shiraiwa M, Pöschl U (2011) Glass transition and phase state of organic compounds. Phys Chem Chem Phys 13:19238',
+ 'Lee Y-N, Schwartz SE (1983) Kinetics of oxidation of aqueous sulfur(IV) by nitrogen dioxide. In: Precipitation Scavenging, Dry Deposition and Resuspension, Vol. 1. Elsevier, New York',
+ 'Lind JA, Lazrus AL, Kok GL (1987) Aqueous phase oxidation of sulfur(IV) by hydrogen peroxide, methylhydroperoxide, and peroxyacetic acid. J Geophys Res 92:4171',
+ 'Liu M et al. (2017) Fine particle pH during severe haze episodes in northern China. Geophys Res Lett 44:5213',
+ 'Martin LR, Good TW (1991) Catalyzed oxidation of sulfur dioxide in solution: the iron-manganese synergism. Atmos Environ 25A:2395',
+ 'Mozurkewich M (1993) The dissociation constant of ammonium nitrate and its dependence on temperature, relative humidity and particle size. Atmos Environ 27A:261',
+ 'Petters MD, Kreidenweis SM (2007) A single parameter representation of hygroscopic growth and cloud condensation nucleus activity. Atmos Chem Phys 7:1961',
+ 'Roberts JM et al. (2009) Laboratory studies of products of N2O5 uptake on Cl− containing substrates. Geophys Res Lett 36:L20808',
+ 'Rusumdar AJ, Wolke R, Tilgner A, Herrmann H (2016) Treatment of non-ideality in the SPACCIM multiphase model – Part 1: model development. Geosci Model Dev 9:247',
+ 'Sander R (2015) Compilation of Henry\'s law constants (version 4.0) for water as solvent. Atmos Chem Phys 15:4399; (2023) version 5.0.0. Atmos Chem Phys 23:10901',
+ 'Schaefer T, van Pinxteren D, Herrmann H (2015) Multiphase chemistry of glyoxal: revised kinetics of the alkyl radical reaction with molecular oxygen and the reaction of glyoxal with OH, NO3, and SO4− in aqueous solution. Environ Sci Technol 49:343',
+ 'Schwartz SE (1986) Mass-transport considerations pertinent to aqueous phase reactions of gases in liquid-water clouds. In: Jaeschke W (ed) Chemistry of Multiphase Atmospheric Systems. Springer, pp 415–471',
+ 'Tilgner A, Bräuer P, Wolke R, Herrmann H (2013) Modelling multiphase chemistry in deliquescent aerosols and clouds using CAPRAM3.0i. J Atmos Chem 70:221',
+ 'Umschlag T, Zellner R, Herrmann H (2002) Laser-based studies of NO3 radical reactions with selected aromatic compounds in aqueous solution. Phys Chem Chem Phys 4:2975',
+ 'Wolke R et al. (2005) SPACCIM: a parcel model with detailed microphysics and complex multiphase chemistry. Atmos Environ 39:4375',
+ 'Zellner R, Exner M, Herrmann H (1990) Absolute OH quantum yields in the laser photolysis of nitrate, nitrite and dissolved H2O2 at 308 and 351 nm. J Atmos Chem 10:411',
+ 'Zuend A, Marcolli C, Luo BP, Peter T (2008) A thermodynamic model of mixed organic-inorganic aerosols to predict activity coefficients. Atmos Chem Phys 8:4559; Zuend A et al. (2011) Atmos Chem Phys 11:9155'
+].map(r=>`<li>${r}</li>`).join('');
+
+/* ---------- SVG helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+const el=(n,a,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
+
+/* ---------- partition explorer ---------- */
+const CP=$('#c-part'), PW=760,PHt=330,pm={l:48,r:16,t:16,b:42};
+const pxs=v=>pm.l+(v+3)/15*(PW-pm.l-pm.r), pys=e=>pm.t+(1-e)*(PHt-pm.t-pm.b);
+function drawPart(){
+  const lw=+$('#i-lwc').value, pH=+$('#i-ph').value, Tk=+$('#i-T').value, lwc=10**lw, L=lwc*1e-6, RT=0.08206*Tk;
+  $('#o-lwc').textContent=lwc>=0.01?(+lwc.toPrecision(2))+' g m⁻³':(+(lwc*1e6).toPrecision(2))+' µg m⁻³';
+  $('#o-ph').textContent=pH.toFixed(1); $('#o-T').textContent=Tk+' K';
+  CP.innerHTML='';
+  [0,.25,.5,.75,1].forEach(v=>{CP.append(el('line',{x1:pm.l,x2:PW-pm.r,y1:pys(v),y2:pys(v),stroke:'var(--line)','stroke-width':1}));CP.append(el('text',{x:pm.l-8,y:pys(v)+4,'text-anchor':'end','font-size':11,class:'m mono'},(v*100)+' %'))});
+  for(let v=-2;v<=12;v+=2){CP.append(el('text',{x:pxs(v),y:PHt-pm.b+16,'text-anchor':'middle','font-size':11,class:'m mono'},'10'+sup(v)))}
+  CP.append(el('text',{x:(pm.l+PW-pm.r)/2,y:PHt-6,'text-anchor':'middle','font-size':11.5,class:'m'},'effective Henry constant H* (M atm⁻¹)'));
+  const h50=1/(RT*L), x50=Math.log10(h50);
+  let d=''; for(let v=-3;v<=12.001;v+=.1){const x=10**v*RT*L;d+=(d?'L':'M')+pxs(v).toFixed(1)+' '+pys(x/(1+x)).toFixed(1)}
+  if(x50>-3&&x50<12){CP.append(el('line',{x1:pxs(x50),x2:pxs(x50),y1:pm.t,y2:PHt-pm.b,stroke:'var(--mute)','stroke-width':1,'stroke-dasharray':'3 3'}));
+    CP.append(el('text',{x:pxs(x50)+(x50>8?-6:6),y:pys(.5)+(x50>8?-8:16),'text-anchor':x50>8?'end':'start','font-size':11,class:'m mono'},'50 % at H* = '+sci(h50)))}
+  CP.append(el('path',{d,fill:'none',stroke:'var(--aq)','stroke-width':2}));
+  const pts=SP.map((s,i)=>{const H=Hstar(s,pH,Tk),lx=Math.max(-3,Math.min(12,Math.log10(H))),x=H*RT*L,e=x/(1+x);return {s,i,H,lx,e,X:pxs(lx),Y:pys(e)}}).sort((a,b)=>a.X-b.X);
+  const boxes=pts.map(p=>[p.X-6,p.Y-6,p.X+6,p.Y+6]);
+  const hit=b=>boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);
+  pts.forEach(p=>{const w=p.s[0].length*6.3+6; let best=null;
+    for(let k=0;k<14&&!best;k++){ for(const up of (p.Y>110?[1,0]:[0,1])){ const y=up?p.Y-10-13*k:p.Y+18+13*k; if(y<pm.t+10||y>PHt-pm.b-3) continue;
+      const x=Math.max(pm.l+w/2,Math.min(PW-pm.r-w/2,p.X)), b=[x-w/2,y-10,x+w/2,y+3]; if(!hit(b)){best={x,y,b,k,up};break} } }
+    if(!best){const y=p.Y-10;best={x:p.X,y,b:[p.X-w/2,y-10,p.X+w/2,y+3],k:0,up:1}}
+    boxes.push(best.b); p.lx2=best.x; p.ly=best.y; p.lv=best.k; p.up=best.up});
+  pts.forEach(p=>{ if(p.lv>0) CP.append(el('line',{x1:p.X,x2:p.lx2,y1:p.up?p.Y-6:p.Y+6,y2:p.up?p.ly+4:p.ly-11,stroke:'var(--mute)','stroke-width':.75})) });
+  pts.forEach(p=>{const k='sp'+p.i; T[k]=tip(p.s[1],'ga',`<table><tr><td>H* at pH ${pH.toFixed(1)}, ${Tk} K</td><td>${sci(p.H,2)} M atm⁻¹</td></tr><tr><td>Aqueous fraction</td><td>${epsf(p.H,L*RT/24.47)}</td></tr><tr><td>H (298 K)</td><td>${sci(p.s[2],2)} M atm⁻¹</td></tr></table>`+(p.s[6]?P(p.s[6]):'')+(Math.log10(p.H)>12?P('Beyond the axis; plotted at its right edge.'):''));
+    const g=el('g',{'data-k':k,tabindex:0}); g.append(el('circle',{cx:p.X,cy:p.Y,r:12,fill:'transparent'})); g.append(el('circle',{cx:p.X,cy:p.Y,r:4.5,fill:'var(--aq)',stroke:'var(--panel)','stroke-width':2}));
+    g.append(el('text',{x:p.lx2,y:p.ly,'text-anchor':'middle','font-size':11},p.s[0])); CP.append(g)});
+  const n=pts.filter(p=>p.e>.5).length;
+  $('#cap-part').textContent=`${n} of ${pts.length} species are more than half dissolved at these settings. Acid constants are held at their 298 K values; only H follows temperature.`;
+}
+['#i-lwc','#i-ph','#i-T'].forEach(s=>$(s).addEventListener('input',drawPart));
+$$('button.pre').forEach(b=>b.addEventListener('click',()=>{$('#i-lwc').value=b.dataset.l;$('#i-ph').value=b.dataset.p;drawPart()}));
+
+/* ---------- S(IV) chart ---------- */
+const CS=$('#c-siv'), SW=760,SH=340,sm={l:58,r:16,t:14,b:42};
+const SER=[['H₂O₂','--s1',''],['O₃','--s2',''],['NO₂','--s3','6 4'],['Fe(III) + Mn(II)','--s4','2 4']];
+$('#s-lg').innerHTML=SER.map(s=>`<span><i style="border-color:var(${s[1]});border-top-style:${s[2]?(s[2]=='2 4'?'dotted':'dashed'):'solid'}"></i>${s[0]}</span>`).join('');
+let sst={};
+function sivRates(pH,c){ const h=10**-pH,K1=1.23e-2,K2=6.61e-8, so2=1.23*c.so2, hso3=so2*K1/h, so3=hso3*K2/h, siv=so2+hso3+so3;
+  const r1=7.45e7*h*(8.3e4*c.h2o2)*hso3/(1+13*h);
+  const r2=(2.4e4*so2+3.7e5*hso3+1.5e9*so3)*1.1e-2*c.o3;
+  const lk=pH<=5.3?Math.log10(1.4e5):pH>=6.4?Math.log10(2e6):Math.log10(1.4e5)+(pH-5.3)/1.1*(Math.log10(2e6)-Math.log10(1.4e5));
+  const r3=10**lk*1.2e-2*c.no2*siv;
+  const r4=(pH<2.6||pH>6.5)?NaN:(pH<=4.2?3.72e7*h**-0.74:2.51e13*h**0.67)*c.mn*c.fe*siv;
+  return [r1,r2,r3,r4] }
+function drawSiv(){
+  const g=id=>10**+$(id).value;
+  const c={so2:g('#s-so2')*1e-9,h2o2:g('#s-h2o2')*1e-9,o3:g('#s-o3')*1e-9,no2:g('#s-no2')*1e-9,fe:g('#s-fe')*1e-6,mn:g('#s-mn')*1e-6,L:g('#s-lwc')*1e-6};
+  const pp=v=>(+v.toPrecision(2))+' ppb', um=v=>(+v.toPrecision(2))+' µM';
+  $('#o-so2').textContent=pp(c.so2*1e9);$('#o-h2o2').textContent=pp(c.h2o2*1e9);$('#o-o3').textContent=pp(c.o3*1e9);$('#o-no2').textContent=pp(c.no2*1e9);$('#o-fe').textContent=um(c.fe*1e6);$('#o-mn').textContent=um(c.mn*1e6);
+  const lw=c.L*1e6; $('#o-slwc').textContent=lw>=0.01?(+lw.toPrecision(2))+' g m⁻³':(+(lw*1e6).toPrecision(2))+' µg m⁻³';
+  const xs=[];for(let p=1;p<=7.001;p+=.05)xs.push(+p.toFixed(2));
+  const R4=xs.map(p=>sivRates(p,c)); let mx=-99,mn=99; R4.forEach(r=>r.forEach(v=>{if(v>0){const l=Math.log10(v);mx=Math.max(mx,l);mn=Math.min(mn,l)}}));
+  const y1=Math.ceil(mx), y0=Math.max(Math.floor(mn),y1-11);
+  const X=p=>sm.l+(p-1)/6*(SW-sm.l-sm.r), Y=l=>sm.t+(y1-l)/(y1-y0)*(SH-sm.t-sm.b);
+  sst={c,X,Y,y0,y1};
+  CS.innerHTML='';
+  const cp=el('clipPath',{id:'scp'});cp.append(el('rect',{x:sm.l,y:sm.t,width:SW-sm.l-sm.r,height:SH-sm.t-sm.b}));CS.append(cp);
+  const st=(y1-y0)>6?2:1;
+  for(let l=y0;l<=y1;l+=st){CS.append(el('line',{x1:sm.l,x2:SW-sm.r,y1:Y(l),y2:Y(l),stroke:'var(--line)','stroke-width':1}));CS.append(el('text',{x:sm.l-8,y:Y(l)+4,'text-anchor':'end','font-size':11,class:'m mono'},'10'+sup(l)))}
+  for(let p=1;p<=7;p++)CS.append(el('text',{x:X(p),y:SH-sm.b+16,'text-anchor':'middle','font-size':11,class:'m mono'},p));
+  CS.append(el('text',{x:(sm.l+SW-sm.r)/2,y:SH-6,'text-anchor':'middle','font-size':11.5,class:'m'},'pH'));
+  CS.append(el('text',{x:sm.l,y:sm.t-2,'font-size':11,class:'m','text-anchor':'start',dy:-0},''));
+  const yl=el('text',{x:14,y:(sm.t+SH-sm.b)/2,'font-size':11.5,class:'m','text-anchor':'middle',transform:`rotate(-90 14 ${(sm.t+SH-sm.b)/2})`},'−d[S(IV)]/dt  (M s⁻¹)');CS.append(yl);
+  SER.forEach((s,j)=>{let d='',pen=0;xs.forEach((p,i)=>{const v=R4[i][j];if(!(v>0)){pen=0;return}d+=(pen?'L':'M')+X(p).toFixed(1)+' '+Y(Math.log10(v)).toFixed(1);pen=1});
+    const a={d,fill:'none',stroke:`var(${s[1]})`,'stroke-width':2,'clip-path':'url(#scp)','stroke-linejoin':'round'}; if(s[2])a['stroke-dasharray']=s[2]; CS.append(el('path',a))});
+  CS.append(el('line',{id:'s-ch',x1:0,x2:0,y1:sm.t,y2:SH-sm.b,stroke:'var(--ink2)','stroke-width':1,visibility:'hidden'}));
+  CS.append(el('rect',{id:'s-hit',x:sm.l,y:sm.t,width:SW-sm.l-sm.r,height:SH-sm.t-sm.b,fill:'transparent',tabindex:0,'aria-label':'S(IV) oxidation rates; move the pointer for values'}));
+  const hit=$('#s-hit');
+  const mv=e=>{const b=CS.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*SW,p=Math.max(1,Math.min(7,1+(x-sm.l)/(SW-sm.l-sm.r)*6));
+    $('#s-ch').setAttribute('x1',X(p));$('#s-ch').setAttribute('x2',X(p));$('#s-ch').setAttribute('visibility','visible');
+    const r=sivRates(p,c), tot=r.reduce((a,v)=>a+(v>0?v:0),0), pc=v=>v>0?sci(v*3600*c.L*24.47/c.so2*100):'–';
+    const h=10**-p, hs=1.23*(1+1.23e-2/h+1.23e-2*6.61e-8/h/h);
+    showAt(`<h4>pH ${p.toFixed(2)}</h4><table><tr><td></td><td>M s⁻¹</td><td>% SO₂ h⁻¹</td></tr>`+SER.map((s,j)=>`<tr><td><span style="display:inline-block;width:12px;border-top:2.5px solid var(${s[1]});vertical-align:middle;margin-right:6px"></span>${s[0]}</td><td>${r[j]>0?sci(r[j]):'outside range'}</td><td>${pc(r[j])}</td></tr>`).join('')+`<tr><td>Sum</td><td>${sci(tot)}</td><td>${pc(tot)}</td></tr></table><div class="ref">H*(SO₂) = ${sci(hs)} M atm⁻¹; % h⁻¹ refers to gas-phase SO₂ at the chosen LWC</div>`,e.clientX,e.clientY)};
+  hit.addEventListener('pointermove',mv);hit.addEventListener('pointerdown',mv);
+  hit.addEventListener('pointerleave',()=>{$('#s-ch').setAttribute('visibility','hidden');hide()});
+}
+['#s-so2','#s-h2o2','#s-o3','#s-no2','#s-fe','#s-mn','#s-lwc'].forEach(s=>$(s).addEventListener('input',drawSiv));
+
+/* ---------- uptake calculator ---------- */
+const UP=[['O₃',48,1.1e-2,0.1],['H₂O₂',34,8.3e4,0.15],['SO₂ (pH 5)',64,1524,0.11],['•OH',17,30,0.05],['HO₂•',33,5.7e3,0.01],['NO₃•',62,0.6,0.0042],['N₂O₅',108,1.4,0.018],['Glyoxal',58,4.2e5,0.023],['Custom',null]];
+$('#u-sp').innerHTML=UP.map((u,i)=>`<option value="${i}">${u[0]}</option>`).join('');
+$('#u-sp').addEventListener('change',e=>{const u=UP[+e.target.value];if(u[1]){$('#u-m').value=u[1];$('#u-h').value=Math.log10(u[2]).toFixed(2);$('#u-a').value=Math.log10(u[3]).toFixed(2)}calcUp()});
+const RES=[['Gas diffusion','--gas'],['Accommodation','--int'],['Reaction + solubility','--aq']];
+$('#u-lg').innerHTML=RES.map((r,i)=>`<span><i style="border-color:var(${r[1]});border-top-width:8px"></i>${r[0]} <b id="u-p${i}" style="font-family:var(--f-m);font-weight:500"></b></span>`).join('');
+function calcUp(){
+  const r=10**+$('#u-r').value*1e-6, k=10**+$('#u-k').value, a=10**+$('#u-a').value, H=10**+$('#u-h').value, M=Math.max(2,+$('#u-m').value||30);
+  const Tk=298.15, Dg=1.5e-5, Da=2e-9, cb=Math.sqrt(8*8.314*Tk/(Math.PI*M*1e-3)), HRT=H*0.08206*Tk;
+  $('#o-r').textContent=(+(r*1e6).toPrecision(2))+' µm';$('#o-k').textContent=sci(k)+' s⁻¹';$('#o-a').textContent=(+a.toPrecision(2));$('#o-h').textContent=sci(H);
+  const l=Math.sqrt(Da/k), q=r/l, cq=q>30?1-1/q:(q<1e-3?q/3:1/Math.tanh(q)-1/q);
+  const Gr=4*HRT/cb*Math.sqrt(Da*k)*cq, r1=cb*r/(4*Dg), r2=1/a, r3=1/Gr, tot=r1+r2+r3, gam=1/tot;
+  const kt=1/(r*r/(3*Dg)+4*r/(3*cb*a));
+  const sh=[r1,r2,r3].map(v=>v/tot);
+  $('#u-bar').innerHTML=sh.map((s,i)=>`<div style="flex:${Math.max(s,.004)};background:var(${RES[i][1]})"></div>`).join('');
+  sh.forEach((s,i)=>$('#u-p'+i).textContent=(s*100<1?'<1':(s*100).toFixed(0))+' %');
+  const o=[['γ (net uptake)',sci(gam)],['Γ<sub>rxn</sub>',sci(Gr)],['k<sub>t</sub>',sci(kt)+' s⁻¹'],['Mean speed c̄',cb.toFixed(0)+' m s⁻¹'],['τ gas diffusion',tfmt(r*r/(3*Dg))],['τ interfacial',tfmt(4*r/(3*cb*a))],['τ aqueous diffusion',tfmt(r*r/(Math.PI**2*Da))],['τ reaction',tfmt(1/k)],['Reacto-diffusive l',l>=1e-6?(+(l*1e6).toPrecision(2))+' µm':(+(l*1e9).toPrecision(2))+' nm'],['q = r / l',sci(q)]];
+  $('#u-out').innerHTML=o.map(x=>`<div class="out"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+  const lim=['gas-phase diffusion','mass accommodation','aqueous reaction and solubility'][sh.indexOf(Math.max(...sh))];
+  $('#u-txt').textContent=`Limited by ${lim}. `+(q>3?`Reaction is confined to a shell about ${l>=1e-6?(+(l*1e6).toPrecision(2))+' µm':(+(l*1e9).toPrecision(2))+' nm'} thick, so uptake scales with surface area.`:q<0.3?'The particle is well mixed and reaction uses the whole volume, so uptake scales with volume.':'Diffusion and reaction are of similar speed; concentration gradients extend through the particle.');
+}
+['#u-r','#u-k','#u-a','#u-h','#u-m'].forEach(s=>$(s).addEventListener('input',()=>{calcUp()}));
+['#u-a','#u-h','#u-m'].forEach(s=>$(s).addEventListener('input',()=>{$('#u-sp').value=UP.length-1}));
+
+/* ---------- tooltip engine ---------- */
+const tp=$('#tip'); let cur=null;
+function place(x,y,rect){ tp.hidden=false; const w=tp.offsetWidth,h=tp.offsetHeight,vw=innerWidth,vh=innerHeight; let L,Tp;
+  if(rect){L=rect.left+Math.min(rect.width/2,40)-20; Tp=rect.bottom+8; if(Tp+h>vh-8) Tp=rect.top-h-8}
+  else{L=x+16; Tp=y+16; if(L+w>vw-8)L=x-w-16; if(Tp+h>vh-8)Tp=y-h-16}
+  tp.style.left=Math.max(8,Math.min(L,vw-w-8))+'px'; tp.style.top=Math.max(8,Math.min(Tp,vh-h-8))+'px' }
+function showAt(html,x,y){cur=null;tp.innerHTML=html;place(x,y)}
+function show(e){const t=T[e.dataset.k]; if(!t)return; cur=e; tp.innerHTML=`<h4>${t.t} ${chips(t.ph)}</h4>${t.h}`; place(0,0,e.getBoundingClientRect())}
+function hide(){cur=null;tp.hidden=true}
+const hov=matchMedia('(hover:hover)').matches;
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const t=e.target.closest&&e.target.closest('[data-k]');if(t&&t!==cur)show(t)});
+document.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const t=e.target.closest&&e.target.closest('[data-k]');if(t&&!(e.relatedTarget&&t.contains(e.relatedTarget)))hide()});
+let kb=false;addEventListener('keydown',e=>{if(e.key==='Tab')kb=true},true);addEventListener('pointerdown',()=>{kb=false},true);
+document.addEventListener('focusin',e=>{const t=e.target.closest&&e.target.closest('[data-k]');if(t&&kb)show(t)});
+document.addEventListener('focusout',e=>{if(e.target.closest&&e.target.closest('[data-k]'))hide()});
+document.addEventListener('click',e=>{if(hov)return;const t=e.target.closest&&e.target.closest('[data-k]');if(t){if(cur===t)hide();else show(t)}else if(!e.target.closest('#s-hit'))hide()});
+/* the card lives only while the pointer is over its element */
+document.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||!cur)return;const t=e.target.closest&&e.target.closest('[data-k]');if(t!==cur){if(t)show(t);else hide()}});
+document.documentElement.addEventListener('pointerleave',hide);
+addEventListener('blur',hide);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+addEventListener('scroll',()=>{if(!tp.hidden)hide()},{passive:true});
+
+drawPart();drawSiv();calcUp();
+})();
+</script>
