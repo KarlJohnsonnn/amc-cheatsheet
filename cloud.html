@@ -28,16 +28,18 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--f-b);overflow:hidden}
 #cv{position:fixed;inset:0;display:block;width:100%;height:100%;cursor:grab}
 #cv.drag{cursor:grabbing}
-.bar{position:fixed;left:16px;top:14px;right:376px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;pointer-events:none}
+.bar{position:fixed;left:16px;top:14px;right:376px;display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center;pointer-events:none}
 .bar>*{pointer-events:auto}
-.bar h1{margin:0 6px 0 0;font:500 22px/1.1 var(--f-e);letter-spacing:-.01em}
+.bar h1{margin:0 2px 0 0;font:500 20px/1.1 var(--f-e);letter-spacing:-.01em}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
 .seg button{all:unset;cursor:pointer;padding:5px 11px;font:500 12px var(--f-b);color:var(--ink2)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .seg .sl{padding:5px 4px 5px 11px;font:500 10.5px var(--f-m);text-transform:uppercase;letter-spacing:.05em;color:var(--mute);align-self:center}
-.bar input{border:1px solid var(--line);border-radius:99px;background:var(--panel);padding:5px 12px;width:190px;font:12.5px var(--f-b)}
+.bar input{border:1px solid var(--line);border-radius:99px;background:var(--panel);padding:5px 12px;width:150px;font:12.5px var(--f-b)}
 .bar .btn{all:unset;text-decoration:none;cursor:pointer;border:1px solid var(--line);border-radius:99px;background:var(--panel);padding:5px 11px;font:500 12px var(--f-b);color:var(--ink2)}
 .bar .btn:hover,.seg button:hover{color:var(--ink)}
+.bar .spd{display:inline-flex;align-items:center;gap:6px;cursor:default} .bar .spd input{width:64px;padding:0;border:0;background:none;accent-color:var(--acc)}
+.bar .spd span{font:500 11px var(--f-m);min-width:2.6em}
 .help{position:fixed;left:16px;bottom:12px;font:11.5px/1.5 var(--f-m);color:var(--mute);pointer-events:none}
 .lgd{position:fixed;left:16px;bottom:40px;display:flex;flex-direction:column;gap:3px;font:12px/1.35 var(--f-b);color:var(--ink2);pointer-events:none;
   background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px;backdrop-filter:blur(6px);max-width:300px}
@@ -102,12 +104,13 @@ aside .back{all:unset;cursor:pointer;margin-top:14px;display:inline-block;font:5
     <span class="sl">Colour</span><button type="button" data-m="part" aria-pressed="true">Part</button><button type="button" data-m="phase" aria-pressed="false">Phase</button><button type="button" data-m="status" aria-pressed="false">Evidence</button>
   </div>
   <input id="q" type="search" placeholder="Search topics, e.g. H2O2" aria-label="Search topics">
-  <button class="btn" id="links" type="button" aria-pressed="true">Connections on</button>
+  <button class="btn" id="links" type="button" aria-pressed="true">Links on</button>
+  <label class="btn spd" title="Rotation speed">⟳ <input id="spd" type="range" min="0" max="3" step="0.1" value="1" aria-label="Rotation speed"> <span id="spdv">1×</span></label>
   <button class="btn" id="reset" type="button">Reset view</button>
   <button class="btn" id="theme" type="button"></button>
 </div>
 <div class="lgd" id="lgd"></div>
-<div class="help">drag: rotate · scroll / pinch: zoom · right-drag or shift-drag: pan · hover: read · click: fly to topic · zoom into a group: its dependencies · double-click: reset</div>
+<div class="help">drag: rotate · scroll / pinch: zoom · right-drag or shift-drag: pan · hover: read · click a topic: fly there and stop · click empty space: turn again · zoom into a group: its dependencies · double-click: reset</div>
 <div id="labels"></div>
 <aside id="side" aria-live="polite"></aside>
 
@@ -661,6 +664,119 @@ function topicColour(l) {
   return new THREE.Color(STATUS[l.st][dk ? 0 : 1]);
 }
 
+/* ---------- pictograms: one minimal line icon per topic, drawn on a canvas and shown at the cluster's core ----------
+   Icons are drawn in white in a 64 x 64 box (lines 3.6 px, round caps) and tinted by the sprite colour; an optional short
+   tag (a formula) is set under the icon. */
+const PICTO = {
+  cloud: ['cloud'], fog: ['fog'], rain: ['rain'], aerw: ['wetpart'], hyg: ['grow'], cycle: ['cyclecloud'], ccn: ['seed'],
+  dust: ['particle'], fesol: ['particle', 'Fe'], tio2: ['sunpart', 'TiO₂'], haca: ['rings'], sootage: ['sootball'], visc: ['honey'],
+  henry: ['eq', 'H'], gdiff: ['converge'], alpha: ['stick', 'α'], kt: ['uptake', 'kₜ'], gamma: ['uptake', 'γ'], rdl: ['shell'], gpp: ['balance'],
+  istr: ['surface'], gae: ['surfactant'], iph: ['surface', 'pH'], hof: ['surfions'], irxn: ['surfspark'], spont: ['microdrops', 'H₂O₂'], sml: ['sea', 'film'], lh: ['adsorb'],
+  emis: ['factory'], gasox: ['sun', '•OH'], vocox: ['molecule', 'VOC'], hom: ['chain', 'HOM'], terp: ['tree'], npf: ['nucleation'],
+  acid: ['eq', 'H⁺'], ph: ['gauge', 'pH'], act: ['ions'], salt: ['ions', 'k'], setsch: ['crystal', 'salt'], complex: ['complex'],
+  ohaq: ['spark', '•OH'], no3aq: ['moon', 'NO₃•'], hox: ['spark', 'HO₂'], secrad: ['spark', 'SO₄•⁻'], phot: ['sun', 'hν'], ps: ['sunmol', '³C*'], halo: ['spark', 'Cl₂'],
+  redox: ['cycle', 'Fe'], fenton: ['flask', 'Fe²⁺'], ferryl: ['spark', 'Fe=O'], feox: ['sun', 'Fe'], opot: ['lungs', 'OP'],
+  siv: ['eq', 'S(IV)'], sh2o2: ['arrow', 'H₂O₂'], so3: ['arrow', 'O₃'], schain: ['chain', 'Mn'], sno2: ['arrow', 'NO₂'], hms: ['molecule', 'HMS'],
+  miss: ['question', 'SO₄'], dms: ['sea', 'DMS'], strend: ['chartdown', 'SO₂'],
+  nday: ['sun', 'NO₃⁻'], n2o5: ['moon', 'N₂O₅'], clno2: ['moon', 'ClNO₂'], hono: ['sunrise', 'HONO'], nh4: ['crystal', 'NH₄⁺'], nfut: ['chartup', 'NO₃⁻'],
+  carb: ['drop', 'C=O'], acidform: ['arrow', 'COOH'], oxal: ['molecule', 'C₂O₄'], oligo: ['chain'], iepox: ['epoxide', 'IEPOX'], arom: ['benzene'],
+  brc: ['sunpart', 'BrC'], bb: ['fire'], aqsoa: ['droppart', 'SOA'],
+  mcm: ['network', 'MCM'], capram: ['network', 'CAPRAM'], spaccim: ['parcel'], kmsub: ['layers'], het: ['surfgear'], eqm: ['balance', 'pH'],
+  red: ['funnel'], ctm: ['globe'],
+  kinlab: ['flask'], chamber: ['chamber'], ams: ['spectrum', 'MS'], surfspec: ['laser'], cloudw: ['collector'],
+  climate: ['thermo'], haze: ['city'], health: ['lungs'], biogeo: ['leaf'], aciddep: ['rain', 'pH']
+};
+function drawPicto(ctx, name) {
+  const L = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+  const C = (x, y, r, fill) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); fill ? ctx.fill() : ctx.stroke(); };
+  const P = (pts, close, fill) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); if (close) ctx.closePath(); fill ? ctx.fill() : ctx.stroke(); };
+  const AR = (x1, y1, x2, y2) => { L(x1, y1, x2, y2); const a = Math.atan2(y2 - y1, x2 - x1), h = 7; L(x2, y2, x2 - h * Math.cos(a - .5), y2 - h * Math.sin(a - .5)); L(x2, y2, x2 - h * Math.cos(a + .5), y2 - h * Math.sin(a + .5)); };
+  const Q = (d) => { ctx.beginPath(); ctx.stroke(new Path2D(d)); };
+  const DROP = (x, y, s) => Q(`M${x} ${y - 16 * s} C${x + 4 * s} ${y - 8 * s} ${x + 11 * s} ${y - 1 * s} ${x + 11 * s} ${y + 6 * s} A${11 * s} ${11 * s} 0 0 1 ${x - 11 * s} ${y + 6 * s} C${x - 11 * s} ${y - 1 * s} ${x - 4 * s} ${y - 8 * s} ${x} ${y - 16 * s}Z`);
+  const CLOUD = (x, y, s) => Q(`M${x - 18 * s} ${y + 8 * s} A${8 * s} ${8 * s} 0 0 1 ${x - 14 * s} ${y - 6 * s} A${10 * s} ${10 * s} 0 0 1 ${x + 4 * s} ${y - 10 * s} A${9 * s} ${9 * s} 0 0 1 ${x + 18 * s} ${y + 8 * s}Z`);
+  const SUN = (x, y, r) => { C(x, y, r); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; L(x + (r + 4) * Math.cos(a), y + (r + 4) * Math.sin(a), x + (r + 9) * Math.cos(a), y + (r + 9) * Math.sin(a)); } };
+  const PART = (x, y, s) => P([[x - 12 * s, y - 4 * s], [x - 4 * s, y - 13 * s], [x + 9 * s, y - 10 * s], [x + 13 * s, y + 2 * s], [x + 5 * s, y + 12 * s], [x - 9 * s, y + 9 * s]], true);
+  const SURF = (y) => Q(`M6 ${y} Q14 ${y - 5} 22 ${y} T38 ${y} T54 ${y} T62 ${y - 2}`);
+  const HEX = (x, y, r) => P([0, 1, 2, 3, 4, 5].map(k => [x + r * Math.cos(k * Math.PI / 3 + Math.PI / 6), y + r * Math.sin(k * Math.PI / 3 + Math.PI / 6)]), true);
+  const SPARK = (x, y, r) => { L(x - r, y, x + r, y); L(x, y - r, x, y + r); L(x - r * .6, y - r * .6, x + r * .6, y + r * .6); L(x - r * .6, y + r * .6, x + r * .6, y - r * .6); };
+  switch (name) {
+    case 'cloud': CLOUD(32, 34, 1.2); break;
+    case 'fog': for (let k = 0; k < 4; k++) Q(`M10 ${18 + k * 10} Q20 ${13 + k * 10} 32 ${18 + k * 10} T54 ${18 + k * 10}`); break;
+    case 'rain': CLOUD(32, 24, 1); for (let k = 0; k < 3; k++) L(22 + k * 10, 40, 18 + k * 10, 52); break;
+    case 'wetpart': C(32, 32, 20); PART(32, 32, .7); break;
+    case 'grow': C(32, 32, 7); C(32, 32, 14); ctx.setLineDash([3, 4]); C(32, 32, 22); ctx.setLineDash([]); break;
+    case 'cyclecloud': CLOUD(32, 30, .8); Q('M12 44 A22 22 0 0 0 52 44'); AR(46, 50, 52, 44); break;
+    case 'seed': DROP(32, 34, 1.4); C(32, 40, 4, true); break;
+    case 'particle': PART(32, 32, 1.4); break;
+    case 'sunpart': PART(38, 38, 1); SUN(16, 16, 5); break;
+    case 'rings': HEX(24, 26, 10); HEX(41, 26, 10); HEX(32, 41, 10); break;
+    case 'sootball': [[24, 26], [38, 24], [30, 38], [44, 37], [18, 40]].forEach(([x, y]) => C(x, y, 8)); break;
+    case 'honey': DROP(32, 32, 1.4); L(22, 36, 42, 36); L(24, 44, 40, 44); break;
+    case 'eq': AR(12, 26, 52, 26); AR(52, 38, 12, 38); break;
+    case 'converge': C(32, 32, 9); AR(6, 32, 20, 32); AR(58, 32, 44, 32); AR(32, 6, 32, 20); AR(32, 58, 32, 44); break;
+    case 'stick': SURF(44); AR(14, 10, 30, 40); C(33, 44, 3, true); break;
+    case 'uptake': Q('M40 8 A26 26 0 0 1 40 56'); AR(6, 32, 36, 32); break;
+    case 'shell': C(32, 32, 22); ctx.setLineDash([3, 4]); C(32, 32, 14); ctx.setLineDash([]); break;
+    case 'balance': L(32, 10, 32, 54); L(10, 20, 54, 20); L(22, 54, 42, 54); Q('M10 20 L4 36 A6 6 0 0 0 16 36 Z'); Q('M54 20 L48 36 A6 6 0 0 0 60 36 Z'); break;
+    case 'surface': SURF(30); for (let k = 0; k < 4; k++) C(14 + k * 12, 44, 3); break;
+    case 'surfactant': SURF(38); for (let k = 0; k < 4; k++) { C(14 + k * 12, 20, 4, true); L(14 + k * 12, 24, 14 + k * 12, 38); } break;
+    case 'surfions': SURF(32); ctx.font = '700 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('−', 20, 24); ctx.fillText('+', 44, 52); break;
+    case 'surfspark': SURF(40); SPARK(32, 22, 10); break;
+    case 'microdrops': C(20, 22, 7); C(40, 30, 10); C(24, 46, 5); break;
+    case 'sea': for (let k = 0; k < 3; k++) Q(`M6 ${24 + k * 11} Q14 ${19 + k * 11} 22 ${24 + k * 11} T38 ${24 + k * 11} T54 ${24 + k * 11} T62 ${22 + k * 11}`); break;
+    case 'adsorb': L(6, 46, 58, 46); [[18, 38], [32, 38], [46, 38]].forEach(([x, y]) => C(x, y, 5)); AR(32, 8, 32, 26); break;
+    case 'factory': P([[8, 54], [8, 30], [22, 38], [22, 30], [36, 38], [36, 18], [46, 18], [46, 54]], true); Q('M41 12 Q36 6 44 2'); break;
+    case 'sun': SUN(32, 30, 10); break;
+    case 'sunmol': SUN(18, 18, 6); C(36, 40, 6); C(52, 32, 5); L(42, 37, 47, 34); break;
+    case 'sunrise': L(6, 44, 58, 44); Q('M18 44 A14 14 0 0 1 46 44'); for (let k = 1; k < 6; k++) { const a = Math.PI + k * Math.PI / 6; L(32 + 18 * Math.cos(a), 44 + 18 * Math.sin(a), 32 + 24 * Math.cos(a), 44 + 24 * Math.sin(a)); } break;
+    case 'moon': Q('M40 8 A24 24 0 1 0 56 40 A18 18 0 1 1 40 8 Z'); break;
+    case 'molecule': C(20, 38, 7); C(44, 38, 7); C(32, 18, 7); L(25, 33, 29, 24); L(39, 33, 35, 24); break;
+    case 'chain': for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.ellipse(16 + k * 16, 32, 10, 6, 0, 0, 2 * Math.PI); ctx.stroke(); } break;
+    case 'tree': P([[32, 6], [48, 30], [40, 30], [54, 48], [10, 48], [24, 30], [16, 30]], true); L(32, 48, 32, 58); break;
+    case 'nucleation': [[16, 16], [30, 22], [44, 14], [22, 36], [40, 38], [52, 30], [30, 50]].forEach(([x, y], k) => C(x, y, 2 + k % 3)); break;
+    case 'gauge': Q('M10 44 A22 22 0 0 1 54 44'); AR(32, 44, 44, 26); C(32, 44, 3, true); break;
+    case 'ions': ctx.font = '700 22px sans-serif'; ctx.textAlign = 'center'; C(20, 24, 11); ctx.fillText('+', 20, 32); C(44, 42, 11); ctx.fillText('−', 44, 50); break;
+    case 'crystal': P([[14, 24], [32, 14], [50, 24], [50, 44], [32, 54], [14, 44]], true); L(32, 34, 32, 54); L(14, 24, 32, 34); L(50, 24, 32, 34); break;
+    case 'complex': C(32, 32, 7, true); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; L(32 + 9 * Math.cos(a), 32 + 9 * Math.sin(a), 32 + 20 * Math.cos(a), 32 + 20 * Math.sin(a)); C(32 + 24 * Math.cos(a), 32 + 24 * Math.sin(a), 4); } break;
+    case 'spark': SPARK(32, 30, 18); break;
+    case 'cycle': Q('M14 30 A18 18 0 0 1 48 22'); AR(44, 16, 48, 22); Q('M50 34 A18 18 0 0 1 16 42'); AR(20, 48, 16, 42); break;
+    case 'flask': P([[26, 8], [26, 26], [10, 54], [54, 54], [38, 26], [38, 8]], false); L(22, 8, 42, 8); L(16, 42, 48, 42); break;
+    case 'lungs': L(32, 8, 32, 30); L(32, 30, 24, 36); L(32, 30, 40, 36); Q('M26 20 C10 22 8 50 14 54 C22 58 28 48 28 36'); Q('M38 20 C54 22 56 50 50 54 C42 58 36 48 36 36'); break;
+    case 'arrow': AR(8, 32, 56, 32); break;
+    case 'question': Q('M22 22 A10 10 0 1 1 34 32 L32 40'); C(32, 50, 2.5, true); break;
+    case 'chartdown': L(8, 8, 8, 56); L(8, 56, 58, 56); P([[12, 16], [26, 22], [38, 34], [54, 46]]); AR(46, 40, 54, 46); break;
+    case 'chartup': L(8, 8, 8, 56); L(8, 56, 58, 56); P([[12, 48], [26, 40], [38, 28], [54, 14]]); AR(46, 18, 54, 14); break;
+    case 'drop': DROP(32, 34, 1.4); break;
+    case 'droppart': DROP(22, 30, 1); AR(34, 32, 44, 32); PART(52, 32, .5); break;
+    case 'epoxide': P([[20, 44], [44, 44], [32, 22]], true); C(32, 22, 3, true); break;
+    case 'benzene': HEX(32, 32, 20); C(32, 32, 10); break;
+    case 'fire': Q('M32 6 C44 20 50 30 46 44 A14 14 0 0 1 18 44 C14 32 22 26 26 18 C28 28 34 30 32 6 Z'); break;
+    case 'network': [[14, 16], [48, 14], [32, 32], [12, 48], [50, 48]].forEach(([x, y]) => C(x, y, 5)); L(18, 19, 28, 29); L(44, 17, 36, 29); L(28, 35, 16, 45); L(36, 35, 46, 45); L(19, 16, 43, 14); break;
+    case 'parcel': C(32, 24, 16); L(32, 40, 32, 56); L(26, 56, 38, 56); break;
+    case 'layers': for (let k = 0; k < 4; k++) P([[10, 18 + k * 9], [32, 10 + k * 9], [54, 18 + k * 9], [32, 26 + k * 9]], true); break;
+    case 'surfgear': SURF(44); C(32, 22, 9); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; L(32 + 9 * Math.cos(a), 22 + 9 * Math.sin(a), 32 + 14 * Math.cos(a), 22 + 14 * Math.sin(a)); } break;
+    case 'funnel': P([[8, 10], [56, 10], [36, 34], [36, 54], [28, 54], [28, 34]], true); break;
+    case 'globe': C(32, 32, 22); ctx.beginPath(); ctx.ellipse(32, 32, 10, 22, 0, 0, 2 * Math.PI); ctx.stroke(); L(10, 32, 54, 32); break;
+    case 'chamber': P([[10, 18], [42, 18], [54, 8], [22, 8]], true); P([[10, 18], [10, 54], [42, 54], [42, 18]], true); L(42, 54, 54, 44); L(54, 44, 54, 8); break;
+    case 'spectrum': L(8, 56, 58, 56); [[14, 40], [22, 20], [30, 46], [38, 12], [46, 34], [54, 48]].forEach(([x, y]) => L(x, 56, x, y)); break;
+    case 'laser': SURF(46); AR(8, 8, 30, 42); AR(34, 42, 56, 8); break;
+    case 'collector': CLOUD(32, 18, .8); for (let k = 0; k < 4; k++) L(14 + k * 12, 30, 14 + k * 12, 50); L(8, 50, 56, 50); break;
+    case 'thermo': C(32, 48, 8); L(28, 42, 28, 10); L(36, 42, 36, 10); Q('M28 10 A4 4 0 0 1 36 10'); L(32, 44, 32, 24); break;
+    case 'city': L(6, 56, 58, 56); P([[10, 56], [10, 30], [20, 30], [20, 56]]); P([[24, 56], [24, 18], [36, 18], [36, 56]]); P([[40, 56], [40, 34], [52, 34], [52, 56]]); ctx.setLineDash([2, 5]); L(4, 26, 60, 26); L(4, 40, 60, 40); ctx.setLineDash([]); break;
+    case 'leaf': Q('M12 52 C10 24 30 8 54 10 C56 34 40 54 12 52 Z'); L(12, 52, 40, 24); break;
+    default: C(32, 32, 16);
+  }
+}
+const pictoTex = {};
+function pictoTexture(id) {
+  const [icon, tag] = PICTO[id] || ['particle'];
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const g = c.getContext('2d'); g.strokeStyle = g.fillStyle = '#fff'; g.lineWidth = 3.6; g.lineCap = g.lineJoin = 'round';
+  g.save(); g.translate(32, tag ? 8 : 32); drawPicto(g, icon); g.restore();
+  if (tag) { g.font = '600 ' + (tag.length > 5 ? 19 : 22) + 'px "IBM Plex Sans", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(tag, 64, 118); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 function fib(n, i) { if (n === 1) return new THREE.Vector3(0, 0, 0); const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), t = i * Math.PI * (3 - Math.sqrt(5)); return new THREE.Vector3(r * Math.cos(t), y, r * Math.sin(t)); }
@@ -705,7 +821,10 @@ const HOME = new THREE.Vector3(0, 35, 175);
 camera.position.copy(HOME);
 const controls = new OrbitControls(camera, cv);
 Object.assign(controls, { enableDamping: true, dampingFactor: .08, minDistance: 8, maxDistance: 420, autoRotate: true, autoRotateSpeed: .45, zoomToCursor: true });
-controls.addEventListener('start', () => { controls.autoRotate = false; cv.classList.add('drag'); });
+let speed = 1; try { const v = parseFloat(localStorage.getItem('mcs-rot')); if (v >= 0 && v <= 3) speed = v; } catch (e) {}
+let wheelAt = -1e9; addEventListener('wheel', () => { wheelAt = performance.now(); }, { capture: true, passive: true });
+controls.addEventListener('start', () => { if (performance.now() - wheelAt < 80) return;   /* zooming keeps the rotation; dragging stops it */
+  controls.autoRotate = false; cv.classList.add('drag'); });
 controls.addEventListener('end', () => cv.classList.remove('drag'));
 
 /* current centres: blend of the two layouts, k = 0 structure, 1 axes */
@@ -718,8 +837,8 @@ const blendCentres = () => { const k = lay * lay * (3 - 2 * lay); leaves.forEach
 const topicIdx = [], OFF = [], base = [];
 leaves.forEach((l, ti) => {
   const n = 80 + 36 * deg[l.id], s = .75 + .16 * Math.cbrt(n);
-  for (let k = 0; k < n; k++) { const r = new THREE.Vector3(gauss(), gauss(), gauss()).multiplyScalar(s * (k < 12 ? .25 : 1));
-    OFF.push(r.x, r.y, r.z); topicIdx.push(ti); base.push(k < 12 ? 2.6 : .7 + rnd() * 1.1); }
+  for (let k = 0; k < n; k++) { const r = new THREE.Vector3(gauss(), gauss(), gauss()).multiplyScalar(s * (k < 12 ? .55 : 1));
+    OFF.push(r.x, r.y, r.z); topicIdx.push(ti); base.push(.7 + rnd() * 1.1); }   /* a halo of points; the pictogram sits at the core */
 });
 const N = topicIdx.length;
 const geo = new THREE.BufferGeometry();
@@ -732,6 +851,7 @@ function placePoints() {
   const p = geo.attributes.position.array;
   for (let i = 0; i < N; i++) { const c = Cur[topicIdx[i]]; p[3 * i] = c.x + OFF[3 * i]; p[3 * i + 1] = c.y + OFF[3 * i + 1]; p[3 * i + 2] = c.z + OFF[3 * i + 2]; }
   geo.attributes.position.needsUpdate = true; geo.computeBoundingSphere();
+  SPR.forEach((sp, i) => sp.position.copy(Cur[i]));
 }
 const mat = new THREE.ShaderMaterial({
   uniforms: { uPix: { value: renderer.getPixelRatio() }, uDark: { value: 1 } },
@@ -749,6 +869,8 @@ const mat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
 const cloud = new THREE.Points(geo, mat);
 scene.add(cloud);
+const SPR = leaves.map(l => { const m = new THREE.SpriteMaterial({ map: pictoTexture(l.id), transparent: true, depthWrite: false });
+  const sp = new THREE.Sprite(m); sp.scale.setScalar(6.4 + .4 * Math.sqrt(deg[l.id])); sp.renderOrder = 2; scene.add(sp); return sp; });
 
 /* connections: curves between cluster centres, bent towards the middle of the current layout */
 const SEG = 18, mid = new THREE.Vector3();
@@ -871,6 +993,8 @@ function refresh() {
     return 1; });
   for (let i = 0; i < N; i++) { const c = tc[topicIdx[i]]; col[3 * i] = c.r; col[3 * i + 1] = c.g; col[3 * i + 2] = c.b; hl[i] = lit[topicIdx[i]]; }
   geo.attributes.color.needsUpdate = geo.attributes.hl.needsUpdate = true;
+  SPR.forEach((sp, i) => { const c = tc[i].clone(); if (isDark()) c.lerp(new THREE.Color('#ffffff'), .25); sp.material.color.copy(c);
+    sp.material.opacity = Math.min(1, .25 + .85 * lit[i]); });
   const lc = lgeo.attributes.color.array, dk = isDark(), grey = new THREE.Color(dk ? '#56657a' : '#9aa6b5'); let o = 0;
   A.links.forEach(e => {
     let c = grey, f = .55;
@@ -973,7 +1097,8 @@ const restPanel = () => pinned ? details(pinned) : group ? groupPanel(group) : i
 cv.addEventListener('pointermove', e => { if (downAt) moved += Math.abs(e.movementX) + Math.abs(e.movementY);
   if (e.buttons) return; const id = pick(e); if (id !== hover) { hover = id; if (id && !pinned) details(id); else if (!id) restPanel(); refresh(); cv.style.cursor = id ? 'pointer' : ''; } });
 cv.addEventListener('pointerdown', () => { downAt = Date.now(); moved = 0; });
-cv.addEventListener('pointerup', e => { const click = moved < 6 && Date.now() - downAt < 400; downAt = null; if (!click) return; const id = pick(e); if (id) pin(id); });
+function release() { pinned = null; hover = null; restPanel(); refresh(); controls.autoRotate = true; }   /* click into the void: rotate again, stay where you are */
+cv.addEventListener('pointerup', e => { const click = moved < 6 && Date.now() - downAt < 400; downAt = null; if (!click) return; const id = pick(e); if (id) pin(id); else release(); });
 cv.addEventListener('dblclick', () => pin(null));
 cv.addEventListener('pointerleave', () => { if (hover) { hover = null; restPanel(); refresh(); } });
 
@@ -983,8 +1108,11 @@ $('#layout').addEventListener('click', e => { const b = e.target.closest('button
 $('#mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m;
   $('#mode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); refresh(); if (group && !pinned && !hover) groupPanel(group); });
 $('#q').addEventListener('input', e => { q = e.target.value; refresh(); });
-$('#links').addEventListener('click', e => { showLinks = !showLinks; e.target.setAttribute('aria-pressed', String(showLinks)); e.target.textContent = showLinks ? 'Connections on' : 'Connections off'; refresh(); });
+$('#links').addEventListener('click', e => { showLinks = !showLinks; e.target.setAttribute('aria-pressed', String(showLinks)); e.target.textContent = showLinks ? 'Links on' : 'Links off'; refresh(); });
 $('#reset').addEventListener('click', () => pin(null));
+const spd = $('#spd'), spdv = $('#spdv'); spd.value = speed; spdv.textContent = speed.toFixed(1).replace(/\.0$/, '') + '×';
+spd.addEventListener('input', () => { speed = +spd.value; spdv.textContent = speed.toFixed(1).replace(/\.0$/, '') + '×';
+  if (speed > 0 && !pinned) controls.autoRotate = true; try { localStorage.setItem('mcs-rot', speed) } catch (e) {} });
 if (location.protocol === 'file:' || /idea3_cloud/.test(location.pathname)) $('#back').href = '../multiphase_chemistry_cheatsheet.html#map';
 const syncTheme = () => { $('#theme').textContent = isDark() ? '☀ Light' : '☾ Dark'; };
 $('#theme').addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('mcs-theme', t) } catch (e) {} syncTheme(); refresh(); restPanel(); });
@@ -999,6 +1127,8 @@ let tick = 0;
 function frame() {
   if (lay !== layTo) { lay += Math.sign(layTo - lay) * .02; if (Math.abs(lay - layTo) < .021) lay = layTo; blendCentres(); placePoints(); placeLines(); axMat.opacity = .5 * lay; legend(); }
   if (fly) { fly.t = Math.min(1, fly.t + .022); const k = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.q0, fly.q1, k); if (fly.t >= 1) fly = null; }
+  if (controls.autoRotate && group && !fly) controls.target.lerp(meanOf(group.ids.map(id => LI[id])), .03);   /* turn around the zoomed group's centre */
+  controls.autoRotateSpeed = (group ? .9 : .45) * speed;
   controls.update();
   if (!fly && lay === layTo && ++tick % 8 === 0) setGroup(findGroup());
   renderer.render(scene, camera); placeLabels(); requestAnimationFrame(frame);

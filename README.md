@@ -29,7 +29,8 @@ web fonts come from Google Fonts. Without a network the page shows shorter plain
 - A 3D field cloud (`cloud.html`, linked from the field map): the 94 topics as glowing point clusters, each domain marked
   by a typical glyph (H₂O, •OH, SO₄²⁻, …). Two layouts: Structure (part > domain > topic, pulled together by the
   connections) and Axes (x where it happens, y decade, z how settled). Zooming in names every topic in view and shows
-  a group's dependencies by type with its meta information. Rotate, zoom and pan; hover to read, click to fly to a topic. Needs WebGL; three.js comes from the jsDelivr CDN.
+  a group's dependencies by type with its meta information. Every topic carries a small line pictogram of what it is
+  about. It turns slowly (speed adjustable) around the zoomed group; click a topic to stop, empty space to turn again. Needs WebGL; three.js comes from the jsDelivr CDN.
 - A light/dark switch in the section bar (follows the system until clicked).
 - Every section folds from its title; "Collapse all" in the section bar. A card index at the end lists every
   hover card as plain text, so the page can be searched and printed.
