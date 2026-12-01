@@ -1,7 +1,15 @@
+<!doctype html>
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Multiphase Chemistry Cheat Sheet</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<!-- KaTeX typesets the equations and the card texts in LaTeX (Computer Modern) fonts. Without it (offline),
+     the page falls back to the short HTML cards and HTML equations. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
 <style>
 /* Minimal reference layout: paper background, hairline-separated panels, serif display type.
@@ -189,6 +197,24 @@ details.cards .cols{margin-top:12px}
 details.cards article{font-size:12.5px}
 footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:8px;max-width:100ch;text-wrap:pretty}
 footer b{color:var(--ink2);font-weight:600}
+/* LaTeX cards (only when KaTeX loaded: body.tex). Prose and titles in Computer Modern, short paragraphs,
+   display math on its own centred line. */
+body.tex #tip{max-width:min(500px,calc(100vw - 16px));padding:16px 20px 14px}
+body.tex .cardish h4,body.tex .cardish h3{font:700 17px/1.25 KaTeX_Main,var(--f-e)}
+.tx{font:15.5px/1.5 KaTeX_Main,var(--f-e);color:var(--ink);text-wrap:pretty;hyphens:auto}
+.tx p{margin:0 0 .6em;color:var(--ink)}
+.tx p:last-child{margin-bottom:0}
+.tx .dm{margin:.15em 0 .7em;overflow:hidden}
+.tx .dm .katex-display{margin:0}
+.tx .katex{font-size:1.05em}
+.tx .dm .katex{font-size:1.1em}
+.tx .ref{font:italic 13.5px/1.4 KaTeX_Main,var(--f-e);color:var(--mute);border-top:1px solid var(--line);padding-top:6px;margin-top:4px}
+.tx .ex{background:var(--sunk);border-radius:8px;padding:8px 12px;margin:0 0 .6em}
+.tx .ex .dm{margin:.1em 0 .3em}
+.tx table{font:14px/1.4 KaTeX_Main,var(--f-e);margin-bottom:.6em}
+body.tex .eq{font-size:15px;text-align:center}
+body.tex .eq .katex-display{margin:0}
+details.cards article .tx{font-size:14.5px}
 
 @media (max-width:860px){header.top,.hero2,.split{grid-template-columns:minmax(0,1fr)} header.top{padding-top:40px;gap:24px} .legend{padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:16px} .tool{padding:16px;border-radius:14px}}
 @media (prefers-reduced-motion:reduce){#tip,#tip.on{transform:none}}
@@ -839,6 +865,1687 @@ nav.jump .navall:hover,nav.jump .navall:focus-visible{text-decoration:underline;
 </div>
 <div id="tip" class="cardish" role="tooltip"></div>
 
+<!-- Long card texts, typeset with KaTeX. Format (one card per "@@" header):
+       @@ key | Title            replaces the card body; the title must match the card's title, else the entry is skipped
+       @@+ key | Title           keeps the generated body (tables with computed numbers) and adds this text after it
+     Blocks are separated by blank lines: a block starting with $$ is display math (centred, own line);
+     "Example:" starts a shaded worked example; "Ref:" a reference line; anything else is a paragraph.
+     Inline math in $...$, chemistry in $\ce{...}$ (mhchem). Lines starting with %% are comments. -->
+<script type="text/plain" id="card-text">
+%% CARDS-BEGIN
+@@ gdiff | 1 · Gas-phase diffusion
+Before a gas molecule can dissolve, it has to reach the droplet. Close to the drop the gas is used up, so a concentration gradient forms and molecules arrive by molecular diffusion through the air.
+
+Solve steady diffusion around a sphere, $\nabla^2 c = 0$ with $c \to c_\infty$ far away. The flux onto the drop is $4\pi r D_\mathrm{g} c_\infty$. Divide by the drop volume $\tfrac43\pi r^3$ and invert, and you get the gas-diffusion time
+$$\tau_\mathrm{dg} = \frac{r^{2}}{3D_\mathrm{g}}.$$
+
+The same physics, written as a probability per collision, is a conductance $\Gamma_\mathrm{g}$. It enters the uptake law as one of several resistances in series:
+$$\frac{1}{\Gamma_\mathrm{g}} = \frac{\bar c\, r}{4D_\mathrm{g}}.$$
+Resistances add like inverse rates: the slowest step dominates, as the stiffest time scale dominates an ODE system.
+
+Example: $D_\mathrm{g} \approx 0.1$–$0.2\ \mathrm{cm^2\,s^{-1}}$ at 1 atm.
+$$r = 10~\text{µm}: \ \tau_\mathrm{dg} \approx 2~\text{µs}, \qquad r = 0.1~\text{µm}: \ \tau_\mathrm{dg} \approx 0.2\ \mathrm{ns}$$
+
+So gas diffusion limits uptake only when the surface takes up almost every molecule that hits it ($\gamma$ large) and the drop is big. Typical cases are $\ce{\rad OH}$, $\ce{HO2^{\bullet}}$, $\ce{HNO3}$ and $\ce{N2O5}$ on cloud droplets.
+
+For submicron particles the radius becomes comparable to the mean free path of air (about 65 nm). The continuum picture then fails and the Fuchs–Sutugin correction interpolates between diffusion and free-molecular flow.
+
+@@ howto | How to read this sheet
+The sheet is a map of one cloud droplet or wet particle and the processes that act on it. Every highlighted term opens a card like this one.
+
+Each card gives three things: the equation or number, the conditions under which it holds (temperature, pH, particle size, concentration range), and where it comes from, as a reference on the last line.
+
+Read the conditions as the domain of validity of a fit. A rate constant quoted at 298 K and low salt content is a point estimate, not a law.
+
+On a touch screen, tap an item to open its card and tap elsewhere to close it. With a keyboard, Tab moves through the hoverable items.
+
+@@ acc | 2 · Mass accommodation α
+The mass accommodation coefficient $\alpha$ is the probability that a gas molecule striking the liquid surface enters the liquid instead of bouncing back. It is the second resistance a molecule meets on its way into a droplet, after gas diffusion.
+
+Written as a time scale, the interface alone would fill the drop in
+$$\tau_\mathrm{i} = \frac{4r}{3\bar c\,\alpha},$$
+with $r$ the drop radius and $\bar c$ the mean molecular speed of the gas. Small $\alpha$ means a slow interface.
+
+$\alpha$ is the upper limit of the uptake coefficient $\gamma$, the net probability per collision that a molecule is lost from the gas: nothing can be taken up faster than it enters.
+
+Example: $r = 10~\text{µm}$, a molecule of molar mass 34 g/mol at 298 K ($\bar c \approx 4.3\times10^{4}\ \mathrm{cm\,s^{-1}}$).
+$$\alpha = 0.1: \ \tau_\mathrm{i} \approx 0.3~\text{µs}, \qquad \alpha = 0.01: \ \tau_\mathrm{i} \approx 3~\text{µs}$$
+
+Typical values are 0.01–1. Small soluble molecules on water are mostly $\ge 0.05$. Molecular dynamics simulations tend to give values near 1, droplet-train experiments lower.
+
+Ref: Kolb et al. 2010, Atmos. Chem. Phys. 10, 10561
+
+@@ des | Desorption
+A gas molecule that hits a droplet often sticks first to the surface layer (it is adsorbed) before it does anything else. From there it has two exits: it crosses into the bulk liquid, or it returns to the gas. Desorption is the second exit.
+
+Surface residence times are nanoseconds to microseconds for small molecules on water. This is short compared with almost every chemical time scale, so models usually do not carry the surface population as a separate variable.
+
+Thermal accommodation is near unity: the molecule exchanges energy with the surface until it has the surface temperature, so desorbing molecules leave at the surface temperature.
+
+Desorption is also what makes uptake reversible. If the bulk is saturated (in equilibrium with the gas), the return flux equals the incoming flux and the net uptake goes to zero. In ODE terms, the net flux is the distance from a fixed point, not a fixed property of the surface.
+
+@@ bdiff | 3 · Aqueous diffusion
+Once a molecule has crossed the interface it must spread through the liquid. Inside the drop this is ordinary diffusion in a sphere, much slower than in air because the diffusion coefficient in water is about $10^{4}$ times smaller.
+
+The slowest decaying mode of the diffusion equation in a sphere gives the mixing time
+$$\tau_\mathrm{da} = \frac{r^{2}}{\pi^{2}D_\mathrm{aq}}.$$
+
+As long as the drop interior is not yet saturated, dissolution itself acts as a sink. Its conductance falls as the $1/\sqrt{t}$ penetration of a diffusion front into a half-space:
+$$\Gamma_\mathrm{sol} = \frac{4HRT}{\bar c}\sqrt{\frac{D_\mathrm{aq}}{\pi t}}$$
+Here $H$ is the Henry constant (solubility), $R$ the gas constant, $T$ temperature, $\bar c$ the mean molecular speed.
+
+Example: $D_\mathrm{aq} \approx 1$–$2\times10^{-5}\ \mathrm{cm^2\,s^{-1}}$.
+$$r = 10~\text{µm}: \ \tau_\mathrm{da} \approx 5~\text{ms}, \qquad r = 0.1~\text{µm}: \ \tau_\mathrm{da} \approx 0.5~\text{µs}$$
+
+$\Gamma_\mathrm{sol}$ decays with time as the bulk saturates. In viscous organic particles $D$ can drop by ten orders of magnitude, and then this step takes over as the limiting resistance.
+
+@@ henry | 4 · Henry equilibrium
+Henry's law says that, at equilibrium, the dissolved concentration of a gas is proportional to its partial pressure above the liquid. The constant $H$ (in $\mathrm{M\,atm^{-1}}$) measures solubility. With acid–base reactions in the drop, the effective constant $H^{*}$ is larger.
+$$[\mathrm{A}]_\mathrm{aq} = H\,p_\mathrm{A}$$
+
+Equilibrium is reached on a time scale set by the transport resistances, multiplied by how much the drop can store:
+$$\tau_\mathrm{eq} \approx H^{*}RT\left(\frac{r^{2}}{3D_\mathrm{g}} + \frac{4r}{3\bar c\,\alpha}\right)$$
+The bracket is gas diffusion plus interface ($D_\mathrm{g}$ gas diffusivity, $\bar c$ molecular speed, $\alpha$ mass accommodation). The more soluble the gas, the more molecules must be delivered, so the longer it takes.
+
+Sparingly soluble gases ($\ce{O3}$, $\ce{NO2}$) equilibrate in under a millisecond. $\ce{H2O2}$ needs a few seconds at $r = 10~\text{µm}$. Very soluble ones ($\ce{HNO3}$, $\ce{S(IV)}$ at high pH, oxalic acid) take seconds to minutes in cloud drops, limited by depletion of the gas around the drop, and the equilibrium assumption breaks down.
+
+Equilibrium also fails when aqueous reaction is faster than resupply. Then use the kinetic form with the mass-transfer coefficient $k_\mathrm{t}$.
+
+@@ brxn | 5 · Reaction in the bulk
+A dissolved molecule that reacts as it diffuses inward never reaches the centre of the drop if the reaction is fast. The uptake conductance from bulk reaction is
+$$\Gamma_\mathrm{rxn} = \frac{4HRT}{\bar c}\sqrt{D_\mathrm{aq}k^\mathrm{I}}$$
+$$\times\left[\coth q - \frac{1}{q}\right], \qquad q = \frac{r}{l}$$
+
+$k^\mathrm{I} = \sum_i k_i[\mathrm{X}_i]$ is the pseudo-first-order loss rate: all reaction partners $\mathrm{X}_i$ lumped into one rate constant in $\mathrm{s^{-1}}$. $l = \sqrt{D_\mathrm{aq}/k^\mathrm{I}}$ is the reacto-diffusive length, $H$ the Henry constant.
+
+The bracket is the classic reaction–diffusion factor in a sphere. If $q \ll 1$ the whole volume reacts and uptake scales with volume. If $q \gg 1$ the reaction is confined to a shell of thickness $l$ and uptake scales with surface, as in a boundary layer.
+
+Example: the hydroxyl radical $\ce{\rad OH}$ (a radical: a molecule with an unpaired electron, hence very reactive) in cloud water, with $k^\mathrm{I} \approx 10^{5}\ \mathrm{s^{-1}}$:
+$$l = \sqrt{\frac{2\times10^{-5}}{10^{5}}}\ \mathrm{cm} \approx 0.14~\text{µm}$$
+That is a thin shell of a 10 µm drop.
+
+@@ irxn | 6 · Reaction at the interface
+Some molecules react at the surface of the drop without ever dissolving. The surface channel, with conductance $\Gamma_\mathrm{s}$, acts in parallel with the bulk branch, so it sits beside it in the resistance sum:
+$$\frac{1}{\gamma} = \frac{1}{\Gamma_\mathrm{g}} + \frac{1}{\Gamma_\mathrm{s} + \Gamma_\mathrm{b}}$$
+$$\Gamma_\mathrm{b} = \left(\frac{1}{\alpha} + \frac{1}{\Gamma_\mathrm{rxn}+\Gamma_\mathrm{sol}}\right)^{-1}$$
+This is an electrical network: series resistances add, parallel conductances add. $\gamma$ is the net uptake probability, $\Gamma_\mathrm{g}$ gas diffusion, $\alpha$ mass accommodation.
+
+Cases in the lecture text: $\ce{SO2}$ hydrolysis; $\ce{NO2}$ + $\ce{S(IV)}$ (dissolved sulfur dioxide and its ions) on deliquesced particles, that is particles that have taken up enough water to dissolve (Liu and Abbatt 2021); Mn-catalysed $\ce{S(IV)}$ oxidation on particle surfaces (Wang et al. 2021); $\ce{O3}$ + PAH (polycyclic aromatic hydrocarbons) on soot.
+
+Why the surface can be faster: sparingly soluble species are enriched there, molecules are only partly surrounded by water (partial solvation), there is a local excess of $\ce{H3O+}$, and the water density is lower.
+
+@@ photo | Photochemistry in the condensed phase
+Sunlight also drives chemistry inside the drop. A molecule that absorbs light (a chromophore) can break apart and release radicals, molecules with an unpaired electron that react quickly.
+
+Actinic flux (the light available to molecules, from all directions) inside a cloud droplet is enhanced by roughly 1.5–2 over the surrounding air, through refraction and internal reflection. The drop acts as a weak lens.
+
+Chromophores in cloud and particle water: $\ce{H2O2}$, nitrate $\ce{NO3-}$, nitrite $\ce{NO2-}$ / $\ce{HONO}$, Fe(III)–hydroxo and Fe(III)–carboxylato complexes (iron bound to $\ce{OH-}$ or to organic acids), organic peroxides, brown carbon and carbonyl photosensitisers.
+
+The quantum yield $\Phi$ is the fraction of absorbed photons that lead to the product. In water it is lower than in the gas phase because of the cage effect: surrounding water molecules trap the two fragments, so many recombine before they separate.
+
+Example: nitrate photolysis to the hydroxyl radical
+$$\ce{NO3- ->[h\nu] \rad OH + ...}, \qquad \Phi \approx 0.017$$
+Fewer than 2 in 100 absorbed photons give an $\ce{\rad OH}$.
+
+@@ tmi | Transition-metal redox cycling
+Iron, copper and manganese can each exist in two oxidation states in water (Fe(II)/Fe(III), Cu(I)/Cu(II), Mn(II)/Mn(III)) and shuttle between them by giving or taking one electron. That makes them catalysts: a small amount of metal turns over many radicals.
+
+They consume $\ce{HO2^{\bullet}}$/$\ce{O2^{\bullet -}}$, make $\ce{H2O2}$ and $\ce{\rad OH}$ (the Fenton reaction, $\ce{Fe^2+ + H2O2}$), catalyse $\ce{S(IV)}$ oxidation (dissolved $\ce{SO2}$ and its ions to sulfate) and photolyse as carboxylate complexes, that is iron bound to organic acids such as oxalate.
+
+Dissolved Fe in cloud water: 0.1–10 µM. In particle water, concentrations reach the mM range.
+
+Speciation controls everything. A dissolved metal ion is bound to water (aquo), $\ce{OH-}$ (hydroxo), sulfate (sulfato) or oxalate (oxalato), and these complexes differ in rate constants by orders of magnitude. A model that carries only total Fe is averaging over a set of species whose weights change with pH and composition.
+
+@@ ab | Acid–base speciation
+An acid HA in water gives up a proton, $\ce{HA <=> H+ + A-}$. The acidity constant $K_\mathrm{a}$ sets the balance; $\mathrm{p}K_\mathrm{a} = -\log_{10}K_\mathrm{a}$ is the pH at which the acid is half dissociated. The fraction present as the anion is
+$$\alpha_{\ce{A-}} = \frac{K_\mathrm{a}}{K_\mathrm{a} + [\ce{H+}]}$$
+a logistic function of pH centred at the pKa.
+
+Proton transfer is close to diffusion-controlled, so models treat it as an instantaneous equilibrium, or as fast forward and back reactions. Either way it is the fast manifold of a stiff system: the slow chemistry sees only its fixed point.
+
+Speciation changes both solubility (the effective Henry constant $H^{*}$, which grows as more of the dissolved gas is converted to ions) and reactivity.
+
+Example: sulfite $\ce{SO3^2-}$ reacts with $\ce{O3}$ 4000 times faster than bisulfite $\ce{HSO3-}$. Formate $\ce{HCOO-}$ reacts with $\ce{\rad OH}$ 25 times faster than formic acid $\ce{HCOOH}$.
+
+@@ core | Insoluble core
+Many cloud droplets and wet particles carry a solid inclusion: mineral dust, soot or fly ash, either inside the droplet or under a thin aqueous film.
+
+The core is not inert. It does three things:
+
+It supplies transition metals (Fe, Mn, Cu) by dissolution, which then drive radical and sulfur chemistry in the water.
+
+It offers a solid surface for heterogeneous reactions, reactions at the boundary between two phases. $\ce{TiO2}$ and Fe oxides are photocatalysts: under light they generate oxidants at their surface.
+
+As carbonate (for example calcite in desert dust), it buffers acidity: it neutralises added acid and holds the pH up until the carbonate is used up.
+
+The idea that particles seed clouds is old. Aitken (1881): "dust is the germ of which fogs and clouds are the developed phenomena".
+
+@@ out | Products leave or stay
+What happens to a product depends on its volatility, its tendency to evaporate.
+
+Volatile products return to the gas phase: $\ce{HCOOH}$ (formic acid), $\ce{CO2}$, $\ce{HONO}$, $\ce{ClNO2}$, $\ce{Br2}$ and small carbonyls (molecules with a C=O group, such as formaldehyde).
+
+Low-volatility products stay after the water evaporates: sulfate, oxalate, organosulfates (organic molecules with a sulfate group attached), oligomers (short chains of linked molecules). This residue is aqSOA, secondary organic aerosol formed in the aqueous phase, plus secondary inorganic aerosol.
+
+One cloud cycle lasts minutes to an hour, and an air parcel passes through about ten cycles before rain-out. Each cycle adds a little non-volatile mass, so a particle leaving the cloud is larger than the one that entered. For a box model this means the cloud is a recurring forcing, not a single event.
+
+@@ h2o | Water exchange
+A soluble particle takes up water from the air. Below 100 % relative humidity (RH) it holds water in equilibrium, and the water activity of the solution (its effective mole fraction of water) matches the humidity:
+$$a_\mathrm{w} = \mathrm{RH}/100$$
+This neglects curvature, the small extra vapour pressure over a curved surface.
+
+Above the critical supersaturation, a humidity slightly above 100 % that depends on particle size and composition, the particle activates: it passes the peak of its Köhler curve and grows freely into a cloud droplet. The liquid water content (LWC) then rises by a factor of $10^{4}$ or more.
+
+The reverse runs on evaporation. Every evaporation step concentrates solutes, raises ionic strength (a measure of the total charge concentration of dissolved ions) and lowers pH.
+
+So chemistry that is negligible in the cloud can run in the residual particle.
+
+@@ kt | Mass-transfer coefficient
+The mass-transfer coefficient $k_\mathrm{t}$ is the first-order rate at which a gas is delivered into the droplet. It combines gas diffusion and the interface as two resistances in series, so their time scales add:
+$$k_\mathrm{t} = \left(\frac{r^{2}}{3D_\mathrm{g}} + \frac{4r}{3\bar c\,\alpha}\right)^{-1}$$
+$$\bar c = \sqrt{8RT/\pi M}$$
+$D_\mathrm{g}$ is the gas diffusivity, $\alpha$ the mass accommodation coefficient, $\bar c$ the mean molecular speed and $M$ the molar mass.
+
+Units $\mathrm{s^{-1}}$, referred to the aqueous volume. Multiply by $L$ (liquid water volume per volume of air) for the gas-side first-order loss.
+
+Example: $r = 10~\text{µm}$, $\alpha = 0.1$, $M = 34$.
+$$k_\mathrm{t} \approx 4\times10^{5}\ \mathrm{s^{-1}}$$
+With $\alpha = 0.001$ the interfacial term dominates and $k_\mathrm{t}$ drops to about $3\times10^{4}\ \mathrm{s^{-1}}$. (Both values follow with $D_\mathrm{g} \approx 0.15\ \mathrm{cm^2\,s^{-1}}$ at 298 K.)
+
+The slower step controls the sum, as the slowest time scale controls a chain of linear relaxations.
+
+Ref: Schwartz 1986, in Chemistry of Multiphase Atmospheric Systems (ed. Jaeschke)
+
+@@ alpha | α versus γ
+Two probabilities per collision are easy to confuse, and lab data and models use different ones.
+
+$\alpha$, the mass accommodation coefficient: the probability that a molecule hitting the surface crosses the interface into the liquid. It is a property of the molecule and the surface.
+
+$\gamma$, the uptake coefficient: the net probability that a collision leads to irreversible loss from the gas. It includes gas diffusion, saturation of the liquid and reaction, so it depends on time and conditions. It can never exceed $\alpha$.
+
+In the resistance picture $\alpha$ is one term and $\gamma$ is the total:
+$$\frac{1}{\gamma} = \frac{1}{\Gamma_\mathrm{g}} + \frac{1}{\alpha} + \frac{1}{\Gamma_\mathrm{rxn} + \Gamma_\mathrm{sol}}$$
+
+Lab studies report $\gamma$. Models need $\alpha$ plus explicit chemistry, or a parameterised $\gamma$ for lumped heterogeneous reactions (reactions at the particle surface) such as $\ce{N2O5}$ uptake. Using a measured $\gamma$ as if it were $\alpha$ double-counts the other resistances.
+
+@@ rdl | Reacto-diffusive length
+The reacto-diffusive length is the distance a dissolved molecule diffuses before it reacts. It is the decay length of the steady reaction–diffusion equation $D\,c'' = k^\mathrm{I} c$:
+$$l = \sqrt{\frac{D_\mathrm{aq}}{k^\mathrm{I}}}$$
+$k^\mathrm{I}$ is the pseudo-first-order loss rate (all reaction partners lumped into one rate in $\mathrm{s^{-1}}$), $D_\mathrm{aq}$ the diffusion coefficient in water.
+
+Compare $l$ with the radius $r$. If $l \gg r$ the drop is well mixed and reacts as a whole. If $l \ll r$ only a shell of thickness $l$ under the surface takes part, and uptake scales with surface area instead of volume.
+
+Example: with $D = 2\times10^{-5}\ \mathrm{cm^2\,s^{-1}}$
+$$k^\mathrm{I} = 1,\ 10^{3},\ 10^{6}\ \mathrm{s^{-1}}$$
+$$l \approx 45~\text{µm},\ 1.4~\text{µm},\ 45~\text{nm}$$
+Each factor 1000 in $k^\mathrm{I}$ shrinks $l$ by $\sqrt{1000} \approx 32$.
+
+@@ pankow | Absorptive partitioning
+Organic compounds of intermediate volatility split between the gas and the organic part of the particle. Absorptive partitioning treats the organic particle mass as a solvent: a molecule dissolves into it, so the more organic mass there is, the more of every compound condenses. The particle-phase fraction is
+$$F_\mathrm{p} = \left(1 + \frac{C^{*}}{C_\mathrm{OA}}\right)^{-1}$$
+$$C^{*} = \frac{10^{6}\,M\,\zeta\,p^{\circ}_\mathrm{L}}{RT}$$
+
+$C^{*}$ (saturation concentration) in $\mathrm{µg\,m^{-3}}$ with $M$ in $\mathrm{g\,mol^{-1}}$, $p^{\circ}_\mathrm{L}$ in Pa and $R = 8.314\ \mathrm{J\,mol^{-1}\,K^{-1}}$. $\zeta$ is the activity coefficient in the organic phase (the correction for non-ideal mixing), $p^{\circ}_\mathrm{L}$ the sub-cooled liquid vapour pressure (the vapour pressure of the pure compound as a liquid, even below its melting point), $C_\mathrm{OA}$ the absorbing organic mass.
+
+A compound is half in the particle when $C^{*} = C_\mathrm{OA}$. $F_\mathrm{p}$ is a saturating function of $C_\mathrm{OA}$, of Michaelis–Menten form.
+
+Example: $C^{*} = C_\mathrm{OA}/9$ gives $F_\mathrm{p} = 0.9$.
+
+Early aerosol models assumed this equilibrium to be instantaneous.
+
+Ref: Pankow 1994, Atmos. Environ. 28, 185
+
+@@ vbs | Volatility classes
+Organic aerosol contains thousands of compounds. The volatility basis set sorts them into bins by saturation concentration $C^{*}$ (in $\mathrm{µg\,m^{-3}}$): a compound is half in the particle when the absorbing organic mass equals its $C^{*}$. Low $C^{*}$ means the compound condenses readily.
+
+Example: the classes by $C^{*}$ in $\mathrm{µg\,m^{-3}}$
+$$\text{ELVOC: } < 3\times10^{-4}, \quad \text{LVOC: } 3\times10^{-4}\text{–}0.3$$
+$$\text{SVOC: } 0.3\text{–}300$$
+$$\text{IVOC: } 300\text{–}3\times10^{6}, \quad \text{VOC: } > 3\times10^{6}$$
+The prefixes read extremely low, low, semi- and intermediate volatility; VOC is a volatile organic compound.
+
+A rough rule: each added OH (hydroxyl) or OOH (hydroperoxide) group lowers $C^{*}$ by about 2.2 to 2.5 decades, each C=O (carbonyl) group by about 1. So a few oxidation steps can move a compound from the gas into the particle, a log-linear structure–property fit.
+
+Ref: Donahue et al. 2011, 2012, Atmos. Chem. Phys.
+
+@@ ionic | Ionic strength
+Atmospheric water is never pure: it holds dissolved ions (charged atoms or molecules such as $\ce{H+}$, $\ce{NH4+}$, $\ce{SO4^2-}$). Ionic strength is the single number that measures how much charge is in solution, and it decides how far the solution is from ideal behaviour.
+
+$$ I = \tfrac12 \sum_i c_i z_i^{2} $$
+
+Here $c_i$ is the molar concentration of ion $i$ (M, mol per litre) and $z_i$ its charge. The square makes doubly charged ions count four times.
+
+Example: 0.01 M ammonium sulfate, $\ce{(NH4)2SO4}$, gives 0.02 M of $\ce{NH4+}$ and 0.01 M of $\ce{SO4^2-}$.
+$$ I = \tfrac12\,(0.02\cdot1 + 0.01\cdot4) = 0.03\ \mathrm{M} $$
+
+Typical values span six orders of magnitude: cloud and rain $10^{-5}$–$10^{-2}$ M, fog up to 0.1 M, seawater 0.7 M, deliquesced particles (dry salt particles that have taken up water and dissolved) 1 to more than 10 M.
+
+At high $I$, activities replace concentrations: $a_i = \gamma_i c_i$, where the activity coefficient $\gamma_i$ is 1 in the ideal dilute limit. Equilibria, Henry constants and rate constants all shift.
+
+@@ nh3part | NH₃ / NH₄⁺ partitioning
+Ammonia, $\ce{NH3}$, is a base: in water it picks up a proton and becomes the ammonium ion $\ce{NH4+}$, which cannot leave the drop. The more acidic the water, the more ammonia is held in the liquid, so the split between gas and particle is a pH sensor.
+
+$$ \varepsilon(\ce{NH4+}) = \frac{H^{*}RTL}{1 + H^{*}RTL} $$
+$$ H^{*} = H\left(1 + \frac{[\ce{H+}]}{K_\mathrm{a}}\right) $$
+
+$\varepsilon$ is the fraction in the liquid, $H$ the Henry constant of the neutral gas, $H^{*}$ the effective one including ammonium, $K_\mathrm{a}$ the dissociation constant of $\ce{NH4+}$ and $L$ the liquid water volume per volume of air. Half is dissolved when $H^{*}RTL = 1$: a logistic curve in pH whose midpoint moves with $L$.
+
+Example: with $RT \approx 24.5\ \mathrm{M^{-1}\,atm}$ at 298 K, the 50 % point needs
+$$ H^{*} \approx 1.4\times10^{9}\ \text{vs}\ 1.4\times10^{5}\ \mathrm{M\,atm^{-1}} $$
+for 30 µg m⁻³ of particle water ($L = 3\times10^{-11}$) and a 0.3 g m⁻³ cloud ($L = 3\times10^{-7}$). That is reached near pH 2 in the particle, with almost none dissolved above pH 4, and near pH 6 in the cloud, the value usually quoted.
+
+The measured particle fraction therefore constrains particle pH between roughly 1 and 4.
+
+@@ hno3part | HNO₃ / NO₃⁻ partitioning
+Nitric acid, $\ce{HNO3}$, is a strong acid: in water it gives up its proton almost completely and becomes nitrate, $\ce{NO3-}$. Its pKa, the pH at which the acid is half dissociated, is about −1.3.
+
+$$ H^{*} = H\left(1 + \frac{K_\mathrm{a}}{[\ce{H+}]}\right) $$
+
+The effective Henry constant $H^{*}$ grows as the water gets less acidic. In a cloud this factor is so large that all nitric acid dissolves. Particles hold only µg m⁻³ of water, though, so even a strong acid needs a large $H^{*}$, and its effective solubility still depends on pH.
+
+Below pH ≈ 1.5–3 (depending on liquid water content and temperature) nitrate is driven back to the gas phase.
+
+Consequence: reducing sulfate, the main strong acid in particles, raises pH and lets more nitrate condense. Total inorganic particle mass therefore falls less than the sulfate reduction.
+
+@@ isor | Thermodynamic equilibrium models
+Particle pH and water content are rarely measured directly. They are computed by thermodynamic equilibrium models: given the total amount of each component (gas plus particle), temperature and relative humidity (RH), find the state of minimum Gibbs energy.
+
+The main codes are ISORROPIA II, E-AIM, MOSAIC and AIOMFAC-based models. They return the particle water content, the phase state (solid, liquid or both) and the activity of $\ce{H+}$, from which pH follows.
+
+Mathematically this is a constrained nonlinear system: mass balances plus one equilibrium condition per reaction, solved as the fixed point that the fast reversible reactions would relax to.
+
+The models disagree by up to about one pH unit. The spread comes from three choices: the activity treatment (how non-ideality is modelled), whether organics are included, and the metastable or stable assumption (whether salts may stay dissolved below the humidity at which they would crystallise).
+
+Ref: Pye et al. 2020, Atmos. Chem. Phys. 20, 4809
+
+@@ dh | Debye–Hückel limiting law
+In an ionic solution every ion is surrounded by a cloud of opposite charge. This screening lowers the ion's effective concentration, its activity, below its true concentration. Debye–Hückel theory computes this from electrostatics, by linearising the Poisson–Boltzmann equation.
+
+$$ \log\gamma_i = -A z_i^{2}\sqrt{I}, \quad A = 0.509 $$
+
+$\gamma_i$ is the activity coefficient of ion $i$, $z_i$ its charge and $I$ the ionic strength. The limiting law holds for $I \lesssim 0.01$ M.
+
+Example: at $I = 0.01$ M, $\gamma \approx 0.89$ for a singly charged ion and $\gamma \approx 0.63$ for a doubly charged one. The $z^2$ makes multiply charged ions far more sensitive.
+
+Extended form, with $B = 0.329\ \text{Å}^{-1}$ at 298 K and $\mathring{a}$ the ion size parameter:
+$$ \log\gamma = \frac{-A z^{2}\sqrt{I}}{1 + B\mathring{a}\sqrt{I}} $$
+It is usable to about 0.1 M.
+
+The theory counts only long-range electrostatics. It covers cloud and rain water and fails for particle water.
+
+@@ davies | Davies equation
+The Davies equation stretches the Debye–Hückel law (which describes how electrostatic screening lowers the activity of ions) to higher ionic strength by adding an empirical linear term.
+
+$$ \log\gamma_i = -A z_i^{2}\left(\frac{\sqrt{I}}{1+\sqrt{I}} - 0.3I\right) $$
+
+$\gamma_i$ is the activity coefficient, $z_i$ the charge, $I$ the ionic strength and $A = 0.509$ at 298 K. It is an empirical extension with no ion-specific parameters, so every ion of the same charge gets the same $\gamma$.
+
+Example: at $I = 0.1$ M, a typical fog value,
+$$ z = 1: \ \gamma \approx 0.78, \qquad z = 2: \ \gamma \approx 0.37 $$
+
+It is acceptable to about 0.5 M ($I \lesssim 0.5$ M), so for fog and concentrated cloud water. In deliquesced particles, at several molar, it is no longer valid.
+
+@@ aiomfac | Concentrated electrolytes
+Particle water can hold several moles of salt per litre, where ions interact at short range and simple Debye–Hückel-type laws fail. Three approaches compute activity coefficients there.
+
+<b>Pitzer</b>: a virial expansion, i.e. a power series in concentration around the dilute limit, with ion-pair and triplet parameters. It is accurate for inorganic mixtures up to saturation and is the basis of E-AIM.
+
+<b>AIOMFAC</b>: a group-contribution model, in which molecules are split into functional groups (−OH, −COOH, …) and parameters are fitted per group, not per molecule. It combines long-, middle- and short-range terms for mixed organic–inorganic solutions.
+
+<b>SPACCIM</b> uses an AIOMFAC/modified-LIFAC treatment for the activity coefficients of ions and organics. LIFAC is a related group-contribution electrolyte model.
+
+Ref: Zuend et al. 2008, 2011; Rusumdar et al. 2016, 2020
+
+@@ salt | Primary kinetic salt effect
+When two ions react, the salt around them changes the rate constant. In transition-state theory the rate depends on the activities of the reactants and of the short-lived activated complex, so ionic strength enters through their activity coefficients.
+
+$$ \log\frac{k}{k_0} = 2Az_\mathrm{A}z_\mathrm{B}\,\frac{\sqrt{I}}{1+\sqrt{I}} $$
+
+$k_0$ is the rate constant at zero ionic strength, $z_\mathrm{A}$, $z_\mathrm{B}$ the charges of the two reactants and $A = 0.509$. Like charges: rate goes up with $I$, because screening eases their repulsion. Opposite charges: rate goes down.
+
+Example: at $I = 0.01$ M, $k/k_0 \approx 1.24$ for $z_\mathrm{A}z_\mathrm{B} = +1$ and about 0.81 for −1.
+
+With one neutral partner the limiting law predicts no effect, and the observed dependence is linear, $\log k = \log k_0 + bI$.
+
+Strictly valid below about 0.1 M. In particle water, rates have to be written in activities, with $\gamma_\ddagger$ the activity coefficient of the activated complex:
+$$ R = k\, a_\mathrm{A} a_\mathrm{B} / \gamma_\ddagger $$
+
+Ref: Paz 2024, ChemTexts 10, 7; Herrmann 2003, Chem. Rev. 103, 4691
+
+@@ setsch | Setschenow salting
+Dissolved salt changes how well a neutral gas dissolves. Water molecules bound in the hydration shells of the ions are less available to the solute, which usually pushes it out. The empirical Setschenow law is log-linear in salt concentration:
+
+$$ \log\frac{H_0}{H} = K_\mathrm{s}\, c_\mathrm{salt} $$
+
+$H_0$ is the Henry constant (solubility per unit gas pressure) in pure water, $H$ the one in the salt solution, $c_\mathrm{salt}$ the salt molality and $K_\mathrm{s}$ the Setschenow constant.
+
+$K_\mathrm{s} > 0$ is salting-out, the usual case: $\ce{O3}$, $\ce{SO2}$ and most organics dissolve less in salt solutions.
+
+Glyoxal is the well-known exception. It is salted in by sulfate, $K_\mathrm{s} \approx -0.24\ \mathrm{kg\,mol^{-1}}$ in $\ce{(NH4)2SO4}$, which raises its effective Henry constant in particle water to $10^{7}$–$10^{8}\ \mathrm{M\,atm^{-1}}$.
+
+Example: with $K_\mathrm{s} = -0.24\ \mathrm{kg\,mol^{-1}}$, 2 mol kg⁻¹ of salt multiplies $H$ by about 3, and 4 mol kg⁻¹ by about 9.
+
+Ref: Kampf et al. 2013, Environ. Sci. Technol. 47, 4236
+
+@@ fe70 | Fenton under non-ideal conditions
+The Fenton reaction, $\ce{Fe^2+ + H2O2 -> Fe^3+ + OH- + \rad OH}$, is a source of the hydroxyl radical (a molecule with an unpaired electron, hence very reactive) in iron-containing droplets and particles.
+
+One reactant is the doubly charged ion $\ce{Fe^2+}$. Its activity coefficient, the factor between effective and true concentration, scales with $z^2 = 4$ in Debye–Hückel-type laws and so falls steeply with ionic strength.
+
+Treating deliquesced particles (salt particles that have taken up water and dissolved, at ionic strengths of several molar) as non-ideal solutions in SPACCIM reduced Fenton turnover by about 70 % compared with the ideal case.
+
+For a modeller this is a warning: an ideal-solution model can overstate radical production in particle water by a factor of about three.
+
+Ref: Rusumdar et al. 2020, Atmos. Chem. Phys. 20, 10351
+
+@@ kappa | Hygroscopicity parameter κ
+How much water a dry particle takes up at a given relative humidity is summarised by one number, $\kappa$. It feeds the Köhler equation, which sets the equilibrium wet diameter $D$ of a particle of dry diameter $D_\mathrm{d}$:
+
+$$ S = a_\mathrm{w}\exp\left(\frac{4\sigma M_\mathrm{w}}{RT\rho_\mathrm{w}D}\right) $$
+$$ a_\mathrm{w} = \frac{D^{3}-D_\mathrm{d}^{3}}{D^{3}-D_\mathrm{d}^{3}(1-\kappa)} $$
+
+$S$ is the saturation ratio (RH/100), $a_\mathrm{w}$ the water activity (solute effect, lowers $S$), and the exponential the Kelvin term (curvature, raises $S$), with $\sigma$ the surface tension, $M_\mathrm{w}$ and $\rho_\mathrm{w}$ the molar mass and density of water.
+
+Typical $\kappa$: NaCl 1.28, $\ce{NH4NO3}$ 0.67, $\ce{(NH4)2SO4}$ 0.61, secondary organic aerosol (SOA) 0.05–0.2, fresh soot ≈ 0.
+
+Example: neglecting the Kelvin term, at 90 % RH ammonium sulfate grows to $D/D_\mathrm{d} \approx 1.87$, NaCl to about 2.32, SOA with $\kappa = 0.1$ to about 1.24.
+
+Volume mixing rule, $\varepsilon_i$ the volume fractions: $\kappa = \sum_i \varepsilon_i \kappa_i$. Continental average about 0.3, marine about 0.7.
+
+Ref: Petters and Kreidenweis 2007, Atmos. Chem. Phys. 7, 1961
+
+@@ drh | Deliquescence and efflorescence
+A dry salt crystal takes up no water until the relative humidity (RH) reaches its deliquescence RH (DRH); there it suddenly dissolves into a droplet of concentrated solution. On drying, the droplet does not crystallise at the DRH but only much lower, at the efflorescence RH (ERH).
+
+The particle state thus follows a hysteresis loop, like a bistable system: in between, it depends on its history.
+
+DRH / ERH: $\ce{(NH4)2SO4}$ 80 % / 35 %; NaCl 75 % / 45 %; $\ce{NH4NO3}$ 62 % / often none (it stays liquid when dried).
+
+Between ERH and DRH a particle can be a dry crystal or a supersaturated (metastable) solution, holding more salt than would be stable. A model has to choose which branch it assumes.
+
+Mixed particles deliquesce at a lower RH than either pure salt.
+
+@@ felig | Ligands and the pseudo-Henry constant
+A ligand is a molecule or ion that binds to a metal ion and forms a complex; organic acid anions such as oxalate are common ligands for iron. Complexation removes free anion from solution and so pulls more of the acid in from the gas.
+
+$$ K'_\mathrm{H} = K_\mathrm{H}\left[1 + \frac{K_\mathrm{a1}}{[\ce{H+}]}\left(1 + K_\mathrm{ML}[\ce{M+}]\right)\right] $$
+
+This follows from the mass balance $T[\ce{HL}] = [\ce{HL}] + [\ce{L-}] + [\ce{ML}]$, with $K_\mathrm{a1}$ the acid dissociation constant and $K_\mathrm{ML}$ the metal–ligand binding constant. It only matters for acids that are not already fully dissolved.
+
+Example: glycolic acid at pH 5, from the text, with $K_\mathrm{H} = 5\times10^{5}\ \mathrm{M\,atm^{-1}}$ and $K_\mathrm{a1} = 1.58\times10^{-4}$: $K'_\mathrm{H} = 8.4\times10^{6}$, a 16.8-fold increase. That factor is $1 + K_\mathrm{a1}/[\ce{H+}]$; the metal term adds to it when $K_\mathrm{ML}[\ce{M+}]$ approaches 1.
+
+Printed Eq. 6 has $(1 + K_\mathrm{ML}[\ce{M+}])$ in the denominator, and Eq. 2 has a sum in place of the product $[\ce{H+}][\ce{L-}]$. The forms here follow from Eqs. 1, 3 and 4.
+
+$\ce{Fe(III)}$–oxalate: $\log\beta$ = 9.4, 16.2, 20.4 for the 1:1, 1:2 and 1:3 complexes ($\beta$ the overall formation constant), so stepwise $\log K$ ≈ 9.4, 6.8, 4.2. Ligands measured in cloud water bind $\ce{Fe(III)}$ more strongly than oxalate, so oxalate-only models underestimate complexation.
+
+Ref: Smith and Martell 1977; González et al. 2022
+
+@@ ferryl | Ferryl, Fe(IV)=O
+When $\ce{H2O2}$ binds to an $\ce{Fe(II)}$ complex, written $[\ce{Fe(II)}(\mathrm{L})(\ce{H2O2})]$ with L a ligand, the complex can fall apart in two ways:
+
+$$ \longrightarrow\ \ce{\rad OH + Fe(III)} \quad \text{(radical path)} $$
+$$ \longrightarrow\ \ce{FeO^2+ + H2O} \quad \text{(non-radical path)} $$
+
+$\ce{\rad OH}$, a radical (unpaired electron, very reactive), is unselective and near diffusion-controlled: $E^\circ \approx 2.7$ V for the $\ce{\rad OH}$, $\ce{H+}/\ce{H2O}$ couple. The ferryl ion $\ce{FeO^2+}$, iron in oxidation state +4, reacts by electron and O-atom transfer and is up to $10^{6}$ times slower with typical solutes.
+
+Which path dominates therefore decides how fast organics are oxidised, not only how much oxidant is formed.
+
+The lecture text gives both potentials in eV and quotes 2.8 for ferryl. The ferryl potential depends on the couple and on pH: Koppenol (2022) gives +2.5 ± 0.1 V for the one-electron couple at pH 7 and +1.36 V for the two-electron couple to $\ce{Fe^2+}$. Quote it with the couple.
+
+Ref: Jacobsen et al. 1998; Koppenol 2022; Scheres Firak et al. 2025
+
+@@ ps | Photosensitisers
+A photosensitiser (PS) is a molecule, often a light-absorbing organic in fog or particle water, that absorbs sunlight and then hands the energy on to other molecules.
+
+After absorbing a photon it crosses to its triplet state $^{3}\mathrm{PS}^{*}$, a long-lived excited state with two unpaired electrons, and passes on energy or an electron. Triplet energies are high enough to oxidise phenols, halides and $\ce{S(IV)}$ (dissolved $\ce{SO2}$, bisulfite and sulfite) directly.
+
+Energy transfer to $\ce{O2}$ makes singlet oxygen, $^{1}\ce{O2}$; electron transfer oxidises the partner directly.
+
+Steady-state levels in illuminated fog and particle extracts, with $^{3}\mathrm{C}^{*}$ the triplet excited states of organic matter:
+$$ [^{3}\mathrm{C}^{*}] \approx 10^{-14}\text{–}10^{-13}\ \mathrm{M} $$
+$$ [^{1}\ce{O2}] \approx 10^{-13}\text{–}10^{-12}\ \mathrm{M} $$
+
+Ref: Kaur and Anastasio 2018; Felber et al. 2020; Hoffmann et al. 2025
+
+@@ o2s | Singlet oxygen
+Singlet oxygen, $^{1}\ce{O2}$, is an excited state of ordinary $\ce{O2}$, mostly made by energy transfer from a light-excited photosensitiser. It is a selective oxidant, unlike the hydroxyl radical.
+
+$^{1}\ce{O2}$ lives about 4 µs in $\ce{H2O}$ before solvent relaxation returns it to the ground state. As a first-order loss this is
+$$ k_\mathrm{d} \approx 1/(4~\text{µs}) = 2.5\times10^{5}\ \mathrm{s^{-1}} $$
+so its concentration adjusts to production within microseconds: a quasi-steady state in a model.
+
+It reacts selectively with electron-rich compounds: furans, phenolates, sulfides, some amino acids.
+
+CAPRAM-PS1.0 results: triplets (the excited sensitisers) are quenched mainly by the organic matrix or metal ions in particles; reaction with $\ce{O2}$ is the main path in cloud water; 97 % of the $^{1}\ce{O2}$ formed is lost to physical quenching, i.e. returns to $\ce{O2}$ without reacting.
+
+Ref: Hoffmann et al. 2025, ACS Earth Space Chem. 9, 1593
+
+@@ hms | Hydroxymethanesulfonate
+Hydroxymethanesulfonate (HMS) is the adduct of formaldehyde and dissolved $\ce{SO2}$. It locks sulfur in the reduced state $\ce{S(IV)}$ (sulfur with oxidation number +4: dissolved $\ce{SO2}$, bisulfite $\ce{HSO3-}$ and sulfite $\ce{SO3^2-}$), so it competes with sulfate formation.
+$$\ce{HCHO + HSO3- -> HOCH2SO3-}\quad k = 7.9\times10^{2}\ \mathrm{M^{-1}\,s^{-1}}$$
+$$\ce{HCHO + SO3^2- -> {}^{-}OCH2SO3-}\quad k = 2.5\times10^{7}\ \mathrm{M^{-1}\,s^{-1}}$$
+
+Both constants refer to free, unhydrated HCHO. In water most formaldehyde is bound as its hydrate, and the free form is only about 1/2000 of dissolved formaldehyde. Multiply by $[\ce{HCHO}]_\mathrm{free}$, not by the total or by the effective Henry concentration.
+
+Sulfite reacts about $3\times10^{4}$ times faster than bisulfite, but it only appears as the pH rises. Formation is therefore fastest around pH 5–6, where some sulfite is present. The adduct resists oxidation by $\ce{H2O2}$ and $\ce{O3}$ and decomposes only at high pH.
+
+HMS has been detected in winter haze in the North China Plain. The effect of ionic strength is not settled: one study reports a higher rate constant at high ionic strength, a later one suppression.
+
+Ref: Boyce and Hoffmann 1984; Ma et al. 2020; Zhang et al. 2023; Yu et al. 2025
+
+@@ n2o5 | N₂O₅ uptake
+Dinitrogen pentoxide, $\ce{N2O5}$, forms at night from $\ce{NO2}$ and the nitrate radical. On wet particles it hydrolyses to nitric acid, which removes nitrogen oxides from the air. Its uptake coefficient $\gamma$ (the fraction of gas–surface collisions that lead to loss) is typically 0.005–0.04 on aqueous particles.
+
+The Bertram–Thornton parameterisation writes $\gamma$ as a hydrolysis rate times a branching factor:
+$$\gamma = A k' \left(1 - \frac{1}{1 + \frac{0.06[\ce{H2O}] + 29[\ce{Cl-}]}{[\ce{NO3-}]}}\right)$$
+$$k' = 1.15\times10^{6}\left(1 - e^{-0.13[\ce{H2O}]}\right)\ \mathrm{s^{-1}}$$
+with $A = 3.2\times10^{-8}\ \mathrm{s}$ and concentrations in M. Dissolved $\ce{N2O5}$ ionises to $\ce{NO2+}$ and $\ce{NO3-}$; water and chloride compete with nitrate for $\ce{NO2+}$, and the nitrate route simply reforms $\ce{N2O5}$.
+
+Example: with no nitrate the bracket is 1. For $[\ce{H2O}] = 55$ M (dilute water), $k' \approx 1.15\times10^{6}\ \mathrm{s^{-1}}$ and $\gamma \approx 0.037$, the top of the observed range.
+
+$\gamma$ is lower with high nitrate (the reverse reaction), with organic coatings and at low water content.
+
+Ref: Bertram and Thornton 2009, Atmos. Chem. Phys. 9, 8351
+
+@@ clno2 | Nitryl chloride yield
+When $\ce{N2O5}$ dissolves it ionises to the nitronium ion $\ce{NO2+}$. If chloride is present it can catch $\ce{NO2+}$ before water does, giving nitryl chloride $\ce{ClNO2}$ instead of nitric acid. The yield is the outcome of two competing first-order channels:
+$$\varphi(\ce{ClNO2}) = \left(1 + \frac{[\ce{H2O}]}{483\,[\ce{Cl-}]}\right)^{-1}$$
+So chloride is 483 times more effective than water per mole.
+
+$\ce{ClNO2}$ photolyses after sunrise to $\ce{\rad Cl}$ + $\ce{NO2}$. Half of the $\ce{NO_x}$ is returned instead of lost as nitrate, and a chlorine atom is released, a radical (a species with an unpaired electron, hence very reactive) that oxidises hydrocarbons.
+
+Example: taking $[\ce{H2O}] \approx 55$ M, $[\ce{Cl-}] = 0.5$ M gives $\varphi \approx 0.81$; $[\ce{Cl-}] = 0.1$ M gives $\varphi \approx 0.47$.
+
+Field yields are usually below this laboratory expression.
+
+Ref: Bertram and Thornton 2009; Roberts et al. 2009
+
+@@ hono | Nitrous acid
+Nitrous acid, HONO, matters because sunlight splits it into $\ce{\rad OH}$ and $\ce{NO}$. $\ce{\rad OH}$ is the hydroxyl radical (a radical has an unpaired electron, hence is very reactive), the main daytime oxidant. Morning HONO photolysis can supply more $\ce{\rad OH}$ than $\ce{O3}$ photolysis in polluted boundary layers.
+
+HONO is a weak acid with $\mathrm{p}K_\mathrm{a} = 3.3$ (the pH at which it is half dissociated into $\ce{H+}$ and nitrite $\ce{NO2-}$) and Henry constant $H = 49\ \mathrm{M\,atm^{-1}}$. Dissociation raises the effective solubility:
+$$H^{*} = H\left(1 + 10^{\,\mathrm{pH} - \mathrm{p}K_\mathrm{a}}\right)$$
+
+Example: at pH 5, $H^{*} \approx 49 \times 51 \approx 2500\ \mathrm{M\,atm^{-1}}$; at pH 3, $H^{*} \approx 74\ \mathrm{M\,atm^{-1}}$. So it is dissolved as nitrite in clouds above pH 4 and released again from acidic particle water.
+
+Sources beyond $\ce{2NO2 + H2O}$: $\ce{NO2}$ reduction on soot and humic surfaces (light-enhanced), soil emissions, direct combustion, and possibly photolysis of particulate nitrate.
+
+@@ nh4no3 | Ammonium nitrate equilibrium
+Ammonia and nitric acid gas can combine into solid ammonium nitrate, $\ce{NH3 + HNO3 <=> NH4NO3(s)}$. The solid forms when the product $[\ce{NH3}][\ce{HNO3}]$ exceeds the dissociation constant $K_\mathrm{p}$, much like a solubility product: below the threshold no solid, above it the gases condense until the product falls back to $K_\mathrm{p}$.
+$$\ln K_\mathrm{p} = 118.87 - \frac{24084}{T} - 6.025\ln T\quad[\mathrm{ppb^{2}}]$$
+This is a van 't Hoff fit: linear in $1/T$, with the $\ln T$ term absorbing a temperature-dependent reaction enthalpy.
+
+Example: the expression gives about 42 $\mathrm{ppb^2}$ at 298 K and about 3 $\mathrm{ppb^2}$ at 288 K (±12 %). A 10 K cooling lowers the threshold more than tenfold, so cold and humid air strongly favours nitrate.
+
+The older form printed in Seinfeld and Pandis, $\ln K_\mathrm{p} = 84.6 - 24220/T - 6.1\ln(T/298)$, is a factor of 1.5 lower.
+
+Above the deliquescence RH (the humidity at which the salt takes up water and dissolves) the product over the solution is lower still and depends on composition.
+
+Ref: Mozurkewich 1993, Atmos. Environ. 27A, 261
+
+@@ hom | Highly oxygenated organic molecules
+Highly oxygenated organic molecules (HOM) are defined (Bianchi et al. 2019) as formed in the gas phase by autoxidation involving peroxy radicals, with six or more oxygen atoms. A peroxy radical $\ce{RO2^{\bullet}}$ is an organic molecule carrying an $\ce{-OO^{\bullet}}$ group, with an unpaired electron that makes it reactive.
+
+Autoxidation is a repeated loop: the $\ce{RO2^{\bullet}}$ pulls an H atom from its own carbon chain, $\ce{O2}$ adds to the new radical site, and a new $\ce{RO2^{\bullet}}$ results with two more oxygens. A few cycles in seconds produce molecules with many O atoms.
+
+Chemically they are mostly multiple hydroperoxides ($\ce{-OOH}$ groups) with additional alcohol or carbonyl groups. Molar yields are a few per cent from α-pinene ozonolysis and lower from isoprene.
+
+Each added oxygen lowers the vapour pressure. HOM are in the LVOC–ELVOC range (low and extremely low volatility organic compounds) and condense irreversibly, so they matter for new particle formation and early growth.
+
+Ref: Bianchi et al. 2019, Chem. Rev. 119, 3472
+
+@@ hshift | RO₂ H-shift
+A peroxy radical $\ce{RO2^{\bullet}}$ (an organic molecule with an $\ce{-OO^{\bullet}}$ group and an unpaired electron) can pull a hydrogen atom from its own chain. This intramolecular H-abstraction is typically a 1,5 to 1,7 shift (counting atoms around the ring-shaped transition state). It is the first step of autoxidation.
+
+Rate constants $k_\mathrm{H}$ range from $10^{-3}$ to above $1\ \mathrm{s^{-1}}$ at 298 K and rise steeply with temperature. The lecture text gives $0.002\ \mathrm{s^{-1}}$ for the first shift and above $0.1\ \mathrm{s^{-1}}$ for the later, activated step in its example.
+
+The main competitor is $\ce{RO2^{\bullet} + NO}$. Both are first order in $\ce{RO2^{\bullet}}$, so the branching is a ratio of rates:
+$$f_\mathrm{auto} = \frac{k_\mathrm{H}}{k_\mathrm{H} + k_\mathrm{NO}[\ce{NO}]}$$
+
+Example: $k_\mathrm{NO}[\ce{NO}] = 9\times10^{-12}\ \mathrm{cm^3\,s^{-1}} \times [\ce{NO}]$. At 1 ppb NO this is $0.2\ \mathrm{s^{-1}}$, at 10 ppt it is $0.002\ \mathrm{s^{-1}}$. With $k_\mathrm{H} = 0.002\ \mathrm{s^{-1}}$, $f_\mathrm{auto} \approx 0.01$ at 1 ppb and 0.5 at 10 ppt.
+
+Autoxidation wins in clean air and at high temperature.
+
+@@ iepox | Isoprene epoxydiols
+Isoprene epoxydiols (IEPOX) are the main route from isoprene, the most emitted biogenic hydrocarbon, to particle mass under low-NO conditions. They form in the gas phase from ISOPOOH (isoprene hydroxy hydroperoxides) + $\ce{\rad OH}$, with $\ce{\rad OH}$ regenerated. The epoxide is a strained three-membered C–O–C ring that acid opens readily.
+
+$H^{*} \approx 10^{7}$–$10^{8}\ \mathrm{M\,atm^{-1}}$ on particle water (uncertain). Reactive uptake $\gamma \approx 10^{-4}$–$10^{-1}$ (fraction of collisions that lead to loss), rising with acidity. The aqueous first-order rate is
+$$k = k_{\mathrm{H^+}}a_{\mathrm{H^+}} + \sum k_\mathrm{nuc}[\mathrm{nuc}]\,a_{\mathrm{H^+}}$$
+$$\quad + \, k_{\mathrm{HSO_4^-}}[\ce{HSO4-}]$$
+with $a_{\mathrm{H^+}}$ the proton activity and $k_{\mathrm{H^+}} \approx 0.036$–$0.05\ \mathrm{M^{-1}\,s^{-1}}$.
+
+A nucleophile (an electron-rich molecule that attacks the opened ring) decides the product: water gives 2-methyltetrols, sulfate gives organosulfates (organic esters of sulfuric acid), and another IEPOX-derived unit gives dimers.
+
+Example: at pH 1, $a_{\mathrm{H^+}} \approx 0.1$ M and the first term alone gives $k \approx 0.004$–$0.005\ \mathrm{s^{-1}}$, a lifetime of about 200–280 s.
+
+Ref: Surratt et al. 2010; Eddingsaas et al. 2010; Cole-Filipiak et al. 2010; Gaston et al. 2014
+
+@@ sgamma | Reduced aqueous SOA models
+Secondary organic aerosol (SOA) is particle mass made from gas-phase organics after oxidation. Its aqueous chemistry is too large for regional and global models, so reduced schemes keep only the dominant channels, in the spirit of model order reduction.
+
+simpleGAMMA (Woo and McNeill 2015) keeps IEPOX uptake with acid-catalysed ring opening (the epoxide ring of isoprene epoxydiols is opened by protons) and glyoxal uptake. It reproduces the full GAMMA mechanism for most conditions.
+
+Full isoprene chemistry now has more than 800 reactions and over 100 species. Reduced schemes such as AMORE-Isoprene keep the main channels at a fraction of the cost.
+
+The reduction is validated against the full scheme, so it is trustworthy only inside the conditions used for that comparison.
+
+@@ gae | Gibbs adsorption equation
+Some solutes collect at the air–water surface, others avoid it. The Gibbs adsorption equation measures this from a bulk observable, the surface tension $\sigma$:
+$$c_\mathrm{s} = -\frac{1}{RT}\left(\frac{\partial\sigma}{\partial\ln a_\mathrm{s}}\right)$$
+Here $c_\mathrm{s}$ is the surface excess (moles per unit area above what a uniform bulk would hold) and $a_\mathrm{s}$ is the solute activity (its effective concentration).
+
+If adding solute lowers $\sigma$, the solute is enriched at the surface. Organic surfactants (soap-like molecules with a water-loving and a water-avoiding end) have $c_\mathrm{s} > 0$; most inorganic salts raise $\sigma$ slightly and are depleted on average.
+
+In a submicron droplet the surface-to-volume ratio, $3/r$ for a sphere, is so high that partitioning to the surface can deplete the bulk. Köhler calculations (the equilibrium size of a droplet versus humidity) with bulk composition then misjudge CCN activation, the point at which a particle becomes a cloud drop.
+
+Ref: Bzdek et al. 2020; Lin et al. 2018
+
+@@ surfph | Is the water surface acidic?
+Many atmospheric reactions run at the air–water surface of droplets, so whether that surface is acidic or basic matters. Acidity here means the hydronium ion $\ce{H3O+}$ (a proton bound to water) versus the hydroxide ion $\ce{OH-}$.
+
+Simulations and several spectroscopies find $\ce{H3O+}$ at the outermost layer, with its O–H bonds pointing into the liquid, and $\ce{OH-}$ just below.
+
+Thermodynamics constrains the question. At equilibrium the chemical potential of $\ce{H+}$ is uniform, so there is one thermodynamic pH, as a potential is constant in equilibrium even where the density is not. What differs at the surface is local concentration, solvation and hence rates.
+
+Electrophoresis (droplets and bubbles moving in an electric field) and some titration experiments point to a negatively charged, $\ce{OH-}$-rich surface. The question is open.
+
+Ref: de la Puente and Laage 2023; Colussi et al. 2021; Agmon et al. 2016
+
+@@ hofmeister | Hofmeister series
+Ions are not spread evenly up to the air–water surface. Some are pushed away from it, others sit near it. For anions (negative ions) the surface propensity is, roughly:
+$$\ce{SO4^2- < F- < Cl- < Br-}$$
+$$\ce{\approx NO3- < I- < ClO4- < SCN-}$$
+
+Simulations and surface spectroscopy agree that $\ce{F-}$ is repelled and $\ce{I-}$ strongly adsorbed. Where $\ce{NO3-}$ falls relative to $\ce{Br-}$ differs between methods and force fields (the empirical interaction potentials of molecular dynamics).
+
+Small ions hold a tight shell of water molecules (hydration) and lose much energy if part of it is stripped at the surface. Large, polarisable ions, whose electron cloud deforms easily, lose less hydration energy there.
+
+This is why bromide and iodide chemistry is surface-driven in sea-spray particles and why $\ce{O3 + I-}$ and $\ce{\rad OH + Cl-}$ show interfacial rate enhancements.
+
+Ref: Jungwirth and Tobias 2006, Chem. Rev. 106, 1259; Gregory et al. 2022, Phys. Chem. Chem. Phys. 24, 12682
+
+@@ so2int | SO₂ at the liquid–vapour interface
+Dissolved $\ce{SO2}$ forms the family $\ce{S(IV)}$ (sulfur with oxidation number +4), whose oxidation to sulfate is a main acid source in clouds. Where the first, hydration step happens, bulk or surface, changes how it should be modelled.
+$$\ce{SO2 <=> H2SO3 -> HSO2OH}$$
+$$\ce{<=> [HSO3- <-> SO3H-] <=> SO3^2-}$$
+
+The two forms in brackets are tautomers: the same atoms with the H on a different atom. Photoelectron spectroscopy shows they behave differently at the surface. Bisulfite (H on O) dehydrates back to $\ce{SO2}$ more easily; sulfonate (H on S) is stabilised by ion pairing with $\ce{H3O+}$.
+
+Whether $\ce{SO2}$ hydrolysis is bulk- or interface-dominated is argued in both directions in recent work.
+
+Ref: Buttersack et al. 2024; Du et al. 2026
+
+@@ spont | Microdroplet H₂O₂
+Zare and co-workers reported µM $\ce{H2O2}$ (hydrogen peroxide) in sprayed or condensed pure-water microdroplets. They attributed it to electric fields of order $10^{9}\ \mathrm{V\,m^{-1}}$ at the surface, strong enough in their view to oxidise hydroxide:
+$$\ce{OH- -> \rad OH + e-}$$
+Two $\ce{\rad OH}$ radicals (hydroxyl, with an unpaired electron, hence very reactive) would then combine to $\ce{H2O2}$.
+
+Later work traces part of the signal to ozone in the carrier gas, to evaporation or to contact electrification (charge separation when water touches a surface). It argues that this step is far too endergonic, i.e. it needs far more free energy than the field can supply.
+
+If real at atmospheric droplet sizes, it would be a dark oxidant source and might help close the missing-OH gap in aerosol models.
+
+The claim is disputed.
+
+Ref: Lee et al. 2019; Nguyen et al. 2023; Angelaki et al. 2024; Li et al. 2023
+
+@@ lh | Langmuir–Hinshelwood
+A surface reaction in which the gas X first adsorbs (sticks to a surface site) and then reacts with a partner Y already bound there. The adsorbed amount follows a Langmuir isotherm, the same saturating function as Michaelis–Menten kinetics:
+$$R_\mathrm{LH} = k_\mathrm{s}[\mathrm{Y}]_\mathrm{s}\,\frac{K_\mathrm{X}[\mathrm{X}]_\mathrm{g}}{1+K_\mathrm{X}[\mathrm{X}]_\mathrm{g}}$$
+$k_\mathrm{s}$ is the surface rate constant, $K_\mathrm{X}$ the adsorption equilibrium constant, and the fraction is the share of sites occupied by X.
+
+The rate is linear in $[\mathrm{X}]_\mathrm{g}$ while $K_\mathrm{X}[\mathrm{X}]_\mathrm{g} \ll 1$ and saturates at $k_\mathrm{s}[\mathrm{Y}]_\mathrm{s}$ when $K_\mathrm{X}[\mathrm{X}]_\mathrm{g} \gg 1$. Co-adsorbing species such as water compete for sites and lower the rate.
+
+Observed for $\ce{O3}$ + PAH (polycyclic aromatic hydrocarbons, fused benzene rings) on soot and on organic films. Saturation with rising $[\ce{O3}]$ is the fingerprint that separates it from Eley–Rideal.
+
+Ref: Pöschl et al. 2007; Shiraiwa et al. 2009
+
+@@ er | Eley–Rideal
+A surface reaction in which the gas molecule X reacts on impact with an adsorbed partner Y, without first sticking to the surface.
+$$R_\mathrm{ER} = \gamma_0\,\frac{\bar c}{4}\,[\mathrm{X}]_\mathrm{g}\,\theta_\mathrm{Y}$$
+$\frac{\bar c}{4}[\mathrm{X}]_\mathrm{g}$ is the collision flux from kinetic gas theory ($\bar c$ the mean molecular speed), $\theta_\mathrm{Y}$ the fraction of the surface covered by Y, and $\gamma_0$ the reaction probability per collision with a Y site.
+
+There is no saturation in $[\mathrm{X}]_\mathrm{g}$: the rate stays linear however much X is present, because X never occupies sites. This is the contrast to Langmuir–Hinshelwood, where X must first adsorb and the rate levels off.
+
+The mechanism is hard to prove experimentally, because a short-lived adsorbed precursor gives the same kinetics. Langmuir–Hinshelwood far from saturation is also linear in $[\mathrm{X}]_\mathrm{g}$, so linear data alone do not decide.
+
+@@ fesol | Iron solubility
+Dissolved iron catalyses oxidation in cloud and particle water and fertilises the ocean, but most iron in dust is locked in minerals. The fractional solubility is the dissolved part of the total:
+$$f_\mathrm{Fe} = \frac{[\ce{Fe}]_\mathrm{soluble}}{[\ce{Fe}]_\mathrm{total}}$$
+
+It is below 1 % in fresh Saharan dust and 10 % or more in aged or combustion particles. The ratio is used as an ageing indicator.
+
+Mineral reactivity: ferrihydrite and poorly crystalline oxyhydroxides ≫ goethite, hematite. Disordered solids dissolve faster than well-ordered crystals.
+
+Three dissolution routes: proton-promoted (low pH), ligand-promoted (a ligand is a molecule that binds the metal, here oxalate) and reductive (light, quinones). The reductive route turns $\ce{Fe(III)}$ into the far more soluble $\ce{Fe(II)}$.
+
+Ref: Shi et al. 2011, 2012
+
+@@ haca | HACA soot formation
+Soot is the black, carbon-rich particulate from incomplete combustion. HACA (Hydrogen Abstraction, $\ce{C2H2}$ Addition) is the standard picture of how its precursors grow from small aromatic rings.
+
+The cycle has three steps. An H atom is abstracted from an aromatic ring, leaving a radical site (an unpaired electron, hence very reactive). Acetylene, $\ce{C2H2}$, adds there. The chain cyclises into the next ring.
+
+Repeating the cycle builds ever larger polycyclic aromatic hydrocarbons (PAH, fused benzene rings):
+$$\text{benzene} \to \text{naphthalene} \to \text{phenanthrene}$$
+$$\to \text{larger PAH} \to \text{nuclei}$$
+It is a growth process driven by a radical chain, like a repeated map that adds one ring per pass.
+
+Primary spherules of 20–50 nm stick together into fractal aggregates. These branched chains, not single spheres, are what reaches the atmosphere, which matters for their optics and for how they age.
+
+@@ sootage | Soot ageing
+Fresh soot is hydrophobic (water-repellent) and a poor cloud nucleus. Ageing by oxidants and by coatings changes that, and with it the lifetime and climate effect of the particle.
+
+Initial $\ce{O3}$ uptake is fast, $\gamma \approx 10^{-4}$–$10^{-3}$ ($\gamma$ the fraction of collisions that lead to reaction), and decays as surface sites are used up. Ageing is slow when cold and dry, fast when warm and oxidant-rich.
+
+Coatings and oxidation turn soot into a CCN (cloud condensation nucleus), collapse the aggregate and enhance light absorption through lensing: a transparent coating focuses light onto the black core.
+
+Soot absorbs across the whole solar spectrum, UV to near-IR. The spectral slope is the absorption Ångström exponent:
+$$b_\mathrm{abs} \propto \lambda^{-\mathrm{AAE}},\qquad \mathrm{AAE} \approx 1$$
+
+Adsorbed PAH (polycyclic aromatic hydrocarbons, fused benzene rings) can be photo-excited and react with $\ce{NO2}$ to nitro-PAH.
+
+@@ visc | Phase state of organic particles
+Organic particles are not always liquid droplets. They can be as stiff as honey, tar or glass, and then molecules diffuse so slowly that the particle is no longer well mixed. The usual classes by viscosity $\eta$:
+
+liquid: $\eta < 10^{2}\ \mathrm{Pa\,s}$; semi-solid: $10^{2}$–$10^{12}\ \mathrm{Pa\,s}$; glass: $\eta > 10^{12}\ \mathrm{Pa\,s}$. Water is $10^{-3}\ \mathrm{Pa\,s}$.
+
+The Stokes–Einstein relation gives a diffusion coefficient, and the mixing time is the diffusion time across the particle:
+$$D = \frac{k_\mathrm{B}T}{6\pi\eta a},\qquad \tau_\mathrm{mix} = \frac{d_\mathrm{p}^{2}}{4\pi^{2}D}$$
+with $a$ the radius of the diffusing molecule and $d_\mathrm{p}$ the particle diameter.
+
+Example: a 0.5 nm molecule ($a = 0.25$ nm) at 298 K in a 200 nm particle mixes in about a millisecond at 1 Pa s and takes roughly a day at $10^{8}\ \mathrm{Pa\,s}$.
+
+Stokes–Einstein underestimates diffusion of small molecules (water, $\ce{O3}$) in viscous matrices.
+
+Ref: Reid et al. 2018; Koop et al. 2011
+
+@@ spaccim | SPACCIM
+SPACCIM is the SPectral Aerosol Cloud Chemistry Interaction Model (TROPOS). It is an adiabatic air-parcel model: one rising or sinking parcel of air, exchanging no heat with its surroundings, followed in time.
+
+It couples size-resolved cloud microphysics with a multiphase mechanism (MCM or RACM plus CAPRAM). Each size bin carries its own aqueous chemistry, so the state vector holds the gas phase plus one chemistry copy per bin.
+
+Phase transfer between gas and drops follows Schwartz, and non-ideality follows AIOMFAC-type activity coefficients (corrections from concentration to effective concentration in concentrated solutions).
+
+The system is stiff: reaction time scales range from microseconds to days. Time integration therefore uses implicit multistep methods with sparse linear algebra, since the Jacobian couples each species only to its reaction partners.
+
+Ref: Wolke et al. 2005; Rusumdar et al. 2016, 2020
+
+@@ empir | Empirical law versus explicit chain
+Iron and manganese ions catalyse the oxidation of dissolved $\ce{SO2}$, i.e. of $\ce{S(IV)}$ (sulfur with oxidation number +4), to sulfate. There are two ways to model it.
+
+Ibusuki and Takeuchi (1987) fitted one expression to laboratory solutions of the two metals at 297 K and pH 2.6–6.5:
+$$R = k\,[\ce{H+}]^{n}[\ce{Mn(II)}][\ce{Fe(III)}][\ce{S(IV)}]$$
+
+The explicit chain has no fixed order in metal or $\ce{S(IV)}$. It is a radical chain (radicals: species with an unpaired electron), so its rate depends on the radical sources (light, $\ce{\rad OH}$, $\ce{NO3^{\bullet}}$), on the $\ce{Fe(II)}$/$\ce{Fe(III)}$ and $\ce{Mn(II)}$/$\ce{Mn(III)}$ ratios, on Fe speciation with sulfate, oxalate and hydroxide, and on scavengers of $\ce{SO4^{\bullet -}}$ and $\ce{SO5^{\bullet -}}$.
+
+Like a branching process, the chain's yield scales with its propagation length, and scavengers cut that length. In organic-rich cloud water and in particles the chain is expected to be short, so the empirical law probably overestimates there.
+
+This is an argument, not a measured comparison. Use the fit for a first estimate in clean, dilute water only.
+
+@@ no2ph | Why NO₂ needs high pH
+Dissolved $\ce{NO2}$ can oxidise $\ce{S(IV)}$ (dissolved $\ce{SO2}$, bisulfite $\ce{HSO3-}$ and sulfite $\ce{SO3^2-}$) to sulfate. This path is proposed for winter haze, but $\ce{NO2}$ barely dissolves: $H = 1.2\times10^{-2}\ \mathrm{M\,atm^{-1}}$, so $[\ce{NO2}]_\mathrm{aq}$ is only about $10^{-11}$ M per ppb.
+
+The rate is $k[\ce{NO2}]_\mathrm{aq}[\ce{S(IV)}]$, so the product $k[\ce{S(IV)}]$ has to be large. That needs high $\ce{S(IV)}$ solubility, which rises with pH as $\ce{SO2}$ dissociates,
+$$[\ce{S(IV)}] = H p_{\ce{SO2}}\left(1 + \frac{K_\mathrm{a1}}{[\ce{H+}]} + \frac{K_\mathrm{a1}K_\mathrm{a2}}{[\ce{H+}]^{2}}\right),$$
+and the faster reaction with $\ce{SO3^2-}$. Both require pH above 5.
+
+The reaction makes acid. It runs only as long as $\ce{NH3}$ or dust keeps the pH up, which is the argument for ammonia-rich haze (Cheng et al. 2016; Wang et al. 2016).
+
+Counter-argument: thermodynamic models put Beijing haze particles at pH 4–5, where this path is slow (Guo et al. 2017; Liu et al. 2017).
+
+With a fast aqueous step, gas diffusion and accommodation of $\ce{NO2}$ limit the rate. Bulk rate laws at Henry equilibrium then overestimate.
+
+@@ no2capram | What the mechanism does with aqueous NO₂
+No $\ce{NO2 + HSO3-}$ or $\ce{NO2 + SO3^2-}$ reaction exists in the MCM3.3.1–CAPRAM4.0 file of this installation. The $\ce{NO2}$ curve in the plot comes from the literature rate law only.
+
+Present in the file, inorganic part (rate constants in $\mathrm{M^{-1}\,s^{-1}}$):
+$$\ce{2NO2 (+H2O) -> HONO + NO3- + H+}\quad 8.4\times10^{7}$$
+$$\ce{NO2 + HO2 <=> HNO4}\quad K = 2.2\times10^{9}$$
+$$\ce{HNO4 + HSO3- -> HSO4- + NO3- + H+}\quad 3.3\times10^{5}$$
+
+Also present: $\ce{NO2 + O2^{\bullet -} -> NO2- + O2}$, $1\times10^{8}$; $\ce{NO2 + \rad OH -> HOONO}$, $1.2\times10^{10}$; $\ce{NO2- + SO4^{\bullet -} -> NO2 + SO4^2-}$, $7.2\times10^{8}$. The aromatics module adds $\ce{NO2}$ reactions with phenols, and $\ce{CO3^{\bullet -} + NO2}$ is $1\times10^{9}$. (Species with $\bullet$ are radicals: an unpaired electron makes them very reactive.)
+
+$\ce{S(IV)}$ (dissolved $\ce{SO2}$, bisulfite and sulfite) and $\ce{NO_y}$ (the oxidised nitrogen family) are therefore coupled through $\ce{HNO4}$ and through the radicals, not through $\ce{NO2}$ itself.
+
+A haze simulation that should test the $\ce{NO2}$ path needs the reaction added.
+
+@@ x0 | Cloud droplets
+Cloud water is the reference regime: droplets of a few to tens of micrometres, filling about 15 % of the tropospheric volume. The solution is dilute and close to ideal, so activities (effective concentrations) equal concentrations and textbook equilibrium constants apply.
+
+A drop lives minutes to an hour, and most evaporate again instead of raining out. Each cloud is a short reactor pass for the particle that seeded it.
+
+The dissolved fraction of a gas follows from its effective Henry constant $H^{*}$ (dissolved concentration per unit partial pressure, ions included) and the liquid volume fraction $L$:
+$$\varepsilon_\mathrm{aq} = \frac{H^{*} L R T}{1 + H^{*} L R T}$$
+
+Example: $L = 3\times10^{-7}$ (that is $0.3\ \mathrm{g\,m^{-3}}$), $RT \approx 24.5\ \mathrm{L\,atm\,mol^{-1}}$ at 298 K.
+$$\varepsilon_\mathrm{aq} = \tfrac12 \ \text{at}\ H^{*} = 1/(LRT) \approx 1.4\times10^{5}\ \mathrm{M\,atm^{-1}}$$
+
+So half of a gas is dissolved at $H^{*} \approx 10^{5}\ \mathrm{M\,atm^{-1}}$. $\ce{H2O2}$, $\ce{HNO3}$, $\ce{NH3}$ and small acids are scavenged (taken into the drops); $\ce{O3}$, $\ce{NO2}$ and most VOC (volatile organic compounds) are not.
+
+Clouds are the main global sink for $\ce{SO2}$, which is oxidised to sulfate in the drops, and the main source of oxalate, the anion of the smallest dicarboxylic acid.
+
+@@ x1 | Fog
+Fog is cloud water at ground level. It behaves like cloud water but forms closer to emission sources, so it is more concentrated and often more acidic or ammonia-rich (ammonia is the main atmospheric base and neutralises acids).
+
+Contact times near the ground are long, so slow aqueous reactions have time to act. Higher ionic strength $I = \tfrac12\sum_i c_i z_i^2$ (a charge-weighted total of ion concentrations) means activity corrections start to matter at the concentrated end.
+
+Historic London fog and present winter haze share the same $\ce{S(IV)}$ chemistry at different pH. $\ce{S(IV)}$ is dissolved sulfur dioxide with sulfur in oxidation state +4: the sum of $\ce{SO2.H2O}$, $\ce{HSO3-}$ and $\ce{SO3^2-}$. Its oxidation to sulfate is strongly pH-dependent, so one reaction set gives different dominant pathways in the two cases.
+
+@@ x2 | Rain
+Raindrops are a hundred times larger than cloud drops. Their surface-to-volume ratio $3/r$ is correspondingly small, and their fall times are short.
+
+Example: $r = 1$ mm against $r = 10~\text{µm}$ gives a surface-to-volume ratio 100 times smaller per unit of water.
+
+Chemistry during the fall is therefore minor. What rain does well is below-cloud scavenging: collecting material between cloud base and ground. Soluble gases dissolve into the falling drops, and coarse particles (larger than a few micrometres) are swept up by collision; both are removed efficiently.
+
+For a box model, rain is mainly a removal term, while the chemistry happens in cloud and particle water.
+
+@@ x3 | Deliquesced aerosol particles
+Deliquescence is the step at which a dry salt particle takes up water from humid air and dissolves into a solution droplet. The result is a concentrated electrolyte (a solution of ions) mixed with organics. It is non-ideal, so activities differ strongly from concentrations, and it is sometimes phase-separated (organic and aqueous phases side by side) or viscous, which slows diffusion inside. Lifetime is days.
+
+The water content is tiny, so the half-dissolution point of a gas moves up by four orders of magnitude compared with cloud:
+$$H^{*}_{1/2} = \frac{1}{L R T} \approx 1.4\times10^{9}\ \mathrm{M\,atm^{-1}}$$
+for $L = 3\times10^{-11}$. Only species with $H^{*}$ above about $10^{9}\ \mathrm{M\,atm^{-1}}$ partition by solubility alone.
+
+For the rest, reactive uptake (the gas is consumed in the particle, so it never saturates), salting-in (solubility raised by dissolved salts) and acid catalysis (reactions accelerated by $\ce{H+}$) matter more than Henry equilibrium.
+
+Example: surface-to-volume ratio $3/r$ at $r = 0.1~\text{µm}$ against a $10~\text{µm}$ cloud drop: 100 times larger. Interfacial chemistry has its best chance here.
+
+@@+ x4 | Ozone
+Ozone is the central oxidant of the troposphere. It is made in the gas phase when sunlight splits $\ce{NO2}$ and the freed oxygen atom joins $\ce{O2}$, and its photolysis in humid air is the main source of $\ce{\rad OH}$.
+
+It is a small neutral molecule that neither dissociates nor binds water, so its effective solubility is the same at every pH. Very little dissolves, yet the dissolved part is chemically busy: it oxidises $\ce{S(IV)}$ (dissolved $\ce{SO2}$ and its ions), faster as pH rises, and reacts with superoxide $\ce{O2^{\bullet -}}$ to give $\ce{\rad OH}$ in the drop.
+
+@@+ x5 | Nitrogen dioxide
+$\ce{NO2}$ is formed when $\ce{NO}$ from combustion reacts with ozone. Its photolysis is the only significant photochemical source of tropospheric ozone, so $\ce{NO}$ and $\ce{NO2}$ (together $\ce{NO_x}$) control ozone production.
+
+It is a neutral radical (a molecule with an unpaired electron) with low solubility and no acid-base chemistry, so its effective solubility does not depend on pH. In water it reacts with itself, $\ce{2 NO2 + H2O -> HNO2 + HNO3}$. That step is second order in dissolved $\ce{NO2}$, so at the tiny dissolved amounts in cloud water it is slow; most $\ce{NO2}$ conversion to nitrate happens in the gas phase.
+
+@@+ x6 | Nitric oxide
+$\ce{NO}$ is the primary nitrogen oxide, emitted by combustion engines, power plants, lightning and soils. In the gas phase it cycles rapidly with $\ce{NO2}$ through ozone and peroxy radicals.
+
+It is the least soluble gas in this list. It neither dissociates nor hydrates, and it hardly reacts in water. In a multiphase model, dissolved $\ce{NO}$ is negligible, and its role in cloud chemistry is indirect, through the gas-phase radical and ozone budget that the drops perturb.
+
+@@+ x7 | Hydroxyl radical
+$\ce{\rad OH}$ is a radical (a molecule with an unpaired electron, hence very reactive) and the main daytime oxidant of the atmosphere. It reacts with almost every organic compound, and its concentration sets the lifetime of most trace gases.
+
+It is quite soluble for so small a molecule, because it forms hydrogen bonds with water. In the drop it oxidises dissolved organics close to the diffusion limit, turning aldehydes into acids and acids into $\ce{CO2}$. In-drop sources add to uptake: photolysis of $\ce{H2O2}$, nitrate and iron complexes, and the Fenton reaction of $\ce{Fe^2+}$ with $\ce{H2O2}$.
+
+@@+ x8 | Hydroperoxyl radical
+$\ce{HO2^{\bullet}}$ is formed in the gas phase when $\ce{\rad OH}$ oxidises $\ce{CO}$ or formaldehyde, and it recycles to $\ce{\rad OH}$ through $\ce{NO}$. It is a radical (an unpaired electron) and a weak acid, whose conjugate base is superoxide, $\ce{O2^{\bullet -}}$. The acidity is why $H^{*}$ grows at higher pH.
+
+Drops are a strong sink for gas-phase $\ce{HO2^{\bullet}}$, which reduces gas-phase $\ce{\rad OH}$ and ozone formation inside clouds. In the water, $\ce{HO2^{\bullet}}$ and $\ce{O2^{\bullet -}}$ react with each other to make $\ce{H2O2}$, the main in-cloud $\ce{H2O2}$ source, and they reduce and re-oxidise dissolved copper and iron ions.
+
+@@+ x9 | Nitrate radical
+$\ce{NO3^{\bullet}}$ forms from $\ce{NO2 + O3}$. Sunlight destroys it within seconds, so it is a night-time oxidant. It also stores nitrogen in equilibrium with $\ce{N2O5}$.
+
+It is a radical (an unpaired electron) without acid-base chemistry, so its effective solubility is pH-independent. In the drop it is a strong one-electron oxidant: it takes electrons from chloride and sulfate ions and abstracts hydrogen atoms from organics, producing nitrate and secondary radicals. In models, aqueous $\ce{NO3^{\bullet}}$ chemistry is a night-time counterpart of the $\ce{\rad OH}$ chemistry of the day.
+
+@@+ x10 | Hydrogen peroxide
+$\ce{H2O2}$ is made when two $\ce{HO2^{\bullet}}$ radicals react, in the gas phase and inside drops. It is highly soluble and does not dissociate at atmospheric pH, so it partitions strongly into cloud water at any pH.
+
+It is the key oxidant of $\ce{S(IV)}$ (dissolved $\ce{SO2}$ and its ions) in acidic clouds, because that reaction is acid-catalysed and its rate depends little on pH. Often $\ce{H2O2}$ and $\ce{SO2}$ titrate each other: whichever is smaller is consumed within minutes to hours of cloud contact. Photolysis of $\ce{H2O2}$ and its reaction with $\ce{Fe^2+}$ (Fenton) produce $\ce{\rad OH}$ in the drop.
+
+@@+ x11 | Methyl hydroperoxide
+$\ce{CH3OOH}$ is the simplest organic hydroperoxide (an $\ce{-OOH}$ group on a carbon chain). It forms when the methylperoxy radical from methane oxidation meets $\ce{HO2^{\bullet}}$, so it is most abundant in clean, low-$\ce{NO_x}$ air.
+
+The methyl group makes it much less soluble than $\ce{H2O2}$, so in clouds most of it stays in the gas. The dissolved part can oxidise $\ce{S(IV)}$ (dissolved $\ce{SO2}$), and photolysis or $\ce{\rad OH}$ attack turn it into formaldehyde and radicals. It is therefore a modest reservoir of oxidising power rather than a major aqueous actor.
+
+@@+ x12 | Sulfur dioxide
+$\ce{SO2}$ comes from fossil fuel combustion, smelters, volcanoes and the oxidation of marine dimethyl sulfide. Its oxidation to sulfate, mostly in cloud water, makes much of the sulfate aerosol.
+
+Dissolved $\ce{SO2.H2O}$ is a diprotic acid (it can give up two protons): $\ce{HSO3-}$ dominates at cloud pH and $\ce{SO3^2-}$ at high pH. The sum is called $\ce{S(IV)}$, sulfur in oxidation state +4. Counting all forms,
+$$H^{*} = H\left(1 + \frac{K_{a1}}{[\ce{H+}]} + \frac{K_{a1}K_{a2}}{[\ce{H+}]^{2}}\right)$$
+so solubility grows tenfold per pH unit above the first $\mathrm{p}K_\mathrm{a}$ (the pH of half dissociation). Uptake is self-limiting: oxidation makes sulfuric acid, lowers pH and so pushes $\ce{S(IV)}$ back out.
+
+@@+ x13 | Nitrous acid
+$\ce{HONO}$ forms on wet surfaces from $\ce{NO2}$ and water, and by $\ce{\rad OH + NO}$. At sunrise its photolysis to $\ce{\rad OH + NO}$ is a large early-morning radical source, because it has accumulated overnight.
+
+It is a weak acid. Above its $\mathrm{p}K_\mathrm{a}$ (the pH at which it is half dissociated) it exists mainly as nitrite, $\ce{NO2-}$, which raises its effective solubility. In the drop, nitrite photolyses to $\ce{\rad OH}$ and is oxidised to nitrate by ozone, $\ce{\rad OH}$ and $\ce{H2O2}$, so clouds both store and destroy it.
+
+@@+ x14 | Nitric acid
+$\ce{HNO3}$ is the end product of $\ce{NO_x}$ oxidation: $\ce{\rad OH + NO2}$ by day, $\ce{N2O5}$ hydrolysis at night. It is a strong acid, fully dissociated to nitrate, $\ce{NO3-}$, at any atmospheric pH, which multiplies its already large intrinsic solubility.
+
+Dissolving it acidifies drops and particles. With ammonia it forms ammonium nitrate, a semi-volatile salt that moves between gas and particle with temperature and humidity. Wet deposition of nitrate is the main removal path of reactive nitrogen; nitrate photolysis in water is a small $\ce{\rad OH}$ source.
+
+@@+ x15 | Hydrogen chloride
+$\ce{HCl}$ is released from sea salt when sulfuric or nitric acid displaces chloride (acid displacement), and by combustion and waste burning. It is a strong acid: once dissolved it becomes chloride, $\ce{Cl-}$, almost completely.
+
+Because the neutral dissolved form is negligible, only the product of $H$ and $K_\mathrm{a}$ is well defined, and the partitioning scales as $1/[\ce{H+}]$. Acidic particles therefore push chloride out as $\ce{HCl}$ gas. In the drop, chloride is oxidised by $\ce{\rad OH}$ or $\ce{NO3^{\bullet}}$ to chlorine radicals such as $\ce{Cl2^{\bullet -}}$, and $\ce{N2O5}$ on chloride-rich particles gives $\ce{ClNO2}$.
+
+@@+ x16 | Ammonia
+$\ce{NH3}$ is emitted mainly by agriculture (fertiliser and livestock). It is the only abundant gas-phase base, so it decides how much of the sulfuric and nitric acid in air is neutralised.
+
+In water it takes up a proton to form ammonium, $\ce{NH4+}$. Unlike for the acids in this table, its effective solubility rises as pH falls. This gives a feedback: acidic drops pull in ammonia, which raises their pH, which in turn favours uptake of acids such as $\ce{SO2}$ and $\ce{HNO3}$. Ammonium sulfate and ammonium nitrate are major components of fine particles.
+
+@@+ x17 | Carbon dioxide
+$\ce{CO2}$ is the most abundant trace gas here, well mixed by long lifetime. Its large gas reservoir means droplet uptake never changes the gas concentration; dissolved $\ce{CO2}$ is simply in equilibrium with a fixed partial pressure.
+
+Dissolved $\ce{CO2}$ forms carbonic acid, which gives bicarbonate, $\ce{HCO3-}$, and carbonate, $\ce{CO3^2-}$, at higher pH. These ions are a weak pH buffer of clean water and react with $\ce{\rad OH}$ to the carbonate radical $\ce{CO3^{\bullet -}}$. In polluted water stronger acids dominate and carbonate chemistry plays little role.
+
+@@+ x18 | Formaldehyde
+$\ce{HCHO}$ is the simplest aldehyde (a $\ce{-CHO}$ group). It is formed in the oxidation of methane and of almost every other organic gas, and it is also emitted directly. Its photolysis is a source of radicals.
+
+In water the $\ce{C=O}$ group adds a water molecule (hydration) to give methanediol, $\ce{CH2(OH)2}$. That fast equilibrium makes $\ce{HCHO}$ far more soluble than its intrinsic Henry constant suggests. Dissolved, it is oxidised by $\ce{\rad OH}$ to formic acid, and it binds $\ce{HSO3-}$ to form hydroxymethanesulfonate, a reservoir that protects $\ce{S(IV)}$ from oxidation in fog and haze.
+
+@@+ x19 | Glycolaldehyde
+Glycolaldehyde, $\ce{HOCH2CHO}$, has an alcohol and an aldehyde group. It forms in the oxidation of isoprene and other biogenic gases, and it is emitted by biomass burning.
+
+Both groups bind water through hydrogen bonds, and the aldehyde hydrates to a diol, so it is highly soluble and largely in cloud water. There $\ce{\rad OH}$ oxidises it stepwise to glyoxal, glycolic and glyoxylic acid and finally oxalic acid. It is one of the routes by which clouds turn gas-phase organics into particle mass.
+
+@@+ x20 | Glyoxal
+Glyoxal, $\ce{OHC-CHO}$, is the smallest dialdehyde. It is formed in the oxidation of isoprene, aromatics and acetylene, and is one of the most studied precursors of aqueous secondary organic aerosol (particle mass made in the atmosphere, not emitted).
+
+Both aldehyde groups hydrate in water, so the dissolved molecule is mainly a tetrol. That is why it is so much more soluble than its size suggests. In cloud water $\ce{\rad OH}$ oxidises it to glyoxylic and oxalic acid. In concentrated particle water it forms oligomers (short chains), imidazoles with ammonium and organosulfates, which stay in the particle after the water evaporates.
+
+@@+ x21 | Methylglyoxal
+Methylglyoxal, $\ce{CH3C(O)CHO}$, carries an aldehyde and a ketone group. It is a major product of isoprene and aromatic oxidation, and a minor one of acetone.
+
+Only the aldehyde group hydrates appreciably, so it is far less soluble than glyoxal. In clouds, part of it dissolves and is oxidised by $\ce{\rad OH}$ to pyruvic acid, which goes on to acetic and oxalic acid. In particle water, like glyoxal, it forms oligomers and light-absorbing products with ammonium, a possible source of brown carbon (organic matter that absorbs visible light).
+
+@@+ x22 | Formic acid
+Formic acid, $\ce{HCOOH}$, is the simplest carboxylic acid (a $\ce{-COOH}$ group). It is emitted by vegetation and fires and formed in gas-phase isoprene chemistry and in cloud water, where $\ce{\rad OH}$ oxidises hydrated formaldehyde.
+
+It is a weak acid; above its $\mathrm{p}K_\mathrm{a}$ (the pH of half dissociation) most of it is formate, $\ce{HCOO-}$, which raises the effective solubility. Formate reacts with $\ce{\rad OH}$ faster than the neutral acid and ends as $\ce{CO2}$, so clouds both produce and destroy it. In remote regions it is a major contributor to the acidity of rain.
+
+@@+ x23 | Acetic acid
+Acetic acid, $\ce{CH3COOH}$, is a carboxylic acid with one more carbon than formic acid. It is formed in the gas-phase oxidation of many organics, through peroxy radical chemistry, and emitted by vegetation and biomass burning.
+
+It is a weaker acid than formic acid, so at typical cloud pH a larger fraction stays neutral and its effective solubility is lower. Its reaction with $\ce{\rad OH}$ in water is slow compared with formate, so it is one of the longer-lived organic acids in cloud and rain water, and a contributor to the acidity of remote rain.
+
+@@+ x24 | Pyruvic acid
+Pyruvic acid, $\ce{CH3C(O)COOH}$, is an α-keto acid: a ketone group sits next to the acid group. It is formed in cloud water from methylglyoxal and in gas-phase isoprene chemistry.
+
+The neighbouring carbonyl group pulls electrons away from the acid group, so it is a much stronger acid than acetic acid; at cloud pH it is mostly pyruvate. It is very soluble and largely dissolved. In the drop $\ce{\rad OH}$ converts it to acetic acid and $\ce{CO2}$, and it photolyses. It is an intermediate on the path from methylglyoxal to oxalic acid.
+
+@@+ x25 | Oxalic acid
+Oxalic acid, $\ce{HOOC-COOH}$, is the smallest dicarboxylic acid (two acid groups) and the most abundant one in aerosol. It is formed mainly in cloud water by stepwise oxidation of glyoxal, methylglyoxal, glycolaldehyde and larger organics, so it is a tracer of aqueous processing.
+
+It can lose two protons; at cloud pH mostly hydrogen oxalate and oxalate are present. Oxalate is a strong ligand (a molecule that binds to a metal ion) for $\ce{Fe^3+}$. The iron–oxalate complexes photolyse quickly, reducing iron to $\ce{Fe^2+}$, which then makes $\ce{\rad OH}$ by the Fenton reaction, while the oxalate itself is destroyed. This is a main sink of oxalate in drops.
+
+@@+ x26 | Phenol
+Phenol, $\ce{C6H5OH}$, is a benzene ring with an $\ce{-OH}$ group. It comes from benzene oxidation, traffic and biomass burning.
+
+It is a very weak acid, so in atmospheric water it is essentially undissociated and its effective solubility equals the intrinsic one. The $\ce{-OH}$ group hydrogen-bonds with water, which makes it moderately soluble. In the drop $\ce{\rad OH}$ and $\ce{NO3^{\bullet}}$ attack the ring, giving dihydroxybenzenes, nitrophenols and oligomers. Several of these absorb visible light, so aqueous phenol chemistry is one source of brown carbon (light-absorbing organic aerosol).
+
+@@+ x27 | Acetone
+Acetone, $\ce{CH3C(O)CH3}$, is the simplest ketone (a $\ce{C=O}$ group between two carbons). It is emitted by vegetation and formed in the oxidation of propane and other organics. It lives weeks in the gas phase, and in the dry upper troposphere its photolysis is a source of radicals.
+
+Unlike aldehydes, ketones hardly hydrate, so its solubility gains nothing from reaction with water. In clouds almost all of it stays in the gas, and aqueous $\ce{\rad OH}$ oxidation is a minor loss. It still matters as a precursor of methylglyoxal in the gas phase.
+
+@@+ x28 | Dimethyl sulfide
+Dimethyl sulfide (DMS), $\ce{CH3SCH3}$, is emitted by marine phytoplankton and is the largest natural source of sulfur to the atmosphere. Its oxidation products, $\ce{SO2}$, sulfate and methanesulfonic acid (MSA), form particles and cloud condensation nuclei over the ocean.
+
+It is a non-polar molecule without acid-base chemistry, so its solubility is low and pH-independent. Its dissolved part reacts with ozone to dimethyl sulfoxide (DMSO), which is much more soluble and is oxidised further in the drop towards MSA. In multiphase mechanisms this route competes with gas-phase oxidation by $\ce{\rad OH}$ and $\ce{NO3^{\bullet}}$.
+
+@@+ x29 | Isoprene
+Isoprene, $\ce{C5H8}$, is emitted by plants, mostly broad-leaved trees, in sunlight and heat. It is the most emitted non-methane organic gas, and it reacts fast with $\ce{\rad OH}$, ozone and $\ce{NO3^{\bullet}}$.
+
+As a pure hydrocarbon with two $\ce{C=C}$ double bonds it has no group that can hydrogen-bond with water, so it is nearly insoluble. Each oxidation step adds oxygen as $\ce{-OH}$, $\ce{-OOH}$ or $\ce{C=O}$ groups, and each such group raises the Henry constant by orders of magnitude. Its products, including glycolaldehyde, methylglyoxal, glyoxal and IEPOX, are the soluble precursors that feed aqueous organic chemistry.
+
+@@+ x30 | Isoprene epoxydiol
+IEPOX is formed when isoprene is oxidised in clean air with little $\ce{NO}$, through isoprene hydroperoxides that react again with $\ce{\rad OH}$. Two $\ce{-OH}$ groups make it very soluble.
+
+The key feature is the epoxide, a strained three-membered ring of two carbons and one oxygen. In acidic particle water a proton opens the ring (acid catalysis), and a nucleophile (an electron-rich species) adds to it: water gives 2-methyltetrols, sulfate gives organosulfates (organic molecules carrying a sulfate group). These products are of low volatility and stay in the particle, so IEPOX is a major source of isoprene-derived organic aerosol where acidic sulfate meets isoprene.
+
+@@ x31 | SO₂
+The mass accommodation coefficient $\alpha$ is the probability that a gas molecule hitting the water surface enters the liquid instead of bouncing back. For sulfur dioxide, droplet-train experiments (a stream of small drops flying through the gas) give $\alpha = 0.11$.
+
+The net uptake on neutral water is much lower. The limit there is not the surface but the solubility of $\ce{S(IV)}$, the sum of dissolved $\ce{SO2.H2O}$, bisulfite $\ce{HSO3-}$ and sulfite $\ce{SO3^2-}$: once the near-surface water is saturated, further molecules leave again.
+
+So $\alpha$ is an upper bound on the net uptake coefficient $\gamma$, not its value. Several studies explain the measured behaviour with an interfacial complex, a loosely bound $\ce{SO2}$ species that sits at the surface before it dissolves.
+
+@@ x32 | H₂O₂
+Hydrogen peroxide is the main oxidant of dissolved $\ce{SO2}$ in clouds, so how fast it enters droplets matters. Its mass accommodation coefficient $\alpha$ (probability that a molecule hitting the surface enters the liquid) is 0.1–0.2; CAPRAM 4.0 uses 0.153. $\alpha$ rises towards 0.2 at 273 K.
+
+For cloud drops the surface step is not rate-limiting. Uptake is a chain of resistances in series, and the slow links here are gas-phase diffusion to the drop and the solubility, i.e. how much $\ce{H2O2}$ the water can hold at equilibrium.
+
+A modeller can therefore vary $\alpha$ within its range without changing cloud results much; the Henry constant and the drop size matter more.
+
+@@ x33 | HNO₃
+Nitric acid has a mass accommodation coefficient $\alpha$ (probability that a molecule hitting the surface enters the liquid) of 0.05–0.2; CAPRAM 4.0 uses 0.087.
+
+$\ce{HNO3}$ is extremely soluble: it is a strong acid, so in water it dissociates almost completely into $\ce{H+}$ and nitrate $\ce{NO3-}$, and the water never saturates. With the liquid side offering no resistance, uptake on cloud droplets is limited by gas-phase diffusion to the drop, the slowest step in the chain of resistances in series.
+
+Equilibration of the gas with the cloud takes seconds to minutes. In a model with a time step of minutes, $\ce{HNO3}$ can be treated as close to fully dissolved; at shorter steps, the transfer rate matters.
+
+@@ x34 | NH₃
+Ammonia has a mass accommodation coefficient $\alpha$ (probability that a molecule hitting the surface enters the liquid) of 0.04–0.3; CAPRAM 4.0 uses 0.091.
+
+$\ce{NH3}$ is a base: in water it picks up a proton and becomes ammonium, $\ce{NH3 + H+ <=> NH4+}$. The more acidic the water (lower pH), the more ammonia is converted and the more the water can take up. The net uptake is therefore pH-dependent.
+
+On sulfuric acid the uptake is near unity: almost every molecule that hits the surface is captured, because the acid neutralises it at once. This is how ammonia turns acidic sulfate particles into ammonium sulfate.
+
+@@ x35 | O₃
+For ozone the mass accommodation coefficient is $\alpha = 0.1$ (CAPRAM 4.0), the probability that a molecule hitting the surface enters the liquid. The net uptake coefficient $\gamma$, the fraction of collisions that lead to permanent loss, is far smaller: $\gamma \ll \alpha$.
+
+On pure water $\gamma$ is below $10^{-6}$ because ozone is poorly soluble: the surface layer saturates at once and the rest bounces off. $\gamma$ reaches $10^{-3}$–$10^{-2}$ when a reaction removes dissolved ozone, for example with iodide $\ce{I-}$, $\ce{S(IV)}$ (dissolved $\ce{SO2}$, bisulfite and sulfite) at high pH, or unsaturated organics (molecules with C=C double bonds). Part of this reaction happens at the surface itself.
+
+The case shows why $\alpha$ alone says little: the net rate is set by solubility and reaction, like the slowest of several resistances in series.
+
+@@ x36 | •OH
+The hydroxyl radical $\ce{\rad OH}$ (a radical has an unpaired electron, hence it is very reactive) is the key oxidant of the atmosphere. Its mass accommodation coefficient $\alpha$, the probability that a molecule hitting the surface enters the liquid, is given as 0.05–1.
+
+CAPRAM 4.0 uses 0.05, the older lower limit; simulations give values near 1. Because $\ce{\rad OH}$ reacts so fast in the liquid, nothing comes back out, so the net uptake coefficient $\gamma$ approaches $\alpha$.
+
+Uptake from the gas phase is the main $\ce{\rad OH}$ source in clean cloud water. With $\alpha$ large, this uptake is limited by gas-phase diffusion to the drop, so for large drops the choice between 0.05 and 1 changes the flux less than the factor 20 suggests.
+
+@@ x37 | HO₂
+The hydroperoxyl radical $\ce{HO2^{\bullet}}$ (a radical has an unpaired electron, hence it is very reactive) has a mass accommodation coefficient $\alpha$, the probability that a molecule hitting the surface enters the liquid, reported between 0.01 and 1. CAPRAM 4.0 uses $\alpha = 0.01$.
+
+The net uptake coefficient $\gamma$ depends on what destroys $\ce{HO2}$ inside the particle. It is below 0.01 on pure salt solutions and above 0.2 when copper is present at $10^{-4}$ M or more, because dissolved Cu ions catalyse the destruction of $\ce{HO2}$ and its anion $\ce{O2^{\bullet -}}$.
+
+Models commonly use $\gamma = 0.2$. That value implicitly assumes enough dissolved copper, which is not true for every aerosol.
+
+@@ x39 | NO₃•
+The nitrate radical $\ce{NO3^{\bullet}}$ (a radical has an unpaired electron, hence it is very reactive) is the main oxidant at night. Its mass accommodation coefficient $\alpha$, the probability that a molecule hitting the surface enters the liquid, is $4.2\times10^{-3}$ in CAPRAM 4.0.
+
+The net uptake is low on pure water. It is about $10^{-2}$–$10^{-3}$ with chloride or organics present, because $\ce{NO3^{\bullet}}$ reacts with them in the liquid and does not escape again.
+
+On unsaturated organic films (layers of molecules with C=C double bonds at the surface) the uptake is high: the radical reacts directly at the double bonds, before it has to dissolve.
+
+@@ x41 | H₂SO₄
+Sulfuric acid gives up its two protons in two steps. The first step is complete in water ($\mathrm{p}K_\mathrm{a1} < -3$); the second, $\ce{HSO4- <=> H+ + SO4^2-}$, has $\mathrm{p}K_\mathrm{a2} = 1.99$. The $\mathrm{p}K_\mathrm{a}$ is the pH at which the acid is half dissociated.
+
+This bisulfate/sulfate pair controls the pH below 2 in sulfate particles. It acts as a buffer: added acid is absorbed by turning $\ce{SO4^2-}$ into $\ce{HSO4-}$, so the pH moves slowly.
+
+$$\frac{[\ce{SO4^2-}]}{[\ce{HSO4-}]} = 10^{\,\mathrm{pH} - \mathrm{p}K_\mathrm{a2}}$$
+
+Example: at pH 1 the ratio is $10^{-0.99}$, so about 9 % sulfate and 91 % bisulfate.
+
+The constant is strongly ionic-strength dependent: in concentrated particle water, effective values differ from the dilute 298 K number.
+
+@@ x42 | SO₂·H₂O
+Dissolved sulfur dioxide, $\ce{SO2.H2O}$, is a weak acid with two dissociation steps, to bisulfite $\ce{HSO3-}$ and then sulfite $\ce{SO3^2-}$. The $\mathrm{p}K_\mathrm{a}$ is the pH at which a step is half complete; the table gives $\mathrm{p}K_\mathrm{a1} = 1.91$ and $\mathrm{p}K_\mathrm{a2} = 7.18$.
+
+Dissociation lets the water hold far more sulfur than the Henry constant $H$ alone suggests, through the effective constant
+$$H^{*} = H\left(1 + \frac{K_\mathrm{a1}}{[\ce{H+}]} + \frac{K_\mathrm{a1}K_\mathrm{a2}}{[\ce{H+}]^2}\right).$$
+
+Example: at pH 3, $H^{*} = 1.23 \times (1 + 10^{1.09}) \approx 16.4\ \mathrm{M\,atm^{-1}}$; only about 8 % stays as $\ce{SO2.H2O}$.
+
+CAPRAM 4.0 uses $\mathrm{p}K_\mathrm{a1} = 1.76$ and $\mathrm{p}K_\mathrm{a2} = 7.21$. The values here reproduce the $H^{*}$ numbers quoted in the lecture text.
+
+@@ x43 | HO₂•
+The hydroperoxyl radical $\ce{HO2^{\bullet}}$ (a radical has an unpaired electron, hence it is very reactive) is a weak acid with $\mathrm{p}K_\mathrm{a} = 4.8$, the pH at which it is half dissociated into $\ce{H+}$ and superoxide $\ce{O2^{\bullet -}}$.
+
+$$\ce{HO2^{\bullet} <=> H+ + O2^{\bullet -}}$$
+
+The two forms behave differently. $\ce{O2^{\bullet -}}$ is the stronger reductant (it gives away an electron more readily), and the cross reaction $\ce{HO2^{\bullet}}$ + $\ce{O2^{\bullet -}}$ is the fast channel of the self-reaction. Cloud water at pH 4–6 sits right around the $\mathrm{p}K_\mathrm{a}$, so both forms matter.
+
+Example: superoxide fraction $1/(1 + 10^{\mathrm{p}K_\mathrm{a} - \mathrm{pH}})$: about 14 % at pH 4, about 91 % at pH 5.8.
+
+@@ x44 | Fe(H₂O)₆³⁺
+Dissolved Fe(III) is not a bare ion: it is surrounded by six water molecules, $\ce{[Fe(H2O)6]^3+}$. The charge pulls on these waters so strongly that one of them releases a proton, so the complex is an acid. This first hydrolysis gives $\ce{FeOH^2+}$ with $\mathrm{p}K_\mathrm{a} = 2.19$, the pH at which half the iron is in each form.
+
+$\ce{FeOH^2+}$ is the photoactive Fe(III) species from pH 2.5 to 4: sunlight splits it into $\ce{Fe^2+}$ and an $\ce{\rad OH}$ radical, a major $\ce{\rad OH}$ source in cloud water.
+
+Example: at pH 3, $[\ce{FeOH^2+}]/[\ce{Fe^3+}] = 10^{3 - 2.19} \approx 6.5$, so the photoactive form outnumbers $\ce{Fe^3+}$ about 6.5 to 1.
+
+@@ x45 | Oxalic
+Oxalic acid, $\ce{HOOC-COOH}$, is the most abundant dicarboxylic acid (two acid groups) in cloud water. Its two $\mathrm{p}K_\mathrm{a}$ values, the pH at which each step is half dissociated, are 1.25 and 4.27; CAPRAM 4.0 uses $\mathrm{p}K_\mathrm{a1} = 1.19$, $\mathrm{p}K_\mathrm{a2} = 4.20$.
+
+The mono-anion $\ce{HC2O4-}$ dominates in cloud water. Oxalate binds Fe(III) strongly as a ligand (a molecule that attaches to a metal ion), forming complexes that change the photochemistry and the iron cycle.
+
+Example: at pH 4, $[\ce{H+}] = 10^{-4}$ M gives about 0.1 % undissociated acid, 65 % mono-anion and 35 % di-anion $\ce{C2O4^2-}$.
+
+@@ x46 | Pyruvic
+Pyruvic acid, $\ce{CH3COCOOH}$, is a small organic acid with a ketone group next to the acid group. Its $\mathrm{p}K_\mathrm{a}$, the pH at which it is half dissociated into $\ce{H+}$ and pyruvate, is 2.39; CAPRAM 4.0 uses 2.45.
+
+The anion and the neutral acid react with $\ce{\rad OH}$ at different rates, so the pH decides which rate constant applies.
+
+Example: at pH 4 the dissociated fraction is $1/(1 + 10^{2.39 - 4}) \approx 98$ %, so in most cloud water pyruvic acid is present almost entirely as pyruvate.
+
+@@ x47 | Glyoxylic
+Glyoxylic acid, $\ce{OHC-COOH}$, carries an aldehyde group and an acid group. It is an intermediate in the aqueous oxidation of glyoxal towards oxalic acid. Its $\mathrm{p}K_\mathrm{a}$, the pH at which it is half dissociated into $\ce{H+}$ and glyoxylate, is 3.2 here; CAPRAM 4.0 uses 3.36.
+
+The difference of 0.16 pH units looks small, but near the $\mathrm{p}K_\mathrm{a}$ it matters. At pH 3.2 the anion fraction is 50 % with 3.2 and about 41 % with 3.36. The two forms react with oxidants at different rates, so the choice of constant matters most in cloud water around pH 3.
+
+@@ x48 | Glycolic
+Glycolic acid, $\ce{HOCH2COOH}$, is the simplest hydroxy acid: an acid group with an alcohol group next to it. It is formed in the aqueous oxidation of glycolaldehyde and is oxidised further towards glyoxylic and oxalic acid.
+
+Its $\mathrm{p}K_\mathrm{a}$, the pH at which it is half dissociated into $\ce{H+}$ and glycolate, is 3.80. This is the lecture text value; CAPRAM 4.0 uses 3.83.
+
+The two values agree within the uncertainty of such constants. At typical cloud pH (4–5) glycolic acid is mostly dissociated, so the anion's reaction rates control its fate.
+
+@@ x49 | 4-Nitrophenol
+4-Nitrophenol is a phenol (an OH group on a benzene ring) with a nitro group $\ce{-NO2}$ opposite. It is a common component of brown carbon, the organic aerosol that absorbs visible and near-UV light. Its $\mathrm{p}K_\mathrm{a}$, the pH at which it is half dissociated, is 7.15.
+
+The deprotonated form, the phenolate anion, absorbs at longer wavelengths than the neutral molecule. Brown-carbon absorption is therefore pH-dependent: the same particle absorbs differently in acidic and neutral water.
+
+Example: the phenolate fraction $1/(1 + 10^{7.15 - \mathrm{pH}})$ is about 7 % at pH 6 and about 88 % at pH 8. In acidic aerosol the molecule is almost fully neutral.
+
+@@ x50 | Uptake from the gas phase
+The hydroxyl radical $\ce{\rad OH}$ (a radical has an unpaired electron, hence it is very reactive) can be made inside droplets, but it can also simply arrive from the air, where sunlight produces it.
+
+$$\ce{\rad OH(g) -> \rad OH(aq)}$$
+
+Every molecule that enters reacts within microseconds, so the water never comes close to Henry's-law equilibrium. The flux is limited by gas-phase diffusion to the drop: the drop acts as a perfect sink, and the rate is that of diffusion onto a sphere.
+
+This source dominates in clean cloud water at midday, when gas-phase $\ce{\rad OH}$ peaks and the in-drop sources (iron, nitrate, peroxide photolysis) are weak because the water holds few of their precursors.
+
+@@ x51 | H₂O₂ photolysis
+Hydrogen peroxide absorbs UV light and splits into two hydroxyl radicals:
+$$\ce{H2O2 ->[h\nu] 2 \rad OH}$$
+
+In water the two fragments are trapped in a cage of solvent molecules and often recombine. The primary dissociation yield is ≈ 0.5 after this cage recombination; with two $\ce{\rad OH}$ per escape, that is about one $\ce{\rad OH}$ per absorbed photon at 300–350 nm ($\Phi \approx 1$, the quantum yield).
+
+The photolysis rate is $j \approx 10^{-6}$–$10^{-5}\ \mathrm{s^{-1}}$ at noon. CAPRAM 4.0 uses a prefactor of $8.6\times10^{-6}\ \mathrm{s^{-1}}$.
+
+Example: $1/j$ is about 28 h at $j = 10^{-5}\ \mathrm{s^{-1}}$ and about 12 days at $10^{-6}\ \mathrm{s^{-1}}$. The $\ce{H2O2}$ reservoir is barely depleted, but its large concentration still makes it a steady $\ce{\rad OH}$ source.
+
+@@ x52 | Nitrate photolysis
+Dissolved nitrate $\ce{NO3-}$ absorbs near-UV light and breaks apart:
+$$\ce{NO3- ->[h\nu] NO2 + \rad OH}$$
+(the second product, $\ce{O-}$, takes up a proton from water to give $\ce{\rad OH}$).
+
+The quantum yield, the fraction of absorbed photons that lead to the products, is $\Phi \approx 0.017$ at 305–313 nm. The photolysis rate $j$ is of order $10^{-7}\ \mathrm{s^{-1}}$; CAPRAM 4.0 uses a prefactor of $6.1\times10^{-7}\ \mathrm{s^{-1}}$.
+
+Example: $1/j \approx 10^{7}$ s, about 116 days. The source is slow per molecule and matters only where nitrate is abundant: nitrate-rich particles and snow.
+
+Enhancement of the yield at surfaces is under study.
+
+Ref: Zellner et al. 1990
+
+@@ x53 | Nitrite photolysis
+Nitrite $\ce{NO2-}$, the anion of nitrous acid $\ce{HONO}$, absorbs near-UV light and forms a hydroxyl radical:
+$$\ce{NO2- ->[h\nu] NO + \rad OH}$$
+
+The quantum yield (fraction of absorbed photons that give products) is 0.02–0.07. The undissociated acid $\ce{HONO}$ has a higher yield, about 0.35; which form is present depends on the pH relative to its $\mathrm{p}K_\mathrm{a}$ of 3.29.
+
+Nitrite concentrations are small, but the absorption cross-section (how strongly each molecule absorbs sunlight) is large. The product of a small concentration and a large cross-section can make it a significant $\ce{\rad OH}$ source.
+
+@@ x54 | Fe(III) hydroxo photolysis
+The iron complex $\ce{FeOH^2+}$, Fe(III) carrying one hydroxide group, absorbs sunlight and transfers an electron to the iron:
+$$\ce{FeOH^2+ ->[h\nu] Fe^2+ + \rad OH}$$
+
+The quantum yield, the fraction of absorbed photons that give products, is $\Phi = 0.14$ at 313 nm and 0.017 at 360 nm. CAPRAM 4.0 parameterises the photolysis rate $j$ with a prefactor of $4.8\times10^{-2}\ \mathrm{s^{-1}}$, about $3.6\times10^{-2}\ \mathrm{s^{-1}}$ for overhead sun.
+
+Example: $1/j \approx 28$ s at overhead sun. Compared with hours for $\ce{H2O2}$, this is fast, so even micromolar iron gives a strong $\ce{\rad OH}$ source, and the $\ce{Fe^2+}$ is re-oxidised in a catalytic cycle.
+
+Ref: Faust and Hoigné 1990
+
+@@ x55 | Fenton reaction
+Dissolved Fe(II) reacts with hydrogen peroxide and gives a hydroxyl radical:
+$$\ce{[Fe(H2O)6]^2+ + H2O2 -> [Fe(H2O)6]^3+ + \rad OH + OH-}$$
+
+The rate constant is $k \approx 50$–$80\ \mathrm{M^{-1}\,s^{-1}}$ for the aquo complex (iron surrounded by water only) and above $10^{3}\ \mathrm{M^{-1}\,s^{-1}}$ for Fe(II)-oxalato complexes, where oxalate is bound to the iron as a ligand (about $3\times10^{4}$ in Sedlak and Hoigné 1993). Sulfate also accelerates the reaction.
+
+Photo-reduction of Fe(III) back to Fe(II) by sunlight closes the cycle (photo-Fenton), so iron acts as a catalyst that turns $\ce{H2O2}$ and photons into $\ce{\rad OH}$.
+
+Example: with $k = 50$, 1 µM $\ce{Fe^2+}$ and 10 µM $\ce{H2O2}$, the $\ce{\rad OH}$ production is $5\times10^{-10}\ \mathrm{M\,s^{-1}}$.
+
+@@ x56 | O₃ + superoxide
+Ozone reacts with superoxide $\ce{O2^{\bullet -}}$, the anion of the hydroperoxyl radical, and yields a hydroxyl radical:
+$$\ce{O3 + O2^{\bullet -} -> \rad OH + 2 O2}$$
+
+The rate constant is $k = 1.5\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$, close to the limit set by how fast the two molecules can diffuse together. The path runs via the ozonide radical anion $\ce{O3^{\bullet -}}$ and $\ce{HO3^{\bullet}}$.
+
+The reaction needs pH above about 4.5 so that $\ce{O2^{\bullet -}}$ is present: its acid form $\ce{HO2^{\bullet}}$ ($\mathrm{p}K_\mathrm{a}$ 4.8, the pH of half dissociation) reacts much more slowly with ozone.
+
+Example: with 0.4 nM dissolved ozone, the superoxide lifetime against this reaction is $1/(k[\ce{O3}]) \approx 1/0.6\ \mathrm{s^{-1}} \approx 1.7$ s.
+
+@@ x57 | Organic sources
+Organic compounds can also produce $\ce{\rad OH}$ in the aqueous phase. One route is the photolysis of organic hydroperoxides ($\ce{ROOH}$) and peroxides from secondary organic aerosol (SOA, particulate matter formed by oxidation of gaseous organics). The weak O–O bond breaks under sunlight.
+
+A second route is triplet-sensitised formation. A light-absorbing organic molecule is excited into a long-lived triplet state ($\ce{^3C^*}$), which then passes energy or an electron on to other molecules and makes oxidants.
+
+Yields are variable and poorly constrained. These sources may explain part of the missing oxidant in particle extracts, i.e. the gap between measured $\ce{\rad OH}$ production and the sum of known inorganic sources.
+
+@@ x58 | •OH
+The hydroxyl radical $\ce{\rad OH}$ (a radical has an unpaired electron, hence it is very reactive) is the main daytime aqueous oxidant. Typical levels are $10^{-15}$–$10^{-13}$ M in cloud water and $10^{-16}$–$10^{-12}$ M in particle water. These are model means (CAPRAM); estimates from measured sinks are often about ten times lower.
+
+The lifetime is about $10^{-5}$ s, so $\ce{\rad OH}$ is in quasi-steady state: production equals loss at every instant, a fast variable slaved to the slow ones. Dissolved organic carbon (DOC) is the main sink, at $k \approx 3.8\times10^{8}\ \mathrm{L\,(mol\ C)^{-1}\,s^{-1}}$.
+
+Example: 5 mg C per litre is $4.2\times10^{-4}$ mol C per litre, so the loss rate is $1.6\times10^{5}\ \mathrm{s^{-1}}$ and the lifetime about 6 µs.
+
+Ref: Herrmann et al. 2010, 2015; Tilgner et al. 2013; Arakaki et al. 2013
+
+@@ x59 | NO₃•
+The nitrate radical $\ce{NO3^{\bullet}}$ (a radical has an unpaired electron, hence it is very reactive) is the aqueous oxidant of the night. Typical levels are $10^{-15}$–$10^{-13}$ M in cloud water and $10^{-16}$–$10^{-13}$ M in particle water.
+
+It is a night-time species because sunlight photolyses it within seconds in the gas phase. In the dark, it builds up and dissolves into drops.
+
+It reacts by electron transfer: it takes an electron from the partner rather than abstracting an H atom as $\ce{\rad OH}$ often does. Reactions are fast with phenols and with $\ce{S(IV)}$, the sum of dissolved $\ce{SO2}$, bisulfite and sulfite.
+
+Ref: Herrmann et al. 2010, 2015; Tilgner et al. 2013; Arakaki et al. 2013
+
+@@ x60 | HO₂ / O₂•⁻
+The hydroperoxyl radical $\ce{HO2^{\bullet}}$ and its anion, superoxide $\ce{O2^{\bullet -}}$, form an acid–base pair with $\mathrm{p}K_\mathrm{a}$ 4.8 (the pH at which each form makes up half). Typical cloud-water levels are $10^{-9}$–$10^{-8}$ M, lower in particle water.
+
+That is four to seven orders of magnitude more than $\ce{\rad OH}$: these radicals are much less reactive and live longer.
+
+Their concentration is controlled by copper and iron. The dissolved metal ions react with $\ce{HO2^{\bullet}}$ and $\ce{O2^{\bullet -}}$ in redox cycles (the metal is alternately oxidised and reduced), which destroy the radicals and produce $\ce{H2O2}$. A model without dissolved transition metals would likely overestimate these radicals.
+
+Ref: Herrmann et al. 2010, 2015; Tilgner et al. 2013; Arakaki et al. 2013
+
+@@ x61 | SO₄•⁻, Cl₂•⁻
+The sulfate radical anion $\ce{SO4^{\bullet -}}$ and the dichloride radical anion $\ce{Cl2^{\bullet -}}$ are secondary radicals: they are not produced directly by sunlight but formed when $\ce{\rad OH}$ or $\ce{NO3^{\bullet}}$ react with sulfate, $\ce{S(IV)}$ (dissolved $\ce{SO2}$, bisulfite and sulfite) and halides (chloride, bromide).
+
+Their levels are $\lesssim 10^{-12}$ M in both cloud and particle water.
+
+They matter because they carry oxidising power on from the primary radicals and react selectively. $\ce{SO4^{\bullet -}}$ is a link in the radical chain that oxidises $\ce{S(IV)}$ to sulfate.
+
+Ref: Herrmann et al. 2010, 2015; Tilgner et al. 2013; Arakaki et al. 2013
+
+@@ x62 | H₂O₂
+Hydrogen peroxide is the main oxidant of dissolved $\ce{SO2}$ in clouds. Typical levels are 1–100 µM in cloud water and µM–mM in particle water.
+
+In clouds the level is Henry-controlled: the gas and the drop are close to equilibrium, $c_\mathrm{aq} = H\,p$, with the Henry constant $H$ setting how much dissolves per unit partial pressure $p$.
+
+Example: with $H \approx 8.3\times10^{4}\ \mathrm{M\,atm^{-1}}$ at 298 K, 1 ppb of gas-phase $\ce{H2O2}$ ($p = 10^{-9}$ atm) gives about 83 µM.
+
+In particles the levels can exceed this equilibrium value. The excess comes from in-situ production, e.g. by the radical self-reaction of $\ce{HO2^{\bullet}}$ and $\ce{O2^{\bullet -}}$.
+
+Ref: Herrmann et al. 2010, 2015; Tilgner et al. 2013; Arakaki et al. 2013
+
+@@ x63 | O₃
+Dissolved ozone is about 0.4 nM in cloud water at 40 ppb in the gas phase. In particle water it is lower because of salting-out: dissolved salts reduce the solubility of a neutral gas.
+
+The number follows from Henry's law, $c_\mathrm{aq} = H\,p$, which says how much gas dissolves at equilibrium per unit partial pressure.
+
+Example: $H = 1.1\times10^{-2}\ \mathrm{M\,atm^{-1}}$ and $p = 4\times10^{-8}$ atm give $4.4\times10^{-10}$ M.
+
+Ozone is thus $10^{3}$–$10^{5}$ times less concentrated than typical cloud-water $\ce{H2O2}$ (1–100 µM). It still matters because some of its reactions are very fast, for instance with sulfite at high pH and with superoxide.
+
+Ref: Herrmann et al. 2010, 2015; Tilgner et al. 2013; Arakaki et al. 2013
+
+@@ x64 | Fe (dissolved)
+Dissolved iron is 0.1–10 µM in cloud water and in the mM range in particle water. It drives much of the aqueous radical chemistry: Fe(III) complexes photolyse to $\ce{\rad OH}$, and Fe(II) reacts with $\ce{H2O2}$ (Fenton reaction).
+
+What matters is not only the total but the form. About 95 % was found bound to strong organic ligands (molecules that attach to the metal ion) in Puy de Dôme cloud water. That was the first measurement of its kind (González et al. 2022). It is one site, so treat it as indicative.
+
+If the result holds generally, models that treat most iron as free aquo or hydroxo complexes may overestimate its photochemical and Fenton activity.
+
+Ref: Herrmann et al. 2010, 2015; Tilgner et al. 2013; Arakaki et al. 2013
+
+@@ x65 | •OH + HSO₃⁻
+$$ \ce{\rad OH + HSO3- -> SO3^{\bullet -} + H2O} $$
+
+The hydroxyl radical (a fragment with an unpaired electron, hence very reactive) takes an electron and a proton from bisulfite, the main dissolved form of $\ce{S(IV)}$ (sulfur in oxidation state +4, i.e. dissolved $\ce{SO2}$). The product $\ce{SO3^{\bullet -}}$ adds oxygen to give $\ce{SO5^{\bullet -}}$, which starts the $\ce{SO3^{\bullet -}}$/$\ce{SO5^{\bullet -}}$ radical chain that turns $\ce{S(IV)}$ into sulfate.
+
+Example: $k = 2.7\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$. With $[\ce{HSO3-}] = 10~\text{µM}$ the pseudo-first-order rate is
+$$ k[\ce{HSO3-}] \approx 2.7\times10^{4}\ \mathrm{s^{-1}} $$
+so an $\ce{\rad OH}$ radical would last about 37 µs against this sink alone.
+
+Ref: Buxton et al. 1996; same in CAPRAM 4.0
+
+@@ x66 | •OH + H₂O₂
+$$ \ce{\rad OH + H2O2 -> HO2^{\bullet} + H2O} $$
+
+An H-abstraction: $\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron) pulls a hydrogen atom off hydrogen peroxide and becomes water. The hydroperoxyl radical $\ce{HO2^{\bullet}}$ is much less reactive, so this step converts a strong oxidant into a weak one. In clouds rich in $\ce{H2O2}$ it is a noticeable $\ce{\rad OH}$ sink, and it also slowly consumes $\ce{H2O2}$.
+
+Example: $k = 3.0\times10^{7}\ \mathrm{M^{-1}\,s^{-1}}$. Cloud water holds 1–100 µM $\ce{H2O2}$.
+$$ 10~\text{µM}: 300\ \mathrm{s^{-1}},\ \tau \approx 3.3~\text{ms} $$
+At 100 µM the lifetime falls to about 0.33 ms.
+
+Ref: CAPRAM 4.0; $2.7\times10^{7}$ in Christensen et al. 1982
+
+@@ x67 | •OH + HO₂ / O₂•⁻
+$$ \ce{\rad OH + HO2^{\bullet} -> H2O + O2} $$
+$$ \ce{\rad OH + O2^{\bullet -} -> OH- + O2} $$
+
+Two radicals (fragments with an unpaired electron) meet and cancel: a termination step, the end of a branching-process lineage. With the neutral $\ce{HO2^{\bullet}}$ a hydrogen atom moves; with its anion superoxide $\ce{O2^{\bullet -}}$ an electron moves. Both constants are close to the diffusion limit, the largest value a bimolecular rate can reach in water.
+
+Example: $k = 1.0\times10^{10}$ / $1.1\times10^{10}\ \mathrm{M^{-1}\,s^{-1}}$. With $10^{-8}$ M of either radical
+$$ k' \approx 100\ \mathrm{s^{-1}},\ \tau \approx 10~\text{ms} $$
+slow next to the organic and $\ce{S(IV)}$ sinks, but it removes two radicals at once.
+
+Ref: CAPRAM 4.0
+
+@@ x68 | •OH + Cl⁻ ⇌ ClOH•⁻
+$$ \ce{\rad OH + Cl- <=> ClOH^{\bullet -}} $$
+
+An addition: $\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron) binds to the chloride ion. The adduct falls apart again at $6\times10^{9}\ \mathrm{s^{-1}}$, so the pair is a fast reversible equilibrium, effectively a fixed point. Net formation of the chlorine atom $\ce{\rad Cl}$, via protonation of the adduct, happens only below pH 3. That matters for acidic, chloride-rich particles.
+
+Example: forward $k = 4.3\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$, so $K = k_\mathrm{f}/k_\mathrm{b} \approx 0.72\ \mathrm{M^{-1}}$. At $[\ce{Cl-}] = 1$ mM
+$$ [\ce{ClOH^{\bullet -}}]/[\ce{\rad OH}] = K[\ce{Cl-}] \approx 7\times10^{-4} $$
+Fast in both directions, yet almost no $\ce{\rad OH}$ is held as the adduct.
+
+@@ x69 | •OH + NO₂⁻
+$$ \ce{\rad OH + NO2- -> OH- + NO2} $$
+
+An electron transfer: nitrite gives one electron to $\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron), which leaves as hydroxide. The product is dissolved $\ce{NO2}$. The constant is close to the diffusion limit, so even traces of nitrite compete with the organic $\ce{\rad OH}$ sinks. Nitrite photolysis is itself an $\ce{\rad OH}$ source, so nitrite both makes and removes $\ce{\rad OH}$.
+
+Example: $k = 9.1\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$. At $[\ce{NO2-}] = 1~\text{µM}$
+$$ k' \approx 9.1\times10^{3}\ \mathrm{s^{-1}},\ \tau \approx 0.11~\text{ms} $$
+
+Ref: CAPRAM 4.0
+
+@@ x70 | •OH + Fe²⁺
+$$ \ce{\rad OH + Fe^2+ -> Fe^3+ + OH-} $$
+
+An electron transfer: ferrous iron, $\ce{Fe(II)}$, hands one electron to $\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron) and becomes ferric iron, $\ce{Fe(III)}$. It is one of the steps of the iron redox cycle, in which $\ce{Fe(III)}$ photolysis and the Fenton reaction make $\ce{\rad OH}$ and this reaction takes some of it back.
+
+Example: $k = 4.3\times10^{8}\ \mathrm{M^{-1}\,s^{-1}}$. Dissolved iron in cloud water is 0.1–10 µM; if 1 µM of it is $\ce{Fe^2+}$
+$$ k' \approx 430\ \mathrm{s^{-1}},\ \tau \approx 2.3~\text{ms} $$
+a minor $\ce{\rad OH}$ sink in clouds, a larger one in iron-rich particle water.
+
+Ref: CAPRAM 4.0
+
+@@ x71 | •OH + CH₂(OH)₂
+$$ \ce{\rad OH + CH2(OH)2 -> CH(OH)2^{\bullet} + H2O} $$
+
+In water, formaldehyde exists almost entirely as its hydrate, methanediol $\ce{CH2(OH)2}$ (water added across the C=O bond). $\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron) abstracts a hydrogen atom from the carbon. The radical then reacts with dissolved $\ce{O2}$, and the product is formic acid. This is the main aqueous sink of formaldehyde and a source of formic acid in clouds.
+
+Example: $k = 1\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$. At 10 µM of the hydrate
+$$ k' \approx 10^{4}\ \mathrm{s^{-1}},\ \tau \approx 0.1~\text{ms} $$
+
+@@ x72 | •OH + HCOOH / HCOO⁻
+$$ \ce{\rad OH + HCOO- -> CO2^{\bullet -} + H2O} $$
+
+$\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron) takes the hydrogen on the carbon. The formate anion reacts about 25 times faster than neutral formic acid, so the rate depends on pH through the acid–base split (pKa 3.75, the pH at which half of the acid is dissociated). The product radical goes on to $\ce{CO2}$: formic acid is the last organic step before carbon dioxide.
+
+Example: $k = 1.3\times10^{8}$ (acid) / $3.2\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$ (anion). At 10 µM
+$$ \text{acid: } \tau \approx 0.77~\text{ms}, \quad \text{anion: } \tau \approx 31~\text{µs} $$
+
+Ref: Buxton et al. 1988
+
+@@ x73 | •OH + CH₃COOH / CH₃COO⁻
+$$ \ce{\rad OH + CH3COO- -> {}^{\bullet}CH2COO- + H2O} $$
+
+An H-abstraction: $\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron) removes a hydrogen atom from the methyl group. Acetate, the dissociated form, reacts about 4 times faster than acetic acid, a smaller gap than for formic acid. Both constants are low for $\ce{\rad OH}$, so acetic acid survives in cloud water much longer than formic acid.
+
+Example: $k = 1.7\times10^{7}$ (acid) / $7.3\times10^{7}\ \mathrm{M^{-1}\,s^{-1}}$ (anion). At 10 µM
+$$ \text{acid: } 170\ \mathrm{s^{-1}}, \quad \text{anion: } 730\ \mathrm{s^{-1}} $$
+so an $\ce{\rad OH}$ radical lasts about 5.9 ms or 1.4 ms against this sink.
+
+Ref: CAPRAM 4.0
+
+@@ x74 | •OH + glyoxal (hydr.)
+$$ \ce{\rad OH + (CH(OH)2)2 -> products + H2O} $$
+
+Glyoxal, the smallest dialdehyde, is almost fully hydrated in water: both C=O groups add water and become gem-diols. $\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron) abstracts a hydrogen atom from a carbon. Further oxidation leads to glyoxylic and then oxalic acid, so this reaction is a key entry into aqueous secondary organic aerosol, particulate mass made in cloud and particle water.
+
+Example: $k = 1.1\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$. At 10 µM glyoxal
+$$ k' \approx 1.1\times10^{4}\ \mathrm{s^{-1}},\ \tau \approx 91~\text{µs} $$
+
+Ref: Buxton et al. 1997; Schaefer et al. 2015
+
+@@ x75 | •OH + methylglyoxal
+$$ \ce{\rad OH + CH3COCHO -> products} $$
+
+Methylglyoxal has one aldehyde and one ketone group; in water the aldehyde group is largely hydrated (water added across C=O). $\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron) abstracts a hydrogen atom, and further oxidation gives organic acids and aqueous secondary organic aerosol (particulate mass made in cloud and particle water).
+
+Example: $k \approx 8\times10^{8}\ \mathrm{M^{-1}\,s^{-1}}$. CAPRAM 4.0 uses $8.6\times10^{8}$ for the carbonyl form and $7.9\times10^{8}$ for the hydrate; up to $1.1\times10^{9}$ has been reported. At 10 µM
+$$ k' \approx 8\times10^{3}\ \mathrm{s^{-1}},\ \tau \approx 0.13~\text{ms} $$
+
+Ref: CAPRAM 4.0
+
+@@ x76 | •OH + HC₂O₄⁻ / C₂O₄²⁻
+$$ \ce{\rad OH + C2O4^2- -> C2O4^{\bullet -} + OH-} $$
+
+Oxalic acid is the end point of many aqueous organic oxidation chains. It has no C–H bond, so $\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron) attacks by taking an electron from the anions. The neutral acid reacts more than 100 times slower. With pKa 1.25 and 4.27 (pH of half dissociation for each step), $\ce{HC2O4-}$ dominates between these two pH values and $\ce{C2O4^2-}$ above.
+
+Example: $1.9\times10^{8}$ / $1.6\times10^{8}\ \mathrm{M^{-1}\,s^{-1}}$; $\ce{H2C2O4}$: $1.4\times10^{6}$. At 10 µM
+$$ \ce{HC2O4-}: \tau \approx 0.53~\text{ms}, \quad \ce{H2C2O4}: 71~\text{ms} $$
+
+Ref: Ervens et al. 2003
+
+@@ x77 | •OH + phenol
+$$ \ce{\rad OH + C6H5OH -> HO-C6H5OH^{\bullet}} $$
+
+A ring addition: $\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron) attaches to the aromatic ring instead of removing a hydrogen. The adduct radical goes on to dihydroxybenzenes and to ring-opened products. Phenols come from biomass burning and from aromatic oxidation; they are among the fastest $\ce{\rad OH}$ sinks, near the diffusion limit.
+
+Example: $k = 8.4\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$. At 1 µM phenol
+$$ k' \approx 8.4\times10^{3}\ \mathrm{s^{-1}},\ \tau \approx 0.12~\text{ms} $$
+
+Ref: CAPRAM 4.0 aromatics module
+
+@@ x78 | •OH + DOC
+$$ k_\mathrm{DOC} = 3.8\times10^{8}\ \mathrm{L\,(mol\,C)^{-1}\,s^{-1}} $$
+
+Dissolved organic carbon (DOC) is the sum of all organic molecules in the drop, most of them unidentified. This lumped constant treats DOC as one sink of $\ce{\rad OH}$ (a radical, i.e. a fragment with an unpaired electron), measured per mole of carbon. It is a general scavenging rate for bulk organic carbon, a closure term for what an explicit mechanism leaves out.
+
+Example: cloud DOC is 1–50 mg C L⁻¹. Divide by 12.011 g per mol C:
+$$ k' \approx 3.2\times10^{4} \text{ to } 1.6\times10^{6}\ \mathrm{s^{-1}} $$
+$\ce{\rad OH}$ lifetimes of about 32 µs down to 0.6 µs; this is why DOC sets the $\ce{\rad OH}$ budget.
+
+Ref: Arakaki et al. 2013
+
+@@ x79 | NO₃• + HSO₃⁻
+$$ \ce{NO3^{\bullet} + HSO3- -> NO3- + H+ + SO3^{\bullet -}} $$
+
+An electron transfer: the nitrate radical (a radical: a fragment with an unpaired electron) takes one electron from bisulfite, the main dissolved form of $\ce{S(IV)}$ ($\ce{SO2}$ in water), and becomes the stable nitrate ion. $\ce{NO3^{\bullet}}$ is a night-time oxidant, since sunlight destroys it in the gas phase. The $\ce{SO3^{\bullet -}}$ formed starts the same sulfur radical chain as $\ce{\rad OH}$ does, so this is the night-time chain initiator.
+
+Example: $k = 1.3\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$. At $[\ce{HSO3-}] = 10~\text{µM}$
+$$ k' \approx 1.3\times10^{4}\ \mathrm{s^{-1}},\ \tau \approx 77~\text{µs} $$
+
+Ref: Exner et al. 1992
+
+@@ x80 | NO₃• + Cl⁻ ⇌ NO₃⁻ + Cl•
+$$ \ce{NO3^{\bullet} + Cl- <=> NO3- + \rad Cl} $$
+
+An electron transfer: the nitrate radical (a fragment with an unpaired electron) takes an electron from chloride and leaves a chlorine atom. CAPRAM 4.0 treats this as an equilibrium with $K = 3.4$ and a back reaction of $1\times10^{8}\ \mathrm{M^{-1}\,s^{-1}}$; $K$ is the ratio of the two constants, the fixed point of the forward–backward pair. In chloride-rich particles it converts night-time $\ce{NO3^{\bullet}}$ into reactive chlorine.
+
+Example: forward $k = 3.4\times10^{8}\ \mathrm{M^{-1}\,s^{-1}}$. At $[\ce{Cl-}] = 1$ mM
+$$ k' \approx 3.4\times10^{5}\ \mathrm{s^{-1}},\ \tau \approx 3~\text{µs} $$
+Exner et al. 1992 gave $1\times10^{7}$ for the forward step, 34 times slower: $\tau \approx 0.1$ ms.
+
+Ref: CAPRAM 4.0; Exner et al. 1992
+
+@@ x81 | NO₃• + HCOO⁻
+$$ \ce{NO3^{\bullet} + HCOO- -> NO3- + products} $$
+
+The nitrate radical (a fragment with an unpaired electron) oxidises formate, the anion of formic acid, by taking an electron or the hydrogen on carbon; the end product is $\ce{CO2}$. The neutral acid reacts about 130 times slower, so the rate depends strongly on pH.
+
+Example: $k = 5\times10^{7}\ \mathrm{M^{-1}\,s^{-1}}$; formic acid: $3.8\times10^{5}$. At 10 µM
+$$ \text{anion: } \tau \approx 2~\text{ms}, \quad \text{acid: } 0.26~\text{s} $$
+
+Ref: Exner et al. 1994
+
+@@ x82 | NO₃• + phenol
+$$ \ce{NO3^{\bullet} + C6H5OH -> products} $$
+
+The nitrate radical (a fragment with an unpaired electron) attacks the electron-rich aromatic ring of phenol. Among the products are nitrophenols, light-absorbing compounds that contribute to brown carbon; this is a route to nitrophenols at night. The constant is near the diffusion limit, so phenols compete with $\ce{S(IV)}$ for $\ce{NO3^{\bullet}}$.
+
+Example: $k = 1.9\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$. At 1 µM phenol
+$$ k' \approx 1.9\times10^{3}\ \mathrm{s^{-1}},\ \tau \approx 0.53~\text{ms} $$
+
+Ref: Umschlag et al. 2002; same in CAPRAM 4.0
+
+@@ x83 | SO₄•⁻ + Cl⁻
+$$ \ce{SO4^{\bullet -} + Cl- <=> SO4^2- + \rad Cl} $$
+
+An electron transfer: the sulfate radical anion (a fragment with an unpaired electron, made in the sulfur chain) takes an electron from chloride and becomes ordinary sulfate. CAPRAM 4.0 writes it as an equilibrium with $K = 1.2$ and a back reaction of $2.1\times10^{8}\ \mathrm{M^{-1}\,s^{-1}}$ ($K$ = forward/back). Chloride thereby ends the sulfur chain and passes the radical on to chlorine.
+
+Example: forward $k = 2.5\times10^{8}\ \mathrm{M^{-1}\,s^{-1}}$. At $[\ce{Cl-}] = 1$ mM
+$$ k' \approx 2.5\times10^{5}\ \mathrm{s^{-1}},\ \tau \approx 4~\text{µs} $$
+Since $K$ is close to 1, the reverse step matters as soon as sulfate is abundant.
+
+Ref: CAPRAM 4.0
+
+@@ x84 | SO₄•⁻ + HSO₃⁻
+$$ \ce{SO4^{\bullet -} + HSO3- -> SO4^2- + SO3^{\bullet -} + H+} $$
+
+A chain-propagation step: the sulfate radical anion (a fragment with an unpaired electron) takes an electron from bisulfite, dissolved $\ce{S(IV)}$. One sulfate ion forms and a new $\ce{SO3^{\bullet -}}$ continues the chain. In branching-process language it is a step that keeps the lineage alive while producing one unit of output. Organics and chloride compete for $\ce{SO4^{\bullet -}}$ and cut the chain short.
+
+Example: $k = 5.8\times10^{8}\ \mathrm{M^{-1}\,s^{-1}}$ (Huie and Neta: $7.5\times10^{8}$). At 10 µM
+$$ k' \approx 5.8\times10^{3}\ \mathrm{s^{-1}},\ \tau \approx 0.17~\text{ms} $$
+
+Ref: CAPRAM 4.0; Huie and Neta
+
+@@ x85 | HO₂ + O₂•⁻ (+H⁺)
+$$ \ce{HO2^{\bullet} + O2^{\bullet -} + H+ -> H2O2 + O2} $$
+
+The hydroperoxyl radical and its anion superoxide (radicals: fragments with an unpaired electron) disproportionate into hydrogen peroxide and oxygen, the main in-drop $\ce{H2O2}$ source. Two $\ce{HO2^{\bullet}}$ react much more slowly ($8.3\times10^{5}$), and two superoxides hardly at all. The net rate therefore peaks at pH 4.8, the $\ce{HO2^{\bullet}}$ pKa, where both forms are equal.
+
+Example: $k = 9.7\times10^{7}\ \mathrm{M^{-1}\,s^{-1}}$. At $10^{-8}$ M total at pH 4.8, each form is $5\times10^{-9}$ M:
+$$ k[\ce{O2^{\bullet -}}] \approx 0.49\ \mathrm{s^{-1}},\ \tau \approx 2~\text{s} $$
+CAPRAM 4.0 carries half of each value ($4.85\times10^{7}$ and $4.15\times10^{5}$), so check the rate-law convention before copying.
+
+Ref: Bielski et al. 1985
+
+@@ x86 | H₂O₂ + S(IV)
+$\ce{S(IV)}$ is sulfur in oxidation state +4: dissolved sulfur dioxide $\ce{SO2.H2O}$ and its acid forms bisulfite $\ce{HSO3-}$ and sulfite $\ce{SO3^2-}$. Turning it into sulfate, $\ce{S(VI)}$, is how clouds make sulfuric acid. Hydrogen peroxide is the dominant oxidant in most clouds; the rate is limited by the supply of $\ce{H2O2}$.
+$$ R = \frac{k\,[\ce{H+}][\ce{H2O2}][\ce{HSO3-}]}{1 + 13\,[\ce{H+}]} $$
+
+Here $k = 7.5\times10^{7}\ \mathrm{M^{-2}\,s^{-1}}$. The factor $[\ce{H+}]$ is acid catalysis. Between pH 2 and 6, $[\ce{HSO3-}]$ at fixed gas-phase $\ce{SO2}$ scales like $1/[\ce{H+}]$, so the two factors cancel and the rate is nearly independent of pH. The denominator is a small correction: $13[\ce{H+}] = 0.13$ at pH 2.
+
+CAPRAM 4.0 uses $7.2\times10^{7}$, written as a plain third-order law without the $1 + 13[\ce{H+}]$ denominator, with a temperature coefficient of −4000 K.
+
+Example: at 1 ppb $\ce{H2O2}$ the conversion is about 800 % per hour per $\mathrm{g\,m^{-3}}$ of liquid water. In a cloud with $1\ \mathrm{g\,m^{-3}}$ that is about 8 times the dissolved-plus-gaseous $\ce{SO2}$ per hour, a time scale of about 7.5 minutes, for as long as $\ce{H2O2}$ lasts.
+
+Ref: Hoffmann and Calvert 1985
+
+@@ x87 | O₃ + S(IV)
+Ozone oxidises each of the three forms of dissolved $\ce{S(IV)}$ (sulfur dioxide, bisulfite, sulfite) with its own rate constant, so the rate law is a weighted sum:
+$$ R = \left(k_0[\ce{SO2.H2O}] + k_1[\ce{HSO3-}] + k_2[\ce{SO3^2-}]\right)[\ce{O3}] $$
+
+With $k_0 = 2.4\times10^{4}$, $k_1 = 3.7\times10^{5}$ and $k_2 = 1.5\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$, sulfite reacts about 4000 times faster than bisulfite. The share of sulfite grows tenfold per pH unit in the acidic range, and the total dissolved $\ce{S(IV)}$ grows too, so the ozone path is important above pH 5 to 5.5.
+
+The reaction is self-limiting. The sulfuric acid it produces lowers the pH, which shuts off the sulfite term: a negative feedback that drives the system towards the pH range where $\ce{H2O2}$ takes over.
+
+Ref: Hoffmann 1986
+
+@@ x88 | NO₂ + S(IV)
+Nitrogen dioxide can oxidise dissolved $\ce{S(IV)}$ (sulfur dioxide, bisulfite and sulfite) to sulfate. It was proposed as a sulfate source in ammonia-rich haze, where the particles stay above pH 5. A channel at the interface of deliquesced particles (dry salts that have absorbed water and become solution droplets) has also been reported.
+$$ R = k\,[\ce{NO2}][\ce{S(IV)}] $$
+
+The rate constant is poorly constrained. Lee and Schwartz (1983) give $k \ge 2\times10^{6}\ \mathrm{M^{-1}\,s^{-1}}$ at pH 5.8 and 6.4, a lower limit. Clifton et al. (1988) find $1.2$–$3\times10^{7}$ over pH 5.3–13. The value $1.4\times10^{5}$, sometimes quoted for pH 5.8 with the Lee and Schwartz citation, is not in that paper. The plot uses the lower limit.
+
+Sources also differ on whether $k$ refers to $\ce{NO2}$ loss or to $\ce{S(IV)}$ loss, a factor of 2. Check which one before you copy a value into a mechanism.
+
+The MCM3.3.1–CAPRAM4.0 mechanism file checked here has no direct $\ce{NO2 + S(IV)}$ reaction.
+
+Ref: Lee and Schwartz 1983; Clifton et al. 1988; Cheng et al. 2016; Liu and Abbatt 2021
+
+@@ x89 | Metal-catalysed autoxidation
+Dissolved iron and manganese catalyse the oxidation of $\ce{S(IV)}$ (dissolved sulfur dioxide, bisulfite and sulfite) by $\ce{O2}$ itself, so no other oxidant is consumed. Together the two metals act more strongly than the sum of each alone (synergy). An empirical fit at 297 K reads
+$$ R = k\,[\ce{H+}]^{n}[\ce{Mn}][\ce{Fe}][\ce{S(IV)}] $$
+with $k = 3.72\times10^{7}$, $n = -0.74$ for pH 2.6–4.2 and $k = 2.51\times10^{13}$, $n = +0.67$ for pH 4.2–6.5, on an $\mathrm{M^{-2}\,s^{-1}}$ basis. At pH 4.2 the two branches give about $4.8$ and $3.9\times10^{10}$.
+
+Behind the fit is a radical chain through $\ce{SO3^{\bullet -}}$, $\ce{SO5^{\bullet -}}$ and $\ce{SO4^{\bullet -}}$ (radicals: molecules with an unpaired electron, hence very reactive). Organics that scavenge these chain carriers inhibit it, and so does high ionic strength (a high concentration of dissolved ions). Iron solubility falls above pH 4.
+
+A power law fitted to lab data is a surrogate model. CAPRAM does not use it: it resolves the radical chain and the Fe and Mn steps explicitly.
+
+Ref: Ibusuki and Takeuchi 1987; Martin and Good 1991
+
+@@ x90 | Organic peroxides
+Organic hydroperoxides, $\ce{ROOH}$ (an $\ce{-OOH}$ group on a carbon skeleton $\ce{R}$), oxidise bisulfite $\ce{HSO3-}$, one form of dissolved $\ce{S(IV)}$, in an acid-catalysed reaction like that of $\ce{H2O2}$:
+$$ R = k\,[\ce{H+}][\ce{ROOH}][\ce{HSO3-}] $$
+
+For methyl hydroperoxide, $\ce{CH3OOH}$, $k \approx 1.8\times10^{7}\ \mathrm{M^{-2}\,s^{-1}}$; peracetic acid reacts faster.
+
+The pathway is minor in clouds, because these peroxides are much less soluble than $\ce{H2O2}$ and little of them reaches the drops. It is more relevant in particles rich in secondary organic aerosol (SOA, organic matter condensed from oxidised gases), where organic peroxides are made in place.
+
+Ref: Lind et al. 1987
+
+@@ x91 | Radical-initiated oxidation
+Radicals (molecules with an unpaired electron, hence very reactive) such as $\ce{\rad OH}$ and $\ce{NO3^{\bullet}}$ attack bisulfite and start a chain reaction that converts $\ce{S(IV)}$ to sulfate:
+$$ \ce{\rad OH + HSO3- -> SO3^{\bullet -} + H2O} $$
+with $k = 2.7\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$. Oxygen then adds to give $\ce{SO5^{\bullet -}}$, and the chain propagates.
+
+For a modeller the chain is a branching process. One initiation event starts a radical; each propagation step makes one sulfate and passes the radical on; termination kills it. If the radical survives each cycle with probability $p$, the number of cycles is geometric with mean
+$$ \nu = \frac{p}{1-p} $$
+the chain length, i.e. sulfate made per initiation.
+
+In real cloud water chain lengths are short, because organics intercept $\ce{SO4^{\bullet -}}$ and so lower $p$.
+
+@@ x92 | FeOH²⁺ + HSO₃⁻ → Fe²⁺ + SO₃•⁻
+This is an initiation step of the radical chain that oxidises $\ce{S(IV)}$ (dissolved sulfur dioxide, bisulfite $\ce{HSO3-}$, sulfite) to sulfate. A radical has an unpaired electron, hence is very reactive. Initiation makes the first radical, $\ce{SO3^{\bullet -}}$, from stable species. Here a dissolved iron(III) hydroxo complex takes one electron from bisulfite and becomes $\ce{Fe^2+}$.
+
+With $k = 30\ \mathrm{M^{-1}\,s^{-1}}$ this thermal (dark) initiation is slow.
+
+Example: for bisulfite at $10^{-4}$ M, each $\ce{FeOH^2+}$ reacts at $3\times10^{-3}\ \mathrm{s^{-1}}$, once every 330 s or so.
+
+Photolysis of Fe(III) complexes and any source of $\ce{\rad OH}$, $\ce{NO3^{\bullet}}$ or $\ce{Cl2^{\bullet -}}$ start the chain much faster in daylight.
+
+@@ x93 | Mn²⁺ + HSO₃⁻ ⇌ MnHSO₃⁺
+Manganese(II) binds bisulfite as a ligand (an ion attached to the metal) to form the complex $\ce{MnHSO3+}$. The complex is the Mn entry point into the $\ce{S(IV)}$ radical chain (the radical chain that oxidises $\ce{S(IV)}$, dissolved sulfur dioxide and its ions, to sulfate): it reacts with $\ce{Mn^3+}$ to give $\ce{SO3^{\bullet -}}$ (next row).
+$$ K = \frac{[\ce{MnHSO3+}]}{[\ce{Mn^2+}][\ce{HSO3-}]} = 3\times10^{4}\ \mathrm{M^{-1}} $$
+
+The back reaction is $1.0\times10^{3}\ \mathrm{s^{-1}}$, so the forward one is $K$ times that, $3\times10^{7}\ \mathrm{M^{-1}\,s^{-1}}$.
+
+Example: at $[\ce{HSO3-}] = 10^{-4}$ M the complexed fraction is $K[\ce{HSO3-}]/(1+K[\ce{HSO3-}]) = 0.75$, reached in about 0.25 ms. That is fast enough to treat the step as an equilibrium, a fixed point of the fast subsystem.
+
+@@ x94 | •OH / NO₃• + HSO₃⁻ → SO₃•⁻
+The radicals $\ce{\rad OH}$ and $\ce{NO3^{\bullet}}$ (molecules with an unpaired electron) oxidise bisulfite and make the sulfite radical $\ce{SO3^{\bullet -}}$. This is the fast, daylight initiation of the $\ce{S(IV)}$ chain (the radical chain that oxidises $\ce{S(IV)}$, dissolved sulfur dioxide and its ions, to sulfate).
+
+Rate constants with bisulfite are $2.7\times10^{9}$ ($\ce{\rad OH}$) and $1.3\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$ ($\ce{NO3^{\bullet}}$). With sulfite, $\ce{SO3^2-}$: $4.6\times10^{9}$ for $\ce{\rad OH}$ and $3.0\times10^{8}$ for $\ce{NO3^{\bullet}}$.
+
+Values near $10^{9}$–$10^{10}$ are close to the limit set by how fast two molecules can meet by diffusion in water, so almost every encounter reacts. The initiation rate is then set by the radical supply, not by the rate constant.
+
+@@ x95 | SO₃•⁻ + O₂ → SO₅•⁻
+A propagation step of the $\ce{S(IV)}$ chain (the radical chain that oxidises $\ce{S(IV)}$, dissolved sulfur dioxide and its ions, to sulfate): the sulfite radical adds an oxygen molecule and becomes the peroxymonosulfate radical $\ce{SO5^{\bullet -}}$. The radical is passed on, not destroyed.
+
+With $k = 2.5\times10^{9}\ \mathrm{M^{-1}\,s^{-1}}$ and dissolved $\ce{O2}$ at about 0.27 mM in air-saturated water, the pseudo-first-order rate is
+$$ k[\ce{O2}] \approx 7\times10^{5}\ \mathrm{s^{-1}} $$
+a lifetime of about 1.5 µs. The step is effectively instantaneous and $\ce{SO3^{\bullet -}}$ never accumulates.
+
+For a solver this is the stiffest time scale of the chain. A quasi-steady-state treatment, or simply mapping every $\ce{SO3^{\bullet -}}$ to $\ce{SO5^{\bullet -}}$, removes it.
+
+@@ x96 | SO₅•⁻ + HSO₃⁻ → HSO₅⁻ + SO₃•⁻
+The slow propagation step of the $\ce{S(IV)}$ chain (the radical chain that oxidises $\ce{S(IV)}$, dissolved sulfur dioxide and its ions, to sulfate), $k = 8.6\times10^{3}\ \mathrm{M^{-1}\,s^{-1}}$. The radical $\ce{SO5^{\bullet -}}$ takes an electron from bisulfite, becomes peroxymonosulfate $\ce{HSO5-}$ and leaves a new $\ce{SO3^{\bullet -}}$, which closes the cycle.
+
+A second channel gives $\ce{SO4^2- + SO4^{\bullet -} + H+}$ with $3.6\times10^{2}$. With sulfite, $\ce{SO3^2-}$, the two channels are $2.1\times10^{5}$ and $5.5\times10^{5}$, together about 85 times faster. That is one reason the chain speeds up with pH.
+
+Example: at $[\ce{HSO3-}] = 10^{-4}$ M one turn takes about 1.2 s, against microseconds for the $\ce{O2}$ step. The slow step sets the cycle time, and its competition with termination sets the chain length.
+
+@@ x97 | SO₅•⁻ + Fe²⁺ → HSO₅⁻ + FeOH²⁺
+In this step the radical $\ce{SO5^{\bullet -}}$ (a molecule with an unpaired electron) oxidises iron(II) back to iron(III), with $k = 2.65\times10^{7}\ \mathrm{M^{-1}\,s^{-1}}$. The product $\ce{HSO5-}$, peroxymonosulfate, still carries oxidising power for sulfate formation.
+
+The step regenerates the $\ce{FeOH^2+}$ that the initiation step ($\ce{FeOH^2+ + HSO3-}$) used up. Iron therefore cycles between Fe(III) and Fe(II) and is not used up: with this step it is a catalyst rather than a reactant.
+
+In a model this shows up as a conserved total iron with a fast-moving Fe(II)/Fe(III) ratio. Fixing that ratio, or the total, by hand removes the feedback.
+
+@@ x98 | SO₅•⁻ + Mn²⁺ → HSO₅⁻ + Mn³⁺
+The radical $\ce{SO5^{\bullet -}}$ (unpaired electron, very reactive) oxidises manganese(II) to manganese(III), with $k = 1\times10^{10}\ \mathrm{M^{-1}\,s^{-1}}$. That is about 400 times faster than the iron(II) step ($2.65\times10^{7}$).
+
+The $\ce{Mn^3+}$ it makes reacts with the bisulfite complex $\ce{MnHSO3+}$, which starts a new chain, and with $\ce{Fe^2+}$, which returns iron to Fe(III). This coupling of the two metal cycles is the origin of the Fe–Mn synergy: together the metals oxidise $\ce{S(IV)}$ (dissolved sulfur dioxide, bisulfite, sulfite) faster than the sum of each alone.
+
+In terms of the chain, the radical is handed to the metal and back to sulfur, so it is not lost, and the by-product $\ce{HSO5-}$ can still branch (see the $\ce{HSO5-}$ + metal row).
+
+@@ x99 | HSO₅⁻ + Fe²⁺ / Mn²⁺ → SO₄•⁻ + M(III)
+Peroxymonosulfate, $\ce{HSO5-}$, has an $\ce{O-O}$ bond like hydrogen peroxide. Iron(II) or manganese(II) splits it and makes the sulfate radical $\ce{SO4^{\bullet -}}$ (a molecule with an unpaired electron, very reactive), with $k = 3\times10^{4}\ \mathrm{M^{-1}\,s^{-1}}$. It is a Fenton-like decomposition, after the Fenton reaction in which $\ce{Fe^2+}$ splits $\ce{H2O2}$ into $\ce{\rad OH}$.
+
+For the chain this is delayed branching. The propagation step $\ce{SO5^{\bullet -} + HSO3-}$ already passed its radical on; its stable by-product $\ce{HSO5-}$ now creates an extra one. Net, one chain radical can yield more than one. If branching outpaces termination, the radical pool grows: the supercritical case of a branching process.
+
+M(III) is the oxidised metal, Fe(III) or Mn(III).
+
+@@ x100 | SO₄•⁻ + HSO₃⁻ → SO₄²⁻ + SO₃•⁻ + H⁺
+A propagation step of the radical chain that oxidises $\ce{S(IV)}$ (dissolved sulfur dioxide, bisulfite $\ce{HSO3-}$, sulfite $\ce{SO3^2-}$). The sulfate radical $\ce{SO4^{\bullet -}}$ (unpaired electron, very reactive) takes an electron from bisulfite: it becomes sulfate and leaves a new $\ce{SO3^{\bullet -}}$, so the chain goes on.
+
+The rate constant is $5.8\times10^{8}\ \mathrm{M^{-1}\,s^{-1}}$; with sulfite, $3.4\times10^{8}$.
+
+$\ce{SO4^{\bullet -}}$ also reacts with the metals: $4.6\times10^{9}$ with $\ce{Fe^2+}$ and $1.4\times10^{7}$ with $\ce{Mn^2+}$. At equal concentrations $\ce{Fe^2+}$ takes it about 8 times faster than bisulfite does. Which partner wins decides whether the radical propagates.
+
+@@ x101 | HSO₅⁻ + HSO₃⁻ + H⁺ → 2 SO₄²⁻ + 3 H⁺
+A non-radical product step: peroxymonosulfate, $\ce{HSO5-}$, oxidises bisulfite directly, without radicals. Each $\ce{HSO5-}$ gives two sulfate ions, one from itself and one from the bisulfite.
+
+The rate law is third order, $k[\ce{H+}][\ce{HSO5-}][\ce{HSO3-}]$ with $k = 7.1\times10^{6}\ \mathrm{M^{-2}\,s^{-1}}$. The proton in the rate law is acid catalysis, as in the $\ce{H2O2}$ reaction: it is given back, and the reaction releases two more, so the net yield is two $\ce{H+}$.
+
+Example: at pH 4 the pseudo-second-order constant is $7.1\times10^{6}\times10^{-4} \approx 710\ \mathrm{M^{-1}\,s^{-1}}$.
+
+This step and the metal-catalysed split of $\ce{HSO5-}$ compete for the same intermediate. One ends in sulfate, the other in a new radical.
+
+@@ x102 | SO₅•⁻ + SO₅•⁻ → S₂O₈²⁻ + O₂
+A termination step: two chain radicals $\ce{SO5^{\bullet -}}$ (unpaired electron, very reactive) meet and form the stable peroxodisulfate $\ce{S2O8^2-}$, with $k = 4.8\times10^{7}\ \mathrm{M^{-1}\,s^{-1}}$. Two chains end at once.
+
+The parallel channel to $\ce{2 SO4^{\bullet -} + O2}$, with $2.2\times10^{8}$, does not terminate: the radicals live on as sulfate radicals. Only about 18 % of the encounters, $4.8/(4.8+22)$, end the chain.
+
+Self-reaction is second order in the radical, so its weight grows with the radical concentration. Strong initiation therefore gives shorter chains, as in any chain with quadratic termination, where the chain length falls like one over the square root of the initiation rate.
+
+@@ x103 | SO₅•⁻ + HO₂ / O₂•⁻
+$\ce{HO_x}$ radicals, $\ce{HO2^{\bullet}}$ and its base form superoxide $\ce{O2^{\bullet -}}$, react with the chain carrier $\ce{SO5^{\bullet -}}$ at $1.7\times10^{9}$ and $2.3\times10^{8}\ \mathrm{M^{-1}\,s^{-1}}$. A radical is a molecule with an unpaired electron, hence very reactive.
+
+This ends the radical chain, but not sulfate formation. The products $\ce{SO5O2H-}$ and $\ce{HSO5-}$ still oxidise $\ce{HSO3-}$ to sulfate: at $3\times10^{5}$ and by the peroxymonosulfate steps of the table. In a branching-process picture these are dead lineages that still leave a final offspring.
+
+The chain is also ended by $\ce{Cu+}$ ($\ce{SO4^{\bullet -} + Cu+}$: $3.0\times10^{8}$) and by every organic or halide that takes $\ce{SO4^{\bullet -}}$, for example
+$$ \ce{SO4^{\bullet -} + Cl- <=> SO4^2- + \rad Cl} $$
+forward $2.5\times10^{8}$.
+
+@@ x104 | Carbonates
+Calcite, $\ce{CaCO3}$, and dolomite are carbonate minerals in dust. A carbonate is a base: it neutralises acids and raises the pH of any water on the grain. Taking up $\ce{HNO3}$ and $\ce{SO2}$ converts it, for nitric acid
+$$ \ce{CaCO3 + 2 HNO3 -> Ca(NO3)2 + CO2 + H2O} $$
+
+The product, calcium nitrate, is deliquescent: it absorbs water vapour until it dissolves into a solution. So an initially dry dust grain acquires an aqueous coating, which opens it to aqueous chemistry.
+
+Carbonate dust is much more reactive toward $\ce{HNO3}$ than gypsum (calcium sulfate).
+
+@@ x106 | Goethite and hematite
+Iron oxides are the coloured part of mineral dust. Poorly ordered iron(III) hydroxide, ferrihydrite, ages to the crystalline minerals goethite, $\ce{\alpha-FeO(OH)}$, and hematite, $\ce{\alpha-Fe2O3}$.
+
+Crystalline forms dissolve slowly, so they release little soluble iron for aqueous chemistry. They dominate the short-wave (solar) absorption of dust, which gives it its red-brown colour.
+
+For a model this means dust optics cannot be fixed per unit mass: the absorption depends on the iron-oxide fraction. Mineralogy-resolved models are needed for radiative effects.
+
+@@ x107 | Titanium dioxide
+Titanium dioxide, $\ce{TiO2}$, is the most photoactive dust mineral. It is a semiconductor: a UV photon with energy above the band gap lifts an electron into the conduction band and leaves a positive hole behind.
+
+The electron–hole pair drives redox chemistry at the surface. Holes oxidise adsorbed $\ce{SO2}$ and $\ce{NO2}$ and make $\ce{\rad OH}$; electrons reduce $\ce{O2}$ to superoxide $\ce{O2^{\bullet -}}$. Both products are radicals (unpaired electron, very reactive).
+
+The grain is a photocatalyst: it is not consumed, and the rate scales with UV light and surface area rather than with the amount of $\ce{TiO2}$ dissolved.
+
+@@ lad0 | VOC
+Volatile organic compounds (VOC) are the start of the ladder: isoprene, terpenes, aromatics, ethene. They are emitted as gases and barely dissolve. Their effective Henry constant (dissolved concentration per unit partial pressure), $H^{*}$, is below $1\ \mathrm{M\,atm^{-1}}$.
+
+The fraction in cloud water is $H^{*}RTL/(1+H^{*}RTL)$, with $L$ the liquid water volume fraction.
+
+Example: $H^{*} = 1\ \mathrm{M\,atm^{-1}}$, $T = 298$ K, $L = 10^{-6}$ ($1\ \mathrm{g\,m^{-3}}$) gives about $2\times10^{-5}$.
+
+So VOC are oxidised in the gas phase, by $\ce{\rad OH}$, $\ce{O3}$ and $\ce{NO3^{\bullet}}$. Each oxidation step adds oxygen and makes the products more soluble.
+
+@@ lad1 | Carbonyls
+Carbonyls carry a $\ce{C=O}$ group: glyoxal, methylglyoxal, glycolaldehyde. They are the crossing point of the ladder, from gas to cloud water.
+
+These small carbonyls hydrate: water adds across the $\ce{C=O}$ bond and makes a diol. The hydrate is very soluble, so the effective Henry constant $H^{*}$, which counts both forms, is $10^{3}$–$10^{5}\ \mathrm{M\,atm^{-1}}$.
+
+Example: in a cloud with $1\ \mathrm{g\,m^{-3}}$ of water at 298 K, the dissolved fraction $H^{*}RTL/(1+H^{*}RTL)$ is about 2 % for $H^{*} = 10^{3}$ and about 70 % for $10^{5}$.
+
+The unsaturated $\ce{C4}$ carbonyls MVK and MACR ($H \approx 40$ and $6\ \mathrm{M\,atm^{-1}}$) do not hydrate and stay in the gas phase.
+
+@@ lad2 | Mono-acids
+Monocarboxylic acids carry one acid group, $\ce{-COOH}$: glyoxylic, pyruvic, glycolic, acetic acid. They are the first rung that is formed in the aqueous phase.
+
+Dissolved $\ce{\rad OH}$ (a radical: unpaired electron, very reactive) oxidises the hydrated carbonyls to them, with rate constants of about $10^{9}\ \mathrm{M^{-1}\,s^{-1}}$. The pseudo-first-order lifetime of a carbonyl is then $1/(k[\ce{\rad OH}])$.
+
+The smaller acids can return to the gas phase when the cloud evaporates, so not all carbon formed in the drop stays in the particle.
+
+@@ lad3 | Diacids
+Dicarboxylic acids carry two acid groups: oxalic, ketomalonic, tartaric acid. They are the last organic rung of the aqueous ladder.
+
+Oxalate, the anion of oxalic acid ($\ce{C2O4^2-}$), is the end product. It stays in the particle when the cloud evaporates, and it binds iron: it acts as a ligand, an ion that attaches to the metal and forms a complex. This changes the iron chemistry, since Fe(III)–oxalate complexes absorb sunlight and photolyse.
+
+Oxalate is therefore both a sink of organic carbon and a switch for the iron cycle.
+
+@@ lad4 | CO₂
+Carbon dioxide is the final oxidation state of carbon, +4: nothing further can be oxidised. Reaching it removes the carbon from the organic aerosol.
+
+The last step runs through $\ce{\rad OH}$ or through photolysis of Fe(III)–oxalato complexes (iron bound to oxalate). Their quantum yield is $\Phi \approx 1$: almost every absorbed photon breaks a complex. The photolysis rate is
+$$ J = \int \sigma(\lambda)\,\Phi(\lambda)\,F(\lambda)\,d\lambda $$
+with $\sigma$ the absorption cross-section and $F$ the actinic flux.
+
+@@ phr0 | Sulfate–organic PM
+Fine continental particles of sulfate and organic matter (PM, particulate matter) span pH ≈ −1 to 4.6. Typical central values are 0 to 3.
+
+pH is $-\log_{10}$ of the hydrogen ion activity, so pH −1 means an activity of $10\ \mathrm{M}$, a strong acid. These particles hold little water and much sulfuric acid, so the acid is concentrated.
+
+Particle pH is usually inferred from thermodynamic models rather than measured. Across this range a rate that is first order in $[\ce{H+}]$ changes by more than five orders of magnitude.
+
+Ref: Pye et al. 2020; Tilgner et al. 2021
+
+@@ phr1 | Biomass burning
+Smoke particles from biomass burning span pH ≈ 1 to 6.
+
+They are rich in potassium $\ce{K+}$ and ammonium $\ce{NH4+}$, cations that balance the acid anions and so keep the pH higher than in sulfate particles. Organic acids buffer: a buffer is a weak acid with its base form, which absorbs added acid or base and holds the pH near its pKa (the pH at which the acid is half dissociated).
+
+Ref: Pye et al. 2020; Tilgner et al. 2021
+
+@@ phr2 | Mineral dust
+Mineral dust spans pH ≈ 3 to 8, the most alkaline particles in the figure.
+
+Carbonates such as calcite, $\ce{CaCO3}$, are bases. They neutralise the acids taken up from the gas and hold the pH high. This buffering lasts until the alkalinity (the acid-neutralising capacity) is consumed; then the pH drops quickly, like a titration passing its end point.
+
+Ref: Pye et al. 2020; Tilgner et al. 2021
+
+@@ phr3 | Sea spray
+Sea spray particles span pH ≈ 4 to 8.
+
+Fresh spray is near pH 8, like sea water. It acidifies within minutes by uptake of $\ce{HNO3}$ and $\ce{SO2}$, which dissolve as acids. The range is therefore a time axis as much as a spread: the age of the particle sets where it sits.
+
+A model that initialises sea salt at pH 8 and holds it there would overstate pH-sensitive chemistry such as the ozone oxidation of $\ce{S(IV)}$ (dissolved sulfur dioxide).
+
+Ref: Pye et al. 2020; Tilgner et al. 2021
+
+@@ phr4 | Cloud and fog
+Cloud and fog water spans pH ≈ 2 to 7. Most values lie between 3 and 6.
+
+Unlike particle pH, this is measured directly: the drops are large and dilute enough to collect water and use a pH electrode.
+
+pH is $-\log_{10}$ of the hydrogen ion activity. In the dilute drops activity and concentration are almost equal, so a pH of 4 means $[\ce{H+}] \approx 10^{-4}\ \mathrm{M}$. Across 3 to 6 the solubility of $\ce{SO2}$ and the share of each oxidation pathway change by orders of magnitude.
+
+Ref: Pye et al. 2020; Tilgner et al. 2021
+
+@@ phr5 | Rain
+Rain spans pH ≈ 4 to 6.5.
+
+Pure water in equilibrium with atmospheric $\ce{CO2}$ has a pH of about 5.6, because dissolved $\ce{CO2}$ forms the weak carbonic acid. Values below that show strong acids, sulfuric and nitric, taken up in the cloud and below it. Values above it show bases such as ammonia or dust.
+
+Ref: Pye et al. 2020; Tilgner et al. 2021
+
+%% CARDS-END
+</script>
+
 <script>
 (()=>{
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1438,12 +3145,75 @@ addEventListener('scroll',()=>{if(tp.classList.contains('on'))hide()},{passive:t
 drawPart();drawSiv();calcUp();
 
 /* ---------- card index: every static card as text ---------- */
-const seen=new Set(), cards=[];
-for(const k in T){ if(/^(sp\d|howto)/.test(k)) continue; const t=T[k]; if(!t||seen.has(t)) continue; seen.add(t); cards.push(t) }
-$('#allcards .cols').innerHTML=cards.map(t=>`<article class="p cardish"><h3>${t.t} ${chips(t.ph)}</h3>${t.h}</article>`).join('');
+let cards=[];
+function buildIndex(){ const seen=new Set(); cards=[];
+  for(const k in T){ if(/^(sp\d|howto)/.test(k)) continue; const t=T[k]; if(!t||seen.has(t)) continue; seen.add(t); cards.push(t) }
+  $('#allcards .cols').innerHTML=cards.map(t=>`<article class="p cardish"><h3>${t.t} ${chips(t.ph)}</h3>${t.h}</article>`).join('');
+  $('#allcards summary').textContent=sumTxt($('#allcards').open) }
 const sumTxt=o=>(o?'Hide':'Show all')+` ${cards.length} cards`;
-$('#allcards summary').textContent=sumTxt(false);
+buildIndex();
 $('#allcards').addEventListener('toggle',e=>{$('#allcards summary').textContent=sumTxt(e.target.open)});
+
+/* ---------- LaTeX layer: once KaTeX has loaded, typeset the equation boxes and swap in the long card texts ---------- */
+const EQT={
+resist:String.raw`\frac{1}{\gamma}=\frac{1}{\Gamma_\mathrm{g}}+\frac{1}{\alpha}+\frac{1}{\Gamma_\mathrm{rxn}+\Gamma_\mathrm{sol}}`,
+aq2gas:String.raw`C_\mathrm{air}=c_\mathrm{aq}\,L\,\frac{N_\mathrm{A}}{1000}\qquad[\mathrm{molec\ cm^{-3}}]`,
+molal:String.raw`m=\frac{c_\mathrm{solute}/M}{W}\times10^{3}\ \ [\mathrm{mol\ kg^{-1}}],\qquad c,\,W\ \text{in}\ \mathrm{\mu g\ m^{-3}}`,
+henry:String.raw`[\mathrm{A}]_\mathrm{aq}=H_\mathrm{A}\,p_\mathrm{A}`,
+heff:String.raw`H^{*}=H\left(1+\frac{K_\mathrm{a1}}{[\mathrm{H^+}]}+\frac{K_\mathrm{a1}K_\mathrm{a2}}{[\mathrm{H^+}]^{2}}\right)`,
+eps:String.raw`\varepsilon_\mathrm{aq}=\frac{H^{*}RTL}{1+H^{*}RTL},\qquad L=\mathrm{LWC}\,[\mathrm{g\ m^{-3}}]\times10^{-6}`,
+hT:String.raw`H(T)=H_{298}\exp\!\left[B\left(\frac{1}{T}-\frac{1}{298}\right)\right]`,
+kt:String.raw`k_\mathrm{t}=\left(\frac{r^{2}}{3D_\mathrm{g}}+\frac{4r}{3\bar c\,\alpha}\right)^{-1},\qquad \bar c=\sqrt{\frac{8RT}{\pi M}}`,
+schw:String.raw`\frac{\mathrm{d}c_\mathrm{aq}}{\mathrm{d}t}=\frac{k_\mathrm{t}}{RT}\left(p-\frac{c_\mathrm{aq}}{H^{*}}\right)+R_\mathrm{aq}`,
+gamma:String.raw`\frac{1}{\gamma}=\frac{\bar c\,r}{4D_\mathrm{g}}+\frac{1}{\alpha}+\frac{1}{\Gamma_\mathrm{rxn}}`,
+grxn:String.raw`\Gamma_\mathrm{rxn}=\frac{4HRT}{\bar c}\sqrt{D_\mathrm{aq}k^\mathrm{I}}\left[\coth q-\frac{1}{q}\right],\qquad q=r/l`,
+khet:String.raw`k_\mathrm{het}=\frac{\gamma\,\bar c\,S}{4},\qquad S=\text{surface area density}`,
+pankow:String.raw`F_\mathrm{p}=\left(1+\frac{C^{*}}{C_\mathrm{OA}}\right)^{-1},\qquad C^{*}=\frac{10^{6}M\zeta\,p^{\circ}_\mathrm{L}}{RT}`,
+ionic:String.raw`I=\tfrac12\sum_i c_i z_i^{2}`,
+dh:String.raw`\log\gamma_i=-A z_i^{2}\sqrt{I},\qquad A=0.509\quad(I\lesssim0.01\ \mathrm{M})`,
+davies:String.raw`\log\gamma_i=-A z_i^{2}\left(\frac{\sqrt{I}}{1+\sqrt{I}}-0.3I\right)\quad(I\lesssim0.5\ \mathrm{M})`,
+salt:String.raw`\log\frac{k}{k_0}=2Az_\mathrm{A}z_\mathrm{B}\,\frac{\sqrt{I}}{1+\sqrt{I}}`,
+setsch:String.raw`\log\frac{H_0}{H}=K_\mathrm{s}\,c_\mathrm{salt}`,
+kohler:String.raw`S=a_\mathrm{w}\exp\!\left(\frac{4\sigma M_\mathrm{w}}{RT\rho_\mathrm{w}D}\right),\qquad a_\mathrm{w}=\frac{D^{3}-D_\mathrm{d}^{3}}{D^{3}-D_\mathrm{d}^{3}(1-\kappa)}`,
+hsiv:String.raw`[\mathrm{S(IV)}]=H\,p_{\mathrm{SO_2}}\left(1+\frac{K_\mathrm{a1}}{[\mathrm{H^+}]}+\frac{K_\mathrm{a1}K_\mathrm{a2}}{[\mathrm{H^+}]^{2}}\right)`,
+kp:String.raw`\ln K_\mathrm{p}=118.87-\frac{24084}{T}-6.025\ln T\qquad[\mathrm{ppb^{2}}]`,
+iepox:String.raw`k=k_{\mathrm{H^+}}a_{\mathrm{H^+}}+\sum k_\mathrm{nuc}[\mathrm{nuc}]\,a_{\mathrm{H^+}}+k_{\mathrm{HSO_4^-}}[\mathrm{HSO_4^-}]`,
+gae:String.raw`c_\mathrm{s}=-\frac{1}{RT}\left(\frac{\partial\sigma}{\partial\ln a_\mathrm{s}}\right)`,
+lh:String.raw`R_\mathrm{LH}=k_\mathrm{s}[\mathrm{Y}]_\mathrm{s}\,\frac{K_\mathrm{X}[\mathrm{X}]_\mathrm{g}}{1+K_\mathrm{X}[\mathrm{X}]_\mathrm{g}}`,
+er:String.raw`R_\mathrm{ER}=\gamma_0\,\frac{\bar c}{4}\,[\mathrm{X}]_\mathrm{g}\,\theta_\mathrm{Y}`,
+se:String.raw`D=\frac{k_\mathrm{B}T}{6\pi\eta a},\qquad \tau_\mathrm{mix}=\frac{d_\mathrm{p}^{2}}{4\pi^{2}D}`,
+ode1:String.raw`\frac{\mathrm{d}c_\mathrm{g}}{\mathrm{d}t}=R_\mathrm{g}-\sum_k k_{\mathrm{t},k}L_k\left(c_\mathrm{g}-\frac{c_{\mathrm{aq},k}}{H^{*}RT}\right)`,
+ode2:String.raw`\frac{\mathrm{d}c_{\mathrm{aq},k}}{\mathrm{d}t}=R_{\mathrm{aq},k}+k_{\mathrm{t},k}\left(c_\mathrm{g}-\frac{c_{\mathrm{aq},k}}{H^{*}RT}\right)`
+};
+const MACROS={'\\rad':'{}^{\\bullet}'};   /* \rad OH = hydroxyl radical with its dot */
+const MATH={delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,strict:'ignore',macros:MACROS};
+const plain=s=>s.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+/* a block is a run of non-blank lines; inside it, a line that starts with $$ is a display equation, the other
+   lines join into paragraphs */
+function blockHtml(lines){ let o='',p=[]; const flush=()=>{ if(p.length){ o+=`<p>${p.join(' ')}</p>`; p=[] } };
+  lines.forEach(l=>{ if(l.startsWith('$$')){ flush(); o+=`<div class="dm">${l}</div>` } else p.push(l) }); flush(); return o }
+function cardHtml(lines){
+  return lines.join('\n').split(/\n[ \t]*\n/).map(b=>b.trim()).filter(Boolean).map(b=>{
+    const ls=b.split('\n').map(l=>l.trim());
+    if(/^Ref:/.test(ls[0])) return `<div class="ref">${b.slice(4).trim()}</div>`;
+    if(/^Example:/.test(ls[0])){ ls[0]=ls[0].slice(8).trim(); return `<div class="ex">${blockHtml(ls.filter(Boolean))}</div>` }
+    return blockHtml(ls) }).join('') }
+function applyTex(){ try{ applyTex0() }catch(err){ console.error('LaTeX layer failed, keeping the HTML cards',err); document.body.classList.remove('tex') } }
+function applyTex0(){
+  if(!window.katex||!window.renderMathInElement) return;
+  document.body.classList.add('tex');
+  $$('[data-e]').forEach(e=>{ const s=EQT[e.dataset.e]; if(s) katex.render(s,e,{displayMode:true,throwOnError:false,strict:'ignore',macros:MACROS}) });
+  const src=($('#card-text')||{}).textContent||'', ents=[]; let c=null;
+  src.split('\n').forEach(l=>{ if(/^%%/.test(l)) return; const m=l.match(/^@@(\+?)\s*(\S+)\s*\|\s*(.*)$/);
+    if(m){ c={add:!!m[1],k:m[2],t:m[3],lines:[]}; ents.push(c) } else if(c) c.lines.push(l) });
+  const box=document.createElement('div');
+  ents.forEach(e=>{ const t=T[e.k];
+    if(!t){ console.warn('card-text: no card',e.k); return }
+    if(plain(t.t)!==plain(e.t)){ console.warn('card-text: title mismatch',e.k,'|',plain(t.t),'|',e.t); return }
+    box.innerHTML=cardHtml(e.lines); renderMathInElement(box,MATH);
+    t.h=(e.add?t.h:'')+`<div class="tx">${box.innerHTML}</div>` });
+  buildIndex() }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyTex); else applyTex();
 
 /* ---------- scroll spy for the section bar ---------- */
 const nav=$('nav.jump'), navA=$$('nav.jump a');

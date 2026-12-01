@@ -4,8 +4,9 @@ Atmospheric Multiphase Chemistry Cheat Sheet
 
 **Open it online: https://karljohnsonnn.github.io/amc-cheatsheet/**
 
-A single interactive HTML page: open the link above, or `index.html` in a browser. It needs no build step, no server and no
-JavaScript library. Web fonts come from Google Fonts; without a network the page falls back to system fonts.
+A single interactive HTML page: open the link above, or `index.html` in a browser. It needs no build step and no server.
+Equations and the hover cards are typeset in LaTeX fonts by KaTeX (with mhchem), loaded from the jsDelivr CDN;
+web fonts come from Google Fonts. Without a network the page shows shorter plain-HTML cards and system fonts.
 
 ## What is on it
 
@@ -19,6 +20,8 @@ JavaScript library. Web fonts come from Google Fonts; without a network the page
 - Reference panels: units, Henry constants, acid constants, activity models, aqueous rate constants, sulfur,
   nitrogen, organics, the air-water interface, dust and soot, models, and resources and references.
 - Evidence marks (established, debated, open problem) on the panels and topics where it matters.
+- Hover cards written for readers new to chemistry: short paragraphs, terms defined in each card, every equation
+  on its own centred line, worked examples with the arithmetic.
 - Every section folds from its title; "Collapse all" in the section bar. A card index at the end lists every
   hover card as plain text, so the page can be searched and printed.
 
