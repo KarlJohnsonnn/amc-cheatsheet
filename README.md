@@ -2,7 +2,9 @@
 
 Atmospheric Multiphase Chemistry Cheat Sheet
 
-A single interactive HTML page: open `index.html` in a browser. It needs no build step, no server and no
+**Open it online: https://karljohnsonnn.github.io/amc-cheatsheet/**
+
+A single interactive HTML page: open the link above, or `index.html` in a browser. It needs no build step, no server and no
 JavaScript library. Web fonts come from Google Fonts; without a network the page falls back to system fonts.
 
 ## What is on it
