@@ -481,6 +481,7 @@ nav.jump .navall:hover,nav.jump .navall:focus-visible{text-decoration:underline;
 #fm .tour .nav .n{font:500 11px var(--f-m);color:var(--ink2)}
 #fm .parts-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:0 0 10px;font:400 12.5px/1.5 var(--f-b);color:var(--ink2)}
 #fm .parts-row b{font-weight:600;color:var(--ink)}
+#fm .parts-row[hidden],#fm .fm-lg[hidden]{display:none}
 #fm .parts-row .pp{display:inline-flex;gap:6px;align-items:baseline;white-space:nowrap}
 #fm .parts-row .pl{font:700 12px var(--f-d);color:var(--ink)}
 #fm .sota{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
@@ -655,12 +656,13 @@ nav.jump .navall:hover,nav.jump .navall:focus-visible{text-decoration:underline;
 <p class="fm-intro"><b>New to the field?</b> Read the parts A–G clockwise, as the life of a molecule from emission and gas-phase oxidation to secondary aerosol and its impacts, or follow the 11-stop path in the panel. Hover a topic, a curve or a ring segment to read it; click or tap to pin it in the panel, where each topic links to its section of this sheet. Curves run from a to b through the common branches. Pale grey bands under the curves are domain pairs with three or more connections, width by their number.</p>
 <div id="fm">
   <div class="controls" id="controls"></div>
-  <div class="parts-row" id="lgParts"></div>
+  <div class="parts-row" id="lgPartsRow" hidden></div>
   <div class="main" id="main">
     <div class="stage" id="stage">
       <div class="stage-in" id="stageIn">
         <svg id="wheel" role="group" aria-label="Radial tree of atmospheric multiphase chemistry with bundled cross-connections"></svg>
         <div class="fm-lg fm-lg-tl" id="lgPhase"></div>
+        <div class="fm-lg fm-lg-tr" id="lgParts"></div>
         <div class="fm-lg fm-lg-bl" id="lgMarks"></div>
         <div class="fm-lg fm-lg-br" id="lgLinks"></div>
       </div>
@@ -4204,8 +4206,10 @@ openFor(location.hash); syncAll();
   function buildLegends() {
     const lp = $('#lgPhase'); lp.append(H('b', null, 'Phase (dot colour)'));
     Object.keys(A.phases).forEach(c => { const r = H('div'); r.append(H('i', 'sw bg-' + c), A.phases[c]); lp.append(r); });
-    const lt = $('#lgParts'); lt.append(H('b', null, 'Parts of the inner ring, clockwise:'));        /* a row above the wheel: long names never run into the disc */
-    parts.forEach(p => { const r = H('span', 'pp'); r.append(H('span', 'pl', p.id), p.n); lt.append(r); });
+    const lt = $('#lgParts'); lt.append(H('b', null, 'Parts (inner ring), clockwise'));
+    parts.forEach(p => { const r = H('div'); r.append(H('span', null, p.n), H('span', 'pl', p.id)); lt.append(r); });
+    const lr = $('#lgPartsRow'); lr.append(H('b', null, 'Parts of the inner ring, clockwise:'));
+    parts.forEach(p => { const r = H('span', 'pp'); r.append(H('span', 'pl', p.id), p.n); lr.append(r); });
     const lm = $('#lgMarks'); lm.append(H('b', null, 'Topic marks'));
     STATI.forEach(s => { const r = H('div'); r.append(stGlyph(s), A.status[s] + (s === 'est' ? '' : ' (italic label)')); lm.append(r); });
     let r = H('div'); r.append(H('i', 'sq bg-i'), 'small square: further phase'); lm.append(r);
@@ -4363,7 +4367,7 @@ openFor(location.hash); syncAll();
     let D, side;
     if (wrapW >= Dmin + 2 + gap + panelMin) { side = true; D = Math.max(Dmin, Math.min(Dh, wrapW - 2 - gap - panelMin)); }
     else { side = false; D = Math.max(Dmin, Math.min(Dh, wrapW - 2)); }
-    const R = D / 2;
+    const R = D / 2 * rScale;                                     /* rScale < 1 leaves room in the corners */
     const fs = R < 470 ? 11 : Math.min(13, 11 * R / 470);
     /* name ring: one line if every domain name fits on its segment, otherwise a taller ring and two lines */
     let kOut = K_OUT, pick = chooseWrap(R, fs, kOut);
@@ -4413,7 +4417,7 @@ openFor(location.hash); syncAll();
   function draw() {
     const g = G, R = g.R;
     svg.replaceChildren();
-    svg.setAttribute('viewBox', (-R) + ' ' + (-R) + ' ' + g.D + ' ' + g.D);
+    svg.setAttribute('viewBox', (-g.D / 2) + ' ' + (-g.D / 2) + ' ' + g.D + ' ' + g.D);
     svg.setAttribute('width', g.D); svg.setAttribute('height', g.D);
     svg.style.setProperty('--fs', g.fs.toFixed(2) + 'px');
     els = { leaf: {}, link: [], lhit: [], band: {}, sk: [], cnt: {}, grp: {} };
@@ -4815,14 +4819,40 @@ openFor(location.hash); syncAll();
   }
 
   /* ---------- start, resize ---------- */
-  let raf = 0, wasOver = false;
+  let raf = 0, wasOver = false, rScale = 1;
   function redraw() {
     raf = 0;
     hideCard();
-    layout(); draw(); apply();
+    rScale = 1;
+    for (;;) {                                   /* shrink the disc in 2 % steps (at most 10 %) until the corner legend fits */
+      layout(); draw(); apply();
+      const last = rScale <= 0.901;
+      if (fitPartsLegend(last) || last) break;
+      rScale -= 0.02;
+    }
     const over = stage.scrollWidth > stage.clientWidth + 1;      // narrow window: the wheel scrolls in its own box
     if (over && !wasOver) stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
     wasOver = over;
+  }
+  /* The free space in the top-right corner narrows towards the disc. Each legend line is right-aligned, so the
+     line's left end must stay outside the circle; try font sizes from 11.5 down to 9 px, else show the row above. */
+  function fitPartsLegend(last) {
+    const lt = $('#lgParts'), lr = $('#lgPartsRow'); if (!lt || !lr || !G) return;
+    lt.hidden = false;
+    const box = stageIn.getBoundingClientRect(), cx = box.left + G.D / 2, cy = box.top + G.D / 2, R = G.R;
+    const clear = () => [...lt.children].every(c => {
+      const rg = document.createRange(); rg.selectNodeContents(c);   /* the text itself, not the full-width row */
+      const r = rg.getBoundingClientRect();
+      const nx = Math.max(r.left, Math.min(cx, r.right)), ny = Math.max(r.top, Math.min(cy, r.bottom));
+      return Math.hypot(nx - cx, ny - cy) >= R - 1;                  /* the outer ring ends at R - 3 */
+    });
+    const sizes = last ? [11.5, 11, 10.5, 10, 9.5, 9] : [11.5, 11, 10.5, 10];
+    for (const fs of sizes) {
+      lt.style.fontSize = fs + 'px'; lt.style.lineHeight = Math.round(fs * 1.34) + 'px';
+      if (clear()) { lr.hidden = true; return true; }
+    }
+    if (last) { lt.hidden = true; lr.hidden = false; }
+    return false;
   }
   function schedule() { if (!raf) raf = requestAnimationFrame(redraw); }
   buildLegends(); buildControls();
