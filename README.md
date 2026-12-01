@@ -2,17 +2,23 @@
 
 Atmospheric Multiphase Chemistry Cheat Sheet
 
-A single interactive HTML page: open `index.html` in a browser. It needs no build step and no server.
-Web fonts come from Google Fonts; without a network the page falls back to system fonts.
+A single interactive HTML page: open `index.html` in a browser. It needs no build step, no server and no
+JavaScript library. Web fonts come from Google Fonts; without a network the page falls back to system fonts.
 
 ## What is on it
 
 - A droplet schematic of the six uptake steps (gas diffusion, accommodation, bulk diffusion, Henry equilibrium,
-  bulk and interfacial reaction) with hover cards.
+  bulk and interfacial reaction).
+- A field map: 94 topics of the field on one wheel, with 108 cross-connections. Hover a topic or a curve to
+  read it, click to pin it; a pinned topic links to its section of the sheet. Filters for connection type,
+  evidence level and decade, and a search.
 - Three live calculators: aqueous partitioning against the effective Henry constant, S(IV) oxidation rates
-  against pH, and an uptake/time-scale calculator.
+  against pH, and an uptake and time-scale calculator.
 - Reference panels: units, Henry constants, acid constants, activity models, aqueous rate constants, sulfur,
-  nitrogen, organics, the air-water interface, dust and soot, models, and a list of resources and references.
+  nitrogen, organics, the air-water interface, dust and soot, models, and resources and references.
+- Evidence marks (established, debated, open problem) on the panels and topics where it matters.
+- Every section folds from its title; "Collapse all" in the section bar. A card index at the end lists every
+  hover card as plain text, so the page can be searched and printed.
 
 ## Sources and status
 
@@ -21,5 +27,8 @@ Web fonts come from Google Fonts; without a network the page falls back to syste
   Layout idea: J. L. Jimenez, Atmospheric Chemistry Cheat Sheet (2015).
 - Henry constants, acid constants, accommodation coefficients and rate constants were compared with an
   MCM3.3.1-CAPRAM4.0 mechanism; differences are noted in the hover cards.
-- Values are rounded for orientation. Many literature values and the "further references" list were written
-  from memory and are not verified against the original papers. Check the primary source before using a number.
+- The references were matched against Crossref (authors, year, volume, pages, DOI). Claims that were wrong or
+  overstated were corrected against the primary papers, among them the NO2 + S(IV) rate constant
+  (Lee and Schwartz 1983 give a lower limit of 2e6 M-1 s-1), seawater ionic strength, black-carbon data,
+  Fe(III)-oxalate constants and the H2O2 + S(IV) enhancement at high ionic strength.
+- Values are rounded for orientation. Check the primary source before using a number in a model or a paper.
