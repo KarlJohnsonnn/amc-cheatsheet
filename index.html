@@ -128,7 +128,7 @@ td.f{font-size:13px;white-space:nowrap}
 /* hero */
 .hero{display:flex;flex-direction:column}
 .hero2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 44px}
-.hero figure{max-width:900px;margin:0 auto;width:100%}
+.hero figure{max-width:none;margin:0;width:100%}
 figure{margin:0}
 figcaption{font-size:12px;color:var(--mute);margin-top:8px;text-wrap:pretty}
 svg{max-width:100%;height:auto;display:block}
@@ -218,11 +218,11 @@ body.tex .cardish h4,body.tex .cardish h3{font:700 17px/1.25 KaTeX_Main,var(--f-
 .tx .ex{background:var(--sunk);border-radius:8px;padding:8px 12px;margin:0 0 .6em}
 .tx .ex .dm{margin:.1em 0 .3em}
 .texonly{display:none} body.tex .texonly{display:block}
-.ukey{margin:14px auto 0;font:15px/1.5 KaTeX_Main,var(--f-e);color:var(--ink);max-width:80ch}
+.ukey{margin:14px 0 0;font:15px/1.5 KaTeX_Main,var(--f-e);color:var(--ink);max-width:none}
 .ukey p{margin:0 0 .6em;color:var(--ink);font-size:15px}
 .ukey .katex-display{margin:.2em 0 .7em}
 .ukey p.note{font-size:13.5px;color:var(--ink2)}
-.ukey table.ukt{font:14px/1.4 KaTeX_Main,var(--f-e);margin:.4em 0 .8em}
+.ukey table.ukt{font:14px/1.4 KaTeX_Main,var(--f-e);margin:.4em 0 .8em;width:100%}
 .ukey table.ukt td{vertical-align:top;padding:6px 8px}
 .ukey table.ukt td:first-child{white-space:nowrap}
 .tx .ex .exl{display:block;font:500 10.5px/1.3 var(--f-m);text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:3px}
@@ -479,6 +479,17 @@ nav.jump .navall:hover,nav.jump .navall:focus-visible{text-decoration:underline;
 #fm .tour .nav button,#fm .tour .go{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:4px 11px;cursor:pointer;font:500 12px/1.3 var(--f-b,inherit)}
 #fm .tour .nav button:hover,#fm .tour .go:hover{border-color:var(--ink2)}
 #fm .tour .nav .n{font:500 11px var(--f-m);color:var(--ink2)}
+#fm .parts-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:0 0 10px;font:400 12.5px/1.5 var(--f-b);color:var(--ink2)}
+#fm .parts-row b{font-weight:600;color:var(--ink)}
+#fm .parts-row .pp{display:inline-flex;gap:6px;align-items:baseline;white-space:nowrap}
+#fm .parts-row .pl{font:700 12px var(--f-d);color:var(--ink)}
+#fm .sota{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
+#fm .sota p{margin:6px 0 0;font-size:14px;line-height:1.5}
+#fm .sota a.cite{font:500 11px var(--f-m);margin-left:2px;vertical-align:super;text-decoration:none;color:var(--acc,#2a59d1)}
+#fm .sota ol.refs{margin:10px 0 0;padding-left:20px;font-size:12px;line-height:1.4;display:flex;flex-direction:column;gap:3px}
+#fm .sota ol.refs a{color:var(--ink2);text-decoration:none}
+#fm .sota ol.refs a:hover{text-decoration:underline}
+#fm .sotahint{margin-top:8px;font:500 11.5px/1.3 var(--f-b);color:var(--acc,#2a59d1)}
 #fm button,#fm input{font:inherit;color:inherit}
 #fm{position:relative}
 #fm .stage,#fm .panel{border-radius:16px;border-color:var(--line);background:var(--panel)}
@@ -538,7 +549,7 @@ nav.jump .navall:hover,nav.jump .navall:focus-visible{text-decoration:underline;
       <rect width="760" height="438" fill="url(#dg-halo)"/>
       <text x="22" y="28" class="mono rg" style="fill:var(--gas)">gas phase</text>
       <text x="22" y="44" class="rgs">tint = gas concentration, lowest next to the drop</text>
-      <g fill="var(--gas)" opacity=".85"><circle cx="40" cy="200" r="5"/><circle cx="30" cy="122" r="4"/><circle cx="70" cy="262" r="4"/><circle cx="44" cy="338" r="4"/><circle cx="96" cy="150" r="3.5"/><circle cx="128" cy="232" r="3.5"/><circle cx="196" cy="270" r="3"/><circle cx="246" cy="128" r="3"/><circle cx="20" cy="380" r="4"/></g>
+      <g fill="var(--gas)" opacity=".85"><circle cx="40" cy="200" r="5"/><circle cx="246" cy="146" r="3"/><circle cx="30" cy="330" r="4"/><circle cx="86" cy="356" r="3.5"/><circle cx="182" cy="370" r="3.5"/><circle cx="256" cy="352" r="3"/><circle cx="20" cy="268" r="3.5"/></g>
       <!-- droplet: interface ring, bulk with shading, reacto-diffusive shell -->
       <circle cx="500" cy="225" r="185" fill="var(--int-t)" stroke="var(--int)" stroke-width="1.5" stroke-dasharray="3 4"/>
       <circle cx="500" cy="225" r="165" fill="var(--aq-t)" stroke="var(--aq)" stroke-width="1.5"/>
@@ -564,16 +575,30 @@ nav.jump .navall:hover,nav.jump .navall:focus-visible{text-decoration:underline;
         <path d="M600 128L652 74" marker-end="url(#ah)"/>
         <path d="M402 286h76" marker-end="url(#ah)" marker-start="url(#ah)"/>
       </g>
-      <g style="color:var(--pho)" fill="none" stroke="currentColor" stroke-width="2"><path d="M270 108L410 128" marker-end="url(#ah)"/></g>
+      <g style="color:var(--pho)" fill="none" stroke="currentColor" stroke-width="2"><path d="M352 78L412 124" marker-end="url(#ah)"/></g>
+      <!-- where the trace gas comes from: emission, gas-phase oxidation, the soluble species A -->
+      <g class="hs proc" data-k="gemis" tabindex="0"><rect x="22" y="58" width="166" height="24" rx="12" style="stroke:var(--gas)"/><text class="lb" x="105" y="74.5" text-anchor="middle">emission: SO₂, NOₓ, VOC</text></g>
+      <g class="hs proc" data-k="gox" tabindex="0"><rect x="22" y="112" width="188" height="24" rx="12" style="stroke:var(--gas)"/><text class="lb" x="116" y="128.5" text-anchor="middle">oxidation: •OH, O₃, NO₃•</text></g>
+      <g style="color:var(--gas)" fill="none" stroke="currentColor" stroke-width="2"><path d="M40 84V108" marker-end="url(#ah)"/><path d="M40 138V188" marker-end="url(#ah)"/></g>
+      <text x="54" y="190" class="sy" style="fill:var(--gas)">A(g), <tspan font-style="italic">p</tspan><tspan baseline-shift="sub" font-size="9">A</tspan></text>
+      <!-- gas concentration profile towards the drop -->
+      <g class="hs" data-k="gprof" tabindex="0">
+        <path d="M70 286H312" fill="none" stroke="var(--line2)" stroke-width="1"/>
+        <path d="M70 244C170 246 250 256 312 278" fill="none" stroke="var(--gas)" stroke-width="2" stroke-dasharray="5 3"/>
+        <path d="M70 236H312V292H70z" fill="transparent"/>
+        <text x="66" y="240" text-anchor="end" class="sy" style="fill:var(--gas)">c<tspan baseline-shift="sub" font-size="9">∞</tspan></text>
+        <text x="300" y="272" text-anchor="end" class="sy" style="fill:var(--gas)">c<tspan baseline-shift="sub" font-size="9">s</tspan></text>
+        <text x="190" y="236" text-anchor="middle" class="rgs">gas concentration c<tspan baseline-shift="sub" font-size="8">g</tspan>(r) towards the drop</text>
+      </g>
       <!-- the six steps of the uptake equation: numbered discs, name, symbol -->
       <g class="hs" data-k="gdiff" tabindex="0"><circle class="b" cx="175" cy="200" r="13" fill="var(--gas)"/><text class="nb" x="175" y="204.5" text-anchor="middle">1</text><text class="lb" x="175" y="166" text-anchor="middle">gas-phase diffusion</text><text class="sy" x="175" y="182" text-anchor="middle">Γ<tspan baseline-shift="sub" font-size="9">g</tspan></text></g>
-      <g class="hs" data-k="acc" tabindex="0"><circle class="b" cx="326" cy="200" r="13" fill="var(--int)"/><text class="nb" x="326" y="204.5" text-anchor="middle">2</text><text class="lb" x="300" y="238" text-anchor="middle">accommodation</text><text class="sy" x="300" y="254" text-anchor="middle"><tspan font-style="italic">α</tspan></text></g>
-      <g class="hs" data-k="bdiff" tabindex="0"><circle class="b" cx="392" cy="200" r="13" fill="var(--aq)"/><text class="nb" x="392" y="204.5" text-anchor="middle">3</text><text class="lb" x="404" y="166" text-anchor="middle">aqueous diffusion</text><text class="sy" x="404" y="182" text-anchor="middle">Γ<tspan baseline-shift="sub" font-size="9">sol</tspan></text></g>
+      <g class="hs" data-k="acc" tabindex="0"><circle class="b" cx="326" cy="200" r="13" fill="var(--int)"/><text class="nb" x="326" y="204.5" text-anchor="middle">2</text><text class="lb" x="318" y="148" text-anchor="middle">accommodation</text><text class="sy" x="318" y="164" text-anchor="middle"><tspan font-style="italic">α</tspan></text></g>
+      <g class="hs" data-k="bdiff" tabindex="0"><circle class="b" cx="392" cy="200" r="13" fill="var(--aq)"/><text class="nb" x="392" y="204.5" text-anchor="middle">3</text><text class="lb" x="424" y="166" text-anchor="middle">aqueous diffusion</text><text class="sy" x="424" y="182" text-anchor="middle">Γ<tspan baseline-shift="sub" font-size="9">sol</tspan></text></g>
       <g class="hs" data-k="henry" tabindex="0"><circle class="b" cx="440" cy="286" r="13" fill="var(--aq)"/><text class="nb" x="440" y="290.5" text-anchor="middle">4</text><text class="lb" x="440" y="250" text-anchor="middle">Henry equilibrium</text><text class="sy" x="440" y="266" text-anchor="middle">A(g) ⇌ A(aq)</text></g>
       <g class="hs" data-k="brxn" tabindex="0"><circle class="b" cx="500" cy="160" r="13" fill="var(--aq)"/><text class="nb" x="500" y="164.5" text-anchor="middle">5</text><text class="lb" x="500" y="108" text-anchor="middle">bulk reaction</text><text class="sy" x="500" y="124" text-anchor="middle">A + •OH → P   Γ<tspan baseline-shift="sub" font-size="9">rxn</tspan></text></g>
       <g class="hs" data-k="irxn" tabindex="0"><circle class="b" cx="369" cy="356" r="13" fill="var(--int)"/><text class="nb" x="369" y="360.5" text-anchor="middle">6</text><text class="lb" x="296" y="404" text-anchor="middle">interfacial reaction</text><text class="sy" x="296" y="420" text-anchor="middle">Γ<tspan baseline-shift="sub" font-size="9">s</tspan></text></g>
-      <!-- coupled processes: one pill style, outline = phase -->
-      <g class="hs proc" data-k="photo" tabindex="0"><rect x="104" y="92" width="166" height="24" rx="12" style="stroke:var(--pho)"/><text class="lb" x="187" y="108.5" text-anchor="middle">hν · photolysis, ³PS*</text></g>
+      <!-- linked processes: one box style, outline = phase; widths are set from the text by padBoxes() -->
+      <g class="hs proc" data-k="photo" tabindex="0"><rect x="196" y="52" width="176" height="24" rx="12" style="stroke:var(--pho)"/><text class="lb" x="284" y="68.5" text-anchor="middle">hν · photolysis, ³PS*</text></g>
       <g class="hs proc" data-k="des" tabindex="0"><rect x="120" y="300" width="106" height="24" rx="12" style="stroke:var(--gas)"/><text class="lb" x="173.0" y="316.5" text-anchor="middle">desorption</text></g>
       <g class="hs proc" data-k="h2o" tabindex="0"><rect x="20" y="404" width="136" height="24" rx="12" style="stroke:var(--gas)"/><text class="lb" x="88.0" y="420.5" text-anchor="middle">H₂O(g) ⇌ LWC</text></g>
       <g class="hs proc" data-k="ab" tabindex="0"><rect x="540" y="196" width="112" height="24" rx="12" style="stroke:var(--aq)"/><text class="lb" x="596.0" y="212.5" text-anchor="middle">HA ⇌ H⁺ + A⁻</text></g>
@@ -582,12 +607,12 @@ nav.jump .navall:hover,nav.jump .navall:focus-visible{text-decoration:underline;
       <!-- legend -->
       <g class="dleg" transform="translate(0 452)">
         <circle cx="30" cy="0" r="8" fill="var(--ink2)"/><text x="30" y="3.5" text-anchor="middle" class="nbs">1</text><text x="44" y="4">step of the uptake equation below</text>
-        <rect x="248" y="-9" width="30" height="18" rx="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="1.5"/><text x="286" y="4">coupled process</text>
+        <rect x="248" y="-9" width="30" height="18" rx="9" fill="var(--panel)" stroke="var(--ink2)" stroke-width="1.5"/><text x="286" y="4">linked process</text>
         <path d="M392 -6l10-3 8 6 1 10-8 6-11-2-5-9z" fill="var(--sol-t)" stroke="var(--sol)" stroke-width="1.2"/><text x="418" y="4">particle</text>
         <text x="490" y="4">colour = phase: <tspan style="fill:var(--gas)">gas</tspan> · <tspan style="fill:var(--int)">interface</tspan> · <tspan style="fill:var(--aq)">aqueous</tspan> · <tspan style="fill:var(--sol)">solid</tspan> · <tspan style="fill:var(--pho)">light</tspan></text>
       </g>
     </svg>
-    <figcaption>The numbered discs are the six steps of the uptake equation below; the pills are processes coupled to them; the dashed inner circle is the shell in which a fast reaction happens. Hover any element for its card.</figcaption>
+    <figcaption><b>Discs</b> are the six steps of the uptake equation below. <b>Boxes</b> are linked processes: they are not terms of that equation, but they set its inputs. Emission and gas-phase oxidation supply the gas A; acid–base equilibria raise its effective solubility; photolysis and iron redox make the oxidants that drive the bulk reaction; desorption and products out return material to the air; water exchange sets how much liquid there is. The dashed inner circle is the shell in which a fast reaction happens. Hover any element for its card.</figcaption>
     </figure>
     <div class="eq" data-e="resist"></div>
     <div class="ukey texonly">
@@ -630,12 +655,12 @@ nav.jump .navall:hover,nav.jump .navall:focus-visible{text-decoration:underline;
 <p class="fm-intro"><b>New to the field?</b> Read the parts A–G clockwise, as the life of a molecule from emission and gas-phase oxidation to secondary aerosol and its impacts, or follow the 11-stop path in the panel. Hover a topic, a curve or a ring segment to read it; click or tap to pin it in the panel, where each topic links to its section of this sheet. Curves run from a to b through the common branches. Pale grey bands under the curves are domain pairs with three or more connections, width by their number.</p>
 <div id="fm">
   <div class="controls" id="controls"></div>
+  <div class="parts-row" id="lgParts"></div>
   <div class="main" id="main">
     <div class="stage" id="stage">
       <div class="stage-in" id="stageIn">
         <svg id="wheel" role="group" aria-label="Radial tree of atmospheric multiphase chemistry with bundled cross-connections"></svg>
         <div class="fm-lg fm-lg-tl" id="lgPhase"></div>
-        <div class="fm-lg fm-lg-tr" id="lgParts"></div>
         <div class="fm-lg fm-lg-bl" id="lgMarks"></div>
         <div class="fm-lg fm-lg-br" id="lgLinks"></div>
       </div>
@@ -943,6 +968,39 @@ Example: $D_\mathrm{g} \approx 0.1$–$0.2\ \mathrm{cm^2\,s^{-1}}$ at 1 atm. For
 So gas diffusion limits uptake only when the surface takes up almost every molecule that hits it ($\gamma$ large) and the drop is big. Typical cases are $\ce{\rad OH}$, $\ce{HO2^{\bullet}}$, $\ce{HNO3}$ and $\ce{N2O5}$ on cloud droplets.
 
 For submicron particles the radius becomes comparable to the mean free path of air (about 65 nm). The continuum picture then fails and the Fuchs–Sutugin correction interpolates between diffusion and free-molecular flow.
+
+@@ gemis | Emissions and precursors
+Every chain on this sheet starts with a gas released at the ground. The main precursors are sulfur dioxide $\ce{SO2}$, nitrogen oxides $\ce{NO_x}$, ammonia $\ce{NH3}$ and volatile organic compounds (VOC), from fossil fuels, agriculture, vegetation, the ocean and fires.
+
+Most of them dissolve poorly in water. Before clouds and particles can take them up, they usually have to be oxidised in the gas phase first (the next pill in the sketch).
+
+Example: vegetation emits more than 1000 Tg of VOC per year. Isoprene and the other terpenes make up more than 65 % of that mass, and biogenic VOC outweigh anthropogenic VOC by a factor of about 10.
+
+A few precursors reach the water without gas-phase oxidation. Ammonia is a soluble base, and $\ce{SO2}$ dissolves well enough at cloud pH to be oxidised in the drop itself.
+
+@@ gox | Gas-phase oxidation
+Sunlight drives a radical chemistry in the air that oxidises almost every emitted gas. By day the hydroxyl radical $\ce{\rad OH}$ (a radical: a molecule with an unpaired electron, hence very reactive) does most of the work. At night the nitrate radical $\ce{NO3^{\bullet}}$ and ozone $\ce{O3}$ take over.
+
+The loss of a gas X is first order in X, so its chemical lifetime is
+$$\tau_\mathrm{X} = \frac{1}{k_\mathrm{OH}\,[\ce{\rad OH}]}$$
+with $k_\mathrm{OH}$ the rate constant of its reaction with $\ce{\rad OH}$.
+
+Each step adds oxygen. $\ce{SO2}$ becomes sulfuric acid, $\ce{NO2}$ becomes nitric acid, and VOC become carbonyls, acids and peroxides. Oxygen-rich molecules are more polar, so their Henry constants rise by orders of magnitude and drops and particles can take them up: they are the species A of this sketch.
+
+Organic peroxy radicals can also rearrange internally (autoxidation) into highly oxygenated molecules that condense without any water.
+
+@@ gprof | Gas concentration near the drop
+A drop that takes up a gas is a sink. Next to its surface the gas is depleted, and diffusion resupplies it from farther away. The dashed curve in the sketch is this profile.
+
+Steady diffusion around a sphere of radius $r$ gives, at distance $\rho$ from the centre,
+$$c_\mathrm{g}(\rho) = c_\infty - (c_\infty - c_\mathrm{s})\,\frac{r}{\rho}$$
+with $c_\infty$ the concentration far away and $c_\mathrm{s}$ the one at the surface. The depletion decays like $1/\rho$, so it reaches a few drop radii out.
+
+The larger the uptake coefficient $\gamma$, the lower $c_\mathrm{s}$ falls and the more gas-phase diffusion limits uptake (step 1).
+
+This continuum picture needs a drop much larger than the mean free path of air, $\lambda \approx 65$ nm. The ratio is the Knudsen number:
+$$\mathrm{Kn} = \frac{\lambda}{r}$$
+Cloud drops have $\mathrm{Kn} \ll 1$. Submicron particles sit in the transition regime, where the Fuchs–Sutugin correction applies.
 
 @@ howto | How to read this sheet
 The sheet is a map of one cloud droplet or wet particle and the processes that act on it. Every highlighted term opens a card like this one.
@@ -2784,6 +2842,11 @@ visc:tip('Phase state of organic particles','sa', `<table><tr><td>liquid</td><td
 spaccim:tip('SPACCIM','ga', P('SPectral Aerosol Cloud Chemistry Interaction Model (TROPOS). An adiabatic air-parcel model that couples size-resolved cloud microphysics with a multiphase mechanism (MCM or RACM plus CAPRAM).')+P('Phase transfer follows Schwartz, non-ideality follows AIOMFAC-type activity coefficients, and time integration uses implicit multistep methods with sparse linear algebra.')+R('Wolke et al. 2005; Rusumdar et al. 2016, 2020')),
 });
 
+Object.assign(T,{
+gemis:tip('Emissions and precursors','g',P('SO₂, NOₓ, NH₃ and VOC from fossil fuels, agriculture, vegetation, the ocean and fires. Most are barely soluble and are oxidised in the gas phase first.')),
+gox:tip('Gas-phase oxidation','gp',P('•OH by day, NO₃• and O₃ at night. Oxidation adds oxygen and raises solubility by orders of magnitude, which makes the soluble species A taken up by drops.')),
+gprof:tip('Gas concentration near the drop','g',P('A drop taking up a gas depletes it next to the surface; steady diffusion around a sphere gives c(ρ) = c∞ − (c∞ − cₛ) r/ρ. Valid for drops much larger than the mean free path of air, about 65 nm.'))
+});
 /* ---------- lists ---------- */
 const fx=(id,rows)=>{$(id).innerHTML=rows.map(r=>`<li><span>${r[0]}</span><span>${r[1]}</span></li>`).join('')};
 const rx=(id,rows)=>{$(id).innerHTML=rows.map(r=>`<li><span>${r[0]}</span>${r[1]?`<em>${r[1]}</em>`:''}</li>`).join('')};
@@ -3278,6 +3341,12 @@ addEventListener('blur',hide);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
 addEventListener('scroll',()=>{if(tp.classList.contains('on'))hide()},{passive:true});
 
+/* boxes of the droplet sketch: the same padding around every label, measured after the fonts have loaded */
+const padBoxes=()=>$$('#system svg .hs.proc').forEach(g=>{ const t=g.querySelector('text'), r=g.querySelector('rect'); if(!t||!r) return;
+  const b=t.getBBox(); if(!b.width) return; const px=12, py=6;
+  r.setAttribute('x',(b.x-px).toFixed(1)); r.setAttribute('width',(b.width+2*px).toFixed(1));
+  r.setAttribute('y',(b.y-py).toFixed(1)); r.setAttribute('height',(b.height+2*py).toFixed(1)) });
+padBoxes(); addEventListener("resize",padBoxes); if(document.fonts) document.fonts.ready.then(padBoxes);
 drawPart();drawSiv();calcUp();
 
 /* ---------- card index: every static card as text ---------- */
@@ -3903,6 +3972,9 @@ openFor(location.hash); syncAll();
       "surfspec": "Ordinary spectroscopy sees mainly the bulk of a liquid. Surface-specific methods, such as sum-frequency generation, a laser technique that gives signal only where the symmetry of the bulk is broken, see the top molecular layers alone. Combined with molecular dynamics simulations, they show how water and ions arrange at the interface. They underpin the interface entries on this map.",
       "cloudw": "Cloud and fog water is collected by drawing air past strings or plates that catch droplets, sometimes sorted by drop size. The water is then analysed for ions, organics, metals and pH. These samples are the main ground truth for cloud chemistry models. Particle water cannot be sampled this way, so its pH must be calculated instead."
     },
+    /* "State of the art" notes (pilot: sulfur). Researched from papers retrieved on the date given, every DOI checked
+       at Crossref, every sentence checked against the abstracts it cites. s: summary, o: open, c: indices into p. */
+    sota: {"siv": {"searched": "2026-12-01", "s": [{"t": "A 2021 review calls acidity (pH) a key parameter: it sets how acidic and basic gases split between gas and liquid, and how fast their reactions in water run.", "c": [0]}, {"t": "A 2020 review finds clouds and fogs generally acidic, but less so than aerosol particles, with a pH sensitive to emissions of sulfur and nitrogen oxides and to ambient ammonia.", "c": [1]}, {"t": "Dissolved SO₂, called S(IV), includes bisulfite and several tautomers, forms that differ in where a hydrogen sits.", "c": [2]}, {"t": "A 2024 study measured their pKa values (the pH at which an acid is half dissociated) and simulated the surface with molecular dynamics (computer simulation of moving molecules).", "c": [2]}, {"t": "It finds bisulfite depleted at the liquid–vapour surface at low pH; the map's 'HSO₃⁻ dominates from pH 2 to 7' describes bulk solution.", "c": [2]}], "o": [{"t": "How far surface speciation changes S(IV) uptake and reaction rates is not settled, though the 2024 study says the tautomer ratio affects SO₂ uptake kinetics.", "c": [2, 3]}, {"t": "A 2026 study of single trapped droplets about 4 µm in radius reports SO₂ loss at higher pH than in bulk solution, which its authors read as extra protons at the surface.", "c": [3]}], "p": [{"doi": "10.5194/acp-21-13483-2021", "a": "Tilgner", "y": 2021, "t": "Acidity and the multiphase chemistry of atmospheric aqueous particles and clouds", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-20-4809-2020", "a": "Pye", "y": 2020, "t": "The acidity of atmospheric particles and clouds", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1038/s41467-024-53186-5", "a": "Buttersack", "y": 2024, "t": "Direct observation of the complex S(IV) equilibria at the liquid-vapor interface", "j": "Nature Communications"}, {"doi": "10.1021/acs.jpca.6c00609", "a": "Tam", "y": 2026, "t": "Evolution of the Composition and pH of Single Aqueous Aerosols Produced from Bulk Aqueous Sulfite Solutions", "j": "The Journal of Physical Chemistry A"}]}, "sh2o2": {"searched": "2026-12-01", "s": [{"t": "A 2021 climate-model study (CESM2) added detailed droplet chemistry of HOx radicals (OH, HO₂), iron, nitrogen and carbonate, which reduced its SO₂ overestimate over Europe, the USA and China.", "c": [0]}, {"t": "Organic peroxides from isoprene (ISOPOOH) oxidise dissolved SO₂ by a different pathway from H₂O₂; a 2021 study at cloud-relevant pH 3 to 6 notes this can matter regionally for sulfate.", "c": [1]}, {"t": "In concentrated aerosol water, a 2020 flow-reactor study finds that high solute strength speeds the H₂O₂ pathway, so the map's dilute-solution rate constant may underestimate the rate in particles.", "c": [2]}, {"t": "A 2024 study with the global model GEOS-Chem estimates that H₂O₂ oxidation in aerosol water could strongly affect sulfate over continents.", "c": [3]}, {"t": "In typical cities, it finds, rising oxidants such as H₂O₂ have prevented a steady fall in sulfate over the past two decades despite lower SO₂ emissions.", "c": [3]}], "o": [{"t": "The CESM2 study gives no H₂O₂ share, so it does not test the map's 'dominant in most clouds'; it ranks iron and HOx chemistry above nitrogen chemistry.", "c": [0]}, {"t": "The flow-reactor study covered submicrometre particles at 73 to 90 % relative humidity and discusses only severe haze, so how much the faster rate matters elsewhere is open.", "c": [2]}], "p": [{"doi": "10.5194/acp-21-16093-2021", "a": "Ge", "y": 2021, "t": "Influence of atmospheric in-cloud aqueous-phase chemistry on the global simulation of SO2in CESM2", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-21-8999-2021", "a": "Dovrou", "y": 2021, "t": "Towards a chemical mechanism of the oxidation of aqueous sulfur dioxide via isoprene hydroxyl hydroperoxides (ISOPOOH)", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1073/pnas.1916401117", "a": "Liu", "y": 2020, "t": "Fast oxidation of sulfur dioxide by hydrogen peroxide in deliquesced aerosol particles", "j": "Proceedings of the National Academy of Sciences"}, {"doi": "10.1038/s41467-024-48793-1", "a": "Gao", "y": 2024, "t": "Hydrogen peroxide serves as pivotal fountainhead for aerosol aqueous sulfate formation from a global perspective", "j": "Nature Communications"}]}, "so3": {"searched": "2026-12-01", "s": [{"t": "A 2021 review states that acidity feeds back on key aqueous reaction mechanisms and rates, and that information on some chemical subsystems is incomplete.", "c": [0]}, {"t": "A 2020 review finds that cloud and fog pH has changed in recent decades in response to controls on anthropogenic emissions.", "c": [1]}, {"t": "A 2021 Greenland ice-core study of sulfate oxygen isotopes implies a larger role of acidity-dependent in-cloud oxidation by ozone in sulfate production since the 1960s (up to 17 to 27 %).", "c": [2]}, {"t": "This agrees with the map's statement that the O₃ pathway needs high pH: the study links the growing ozone share to falling acidity and expects the feedback to continue.", "c": [2]}], "o": [{"t": "A 2024 study of aerosol water, not cloud water, finds that ammonia buffering (which resists pH change) can keep acidification slow, over days, enough to sustain sulfate production.", "c": [3]}, {"t": "So, at least in aerosol water, the map's 'self-limiting' description may not hold where ammonia is abundant.", "c": [3]}], "p": [{"doi": "10.5194/acp-21-13483-2021", "a": "Tilgner", "y": 2021, "t": "Acidity and the multiphase chemistry of atmospheric aqueous particles and clouds", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-20-4809-2020", "a": "Pye", "y": 2020, "t": "The acidity of atmospheric particles and clouds", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1126/sciadv.abd4610", "a": "Hattori", "y": 2021, "t": "Isotopic evidence for acidity-driven enhancement of sulfate formation after SO2emission control", "j": "Science Advances"}, {"doi": "10.1029/2024av001238", "a": "Zheng", "y": 2024, "t": "Multiphase Buffering by Ammonia Sustains Sulfate Production in Atmospheric Aerosols", "j": "AGU Advances"}]}, "schain": {"searched": "2026-12-01", "s": [{"t": "A 2021 review states that in-cloud oxidation of SO₂ is well known to often dominate over gas-phase oxidation.", "c": [0]}, {"t": "Models mostly assume cloud-water kinetics also hold for aerosol particles, which, the review notes, fails to reproduce fast sulphate formation in cloud-free polluted air in East Asia.", "c": [0]}, {"t": "A 2021 model study constrained by observations in the North China Plain finds metal-catalysed aqueous oxidation the most important sulphate pathway in both winter and summer.", "c": [1]}, {"t": "The same study also modelled published fog and cloud cases: NO2 oxidation dominates for fog at higher pH, while hydroperoxide and ozone oxidation dominate for cloud.", "c": [1]}, {"t": "A 2026 single-droplet study reports that larger cloud and fog droplets follow the bulk pathway, while smaller aerosol droplets are limited by SO₂ uptake and favour surface oxidation.", "c": [4]}], "o": [{"t": "One 2021 study argues that manganese-catalysed oxidation on aerosol surfaces is one to two orders of magnitude larger than known routes, giving about 69 % of particulate sulphur production in Chinese winter haze.", "c": [3]}, {"t": "A 2021 laboratory study finds metal-catalysed oxidation of dissolved SO₂ 10 to 100 times faster in micron-sized aerosol than in bulk solution, more than enrichment of dissolved species explains.", "c": [2]}, {"t": "Whether bulk rate laws carry over to small particles therefore remains open.", "c": [2]}], "p": [{"doi": "10.1021/acs.est.0c06496", "a": "Liu", "y": 2021, "t": "Multiphase Oxidation of Sulfur Dioxide in Aerosol Particles: Implications for Sulfate Formation in Polluted Environments", "j": "Environmental Science & Technology"}, {"doi": "10.5194/acp-21-13713-2021", "a": "Song", "y": 2021, "t": "A comprehensive observation-based multiphase chemical model analysis of sulfur dioxide oxidations in both summer and winter", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1021/acs.est.1c01932", "a": "Angle", "y": 2021, "t": "Enhanced Rates of Transition-Metal-Ion-Catalyzed Oxidation of S(IV) in Aqueous Aerosols: Insights into Sulfate Aerosol Formation in the Atmosphere", "j": "Environmental Science & Technology"}, {"doi": "10.1038/s41467-021-22091-6", "a": "Wang", "y": 2021, "t": "Sulfate formation is dominated by manganese-catalyzed oxidation of SO2 on aerosol surfaces during haze events", "j": "Nature Communications"}, {"doi": "10.1021/acs.estlett.6c00512", "a": "Gong", "y": 2026, "t": "Size-Dependent Reaction Pathways in Multiphase SO2 Oxidation Chemistry", "j": "Environmental Science & Technology Letters"}]}, "sno2": {"searched": "2026-12-01", "s": [{"t": "A 2016 study combining measurements in two Chinese megacities with laboratory experiments reports that NO₂ oxidises dissolved SO₂ efficiently only on ammonia-neutralised fine particles at high humidity, or in clouds.", "c": [0]}, {"t": "A 2020 field study of one Beijing haze event reports rapid SO₂ oxidation by NO₂ and nitrous acid (HONO), with sulphate shifting to larger sizes.", "c": [1]}, {"t": "The authors take this as a sign of fog and cloud processing at pH above 5.5 from elevated ammonia, in line with the map's threshold of about pH 5.", "c": [1]}, {"t": "A 2021 model study finds that NO2 oxidation dominates for fog at higher pH, while hydroperoxide and ozone oxidation dominate for cloud.", "c": [3]}, {"t": "In water-laden particles at pH 4–5, a 2021 laboratory study finds an NO₂ + sulphite rate constant over a thousand times the dilute-solution value, far above the map's 2×10⁶ to 3×10⁷.", "c": [2]}], "o": [{"t": "The positions differ on pH: the 2020 Beijing study needs pH above 5.5 in fog or cloud water, while the 2021 laboratory study reports fast reaction in aerosol particles at pH 4–5, probably at the surface.", "c": [1, 2]}, {"t": "A 2021 model study for winter and summer in the North China Plain ranks metal-catalysed oxidation first, so the NO₂ share is still debated.", "c": [3]}], "p": [{"doi": "10.1073/pnas.1616540113", "a": "Wang", "y": 2016, "t": "Persistent sulfate formation from London Fog to Chinese haze", "j": "Proceedings of the National Academy of Sciences"}, {"doi": "10.1038/s41467-020-16683-x", "a": "Wang", "y": 2020, "t": "Fast sulfate formation from oxidation of SO2 by NO2 and HONO observed in Beijing haze", "j": "Nature Communications"}, {"doi": "10.1038/s41557-021-00777-0", "a": "Liu", "y": 2021, "t": "Oxidation of sulfur dioxide by nitrogen dioxide accelerated at the interface of deliquesced aerosol particles", "j": "Nature Chemistry"}, {"doi": "10.5194/acp-21-13713-2021", "a": "Song", "y": 2021, "t": "A comprehensive observation-based multiphase chemical model analysis of sulfur dioxide oxidations in both summer and winter", "j": "Atmospheric Chemistry and Physics"}]}, "hms": {"searched": "2026-12-01", "s": [{"t": "A 2019 study of aerosol mass spectrometer data in northern China proposes that HMS (hydroxymethanesulfonate, formed from formaldehyde and dissolved SO₂) was misidentified as sulphate in earlier observations.", "c": [0]}, {"t": "HMS could account for up to about one third of the sulphate that models fail to explain.", "c": [0]}, {"t": "A 2021 GEOS-Chem global simulation generally reproduces Beijing HMS observations and finds HMS highest in East Asia, then Europe and North America, and higher in the colder period.", "c": [1]}, {"t": "A 2024 study in Fairbanks, Alaska, finds HMS to be about 50 % of S(IV) (dissolved SO₂ and its adducts) in total suspended particles and 70 % in fine particles (PM2.5).", "c": [2]}], "o": [{"t": "Ionic strength (total dissolved ions) is contested: a 2025 flow-tube study finds it slows HMS formation up to tenfold, leaving aerosol water negligible next to cloud or fog in North China Plain winter haze.", "c": [3]}, {"t": "A 2025 Nanjing study finds that ionic strength can raise the rate constants but lowers SO₂ solubility, so the enhancement peaks near 4 mol per kg and then falls.", "c": [4]}, {"t": "Part of the Fairbanks S(IV) remains unidentified, possibly further aldehyde–S(IV) adducts, so earlier studies that counted all S(IV) as HMS may have overestimated it.", "c": [2]}], "p": [{"doi": "10.5194/acp-19-1357-2019", "a": "Song", "y": 2019, "t": "Possible heterogeneous chemistry of hydroxymethanesulfonate (HMS) in northern China winter haze", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-21-457-2021", "a": "Song", "y": 2021, "t": "Global modeling of heterogeneous hydroxymethanesulfonate chemistry", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1021/acsestair.4c00012", "a": "Dingilian", "y": 2024, "t": "Hydroxymethanesulfonate and Sulfur(IV) in Fairbanks Winter During the ALPACA Study", "j": "ACS ES&T Air"}, {"doi": "10.1021/acs.est.5c06148", "a": "Yu", "y": 2025, "t": "Ionic Strength Inhibits the Multiphase Reaction Rate between Dissolved SO2and HCHO in Aqueous Aerosols: Implications for Sources of Atmospheric Hydroxymethanesulfonate", "j": "Environmental Science & Technology"}, {"doi": "10.5194/acp-25-12721-2025", "a": "Xu", "y": 2025, "t": "Hydroxymethanesulfonate (HMS) formation in urban and marine atmospheres: role of aerosol ionic strength", "j": "Atmospheric Chemistry and Physics"}]}, "miss": {"searched": "2026-12-01", "s": [{"t": "A 2023 review says gas- and aqueous-phase SO₂ oxidation are widely regarded as important sulfate sources; oxidation on particle surfaces is controversial and considered missing from models of East Asian haze.", "c": [0]}, {"t": "A 2024 analysis counts more than 10 high-impact studies of sulfate in northern China winter haze whose conclusions from field, laboratory and model work are inconsistent or even contradictory.", "c": [1]}, {"t": "The map already lists three candidates, each put forward by a different study: NO₂, manganese on particle surfaces, and HMS (hydroxymethanesulfonate, from formaldehyde and dissolved SO₂).", "c": [3, 4, 2]}, {"t": "A 2020 Beijing field study finds fast SO₂ oxidation by NO₂ and nitrous acid (HONO), with signs of fog or cloud processing, and argues ammonia lifts that water above pH 5.5.", "c": [3]}, {"t": "A 2021 study combining chamber, model and field work argues instead that manganese-catalysed oxidation on aerosol surfaces dominates, at 69.2 % of particulate sulfur production during haze.", "c": [4]}], "o": [{"t": "No single pathway is accepted; the 2024 analysis proposes a method intended to reach a convergent view.", "c": [1]}, {"t": "Part of the gap may be a measurement issue: a 2019 study proposes that HMS was misidentified as sulfate and could explain up to about one third of the unexplained sulfate.", "c": [2]}], "p": [{"doi": "10.1080/10643389.2023.2190315", "a": "Ma", "y": 2023, "t": "A review on the heterogeneous oxidation of SO2on solid atmospheric particles: Implications for sulfate formation in haze chemistry", "j": "Critical Reviews in Environmental Science and Technology"}, {"doi": "10.1093/pnasnexus/pgae291", "a": "Liu", "y": 2024, "t": "Can we reach consensus on the dominant sulfate formation pathway in China's haze?", "j": "PNAS Nexus"}, {"doi": "10.5194/acp-19-1357-2019", "a": "Song", "y": 2019, "t": "Possible heterogeneous chemistry of hydroxymethanesulfonate (HMS) in northern China winter haze", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1038/s41467-020-16683-x", "a": "Wang", "y": 2020, "t": "Fast sulfate formation from oxidation of SO2 by NO2 and HONO observed in Beijing haze", "j": "Nature Communications"}, {"doi": "10.1038/s41467-021-22091-6", "a": "Wang", "y": 2021, "t": "Sulfate formation is dominated by manganese-catalyzed oxidation of SO2 on aerosol surfaces during haze events", "j": "Nature Communications"}]}, "dms": {"searched": "2026-12-01", "s": [{"t": "A 2025 review of modelling studies calls DMS (dimethyl sulfide, a gas emitted by the ocean) a precursor of non-sea-salt aerosol and asks for updated long-term DMS maps and simplified emission and chemistry formulas.", "c": [0]}, {"t": "A 2020 aircraft study found a previously unquantified DMS product, HPMTF (hydroperoxymethyl thioformate), which its model suggests takes more than 30 % of emitted DMS; the map does not yet mention it.", "c": [1]}, {"t": "A 2021 study combining ambient observations and global modelling finds that uptake of HPMTF into cloud droplets is a dominant loss pathway, which short-circuits gas-phase oxidation.", "c": [2]}, {"t": "A 2025 Azores study, with a box model (a single-point chemistry model) constrained by its measurements, finds that clouds cause 79–91 % of HPMTF loss and cut DMS-derived SO₂ by 52–60 %.", "c": [3]}, {"t": "A 2021 global-model study adds multiphase methanesulfonic acid formation in water-laden particles and finds it contributes up to 60 % of the sulfate burden over the Southern Ocean and polar regions.", "c": [4]}, {"t": "This supports the map's point that the aqueous phase matters for DMS.", "c": [4]}], "o": [{"t": "The Azores study also infers that HPMTF loss to cloud is faster than the timescales prescribed in global chemical transport models.", "c": [3]}], "p": [{"doi": "10.3390/atmos16030350", "a": "Pino-Cortés", "y": 2025, "t": "Simulating the Fate of Dimethyl Sulfide (DMS) in the Atmosphere: A Review of Emission and Chemical Parameterizations", "j": "Atmosphere"}, {"doi": "10.1073/pnas.1919344117", "a": "Veres", "y": 2020, "t": "Global airborne sampling reveals a previously unobserved dimethyl sulfide oxidation mechanism in the marine atmosphere", "j": "Proceedings of the National Academy of Sciences"}, {"doi": "10.1073/pnas.2110472118", "a": "Novak", "y": 2021, "t": "Rapid cloud removal of dimethyl sulfide oxidation products limits SO2and cloud condensation nuclei production in the marine atmosphere", "j": "Proceedings of the National Academy of Sciences"}, {"doi": "10.5194/acp-25-1931-2025", "a": "Kilgour", "y": 2025, "t": "Cloud processing of dimethyl sulfide (DMS) oxidation products limits sulfur dioxide (SO2) and carbonyl sulfide (OCS) production in the eastern North Atlantic marine boundary layer", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1029/2021gl094068", "a": "Hoffmann", "y": 2021, "t": "The Importance of the Representation of DMS Oxidation in Global Chemistry‐Climate Simulations", "j": "Geophysical Research Letters"}]}, "strend": {"searched": "2026-12-01", "s": [{"t": "A bottom-up inventory (built from activity data) finds that China's SO₂ emissions fell 62 % from 2010 to 2017 and NOx (nitrogen oxides) 17 %, while ammonia barely changed.", "c": [0]}, {"t": "The map's −70 % covers 2006 to 2017, so the two figures are not directly comparable.", "c": [0]}, {"t": "A 2022 assessment finds that human aerosol precursor emissions fell in most regions, and that the aerosol effect on Earth's energy balance has become 0.1 to 0.3 W m⁻² less negative since 2000.", "c": [1]}, {"t": "Shipping fuel rules cut ship SO₂ by about 80 % in 2020; a 2024 study estimates a resulting warming push (radiative forcing) of +0.2 ± 0.11 W m⁻² over the global ocean.", "c": [2]}, {"t": "A global model study (GEOS-Chem) finds that ammonium and carboxylic acids strongly buffer the effect of falling SO₂ and NOx emissions on cloud water pH at northern mid-latitudes.", "c": [3]}], "o": [{"t": "Climate-effect estimates differ in scope: the assessment covers the global aerosol change since 2000, the shipping study the 2020 fuel rules alone, over the global ocean.", "c": [1, 2]}, {"t": "How far cloud water acidity responds to the sulfur decline is not settled; the buffering found in one model study qualifies the map's statement that less sulfate raises pH.", "c": [3]}], "p": [{"doi": "10.5194/acp-18-14095-2018", "a": "Zheng", "y": 2018, "t": "Trends in China's anthropogenic emissions since 2010 as the consequence of clean air actions", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-22-12221-2022", "a": "Quaas", "y": 2022, "t": "Robust evidence for reversal of the trend in aerosol effective climate forcing", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1038/s43247-024-01442-3", "a": "Yuan", "y": 2024, "t": "Abrupt reduction in shipping emission as an inadvertent geoengineering termination shock produces substantial radiative warming", "j": "Communications Earth & Environment"}, {"doi": "10.5194/acp-20-12223-2020", "a": "Shah", "y": 2020, "t": "Global modeling of cloud water acidity, precipitation acidity, and acid inputs to ecosystems", "j": "Atmospheric Chemistry and Physics"}]}},
     tree, links, index, parent,
     /* link to the matching cheat-sheet section: relative file when opened from disk, artifact link otherwise */
     sheetUrl(sec) {
@@ -4061,6 +4133,26 @@ openFor(location.hash); syncAll();
     box.append(nav);
     return box;
   }
+  /* "State of the art": verified literature notes, shown in the pinned panel (the hover card only points to them) */
+  function sotaBlock(n) {
+    const x = A.sota && A.sota[n.id]; if (!x) return null;
+    const d = H('div', 'sota');
+    d.append(H('h3', null, 'State of the art · searched ' + x.searched));
+    const para = (L, lead) => {
+      const p = H('p'); if (lead) p.append(H('b', null, lead + ' '));
+      L.forEach((s, k) => {
+        if (k) p.append(' ');
+        p.append(s.t);
+        s.c.forEach(i => { const a = H('a', 'cite', '[' + (i + 1) + ']'); a.href = 'https://doi.org/' + x.p[i].doi; a.target = '_blank'; a.rel = 'noopener'; a.title = x.p[i].a + ' et al. ' + x.p[i].y + ', ' + x.p[i].t; p.append(a); });
+      });
+      return p;
+    };
+    d.append(para(x.s), para(x.o, 'Open:'));
+    const ol = H('ol', 'refs');
+    x.p.forEach(r => { const li = H('li'); const a = H('a', null, r.a + ' et al. (' + r.y + ') ' + r.t + '. ' + r.j + '.'); a.href = 'https://doi.org/' + r.doi; a.target = '_blank'; a.rel = 'noopener'; li.append(a); ol.append(li); });
+    d.append(ol, H('p', 'note', 'Every DOI was checked at Crossref and every sentence against the abstracts it cites. Abstract-level: it reports what the papers claim, not whether the field agrees.'));
+    return d;
+  }
   function factList(n) {
     const ul = H('ul', 'facts'); n.f.forEach(f => ul.append(H('li', null, f))); return ul;
   }
@@ -4112,8 +4204,8 @@ openFor(location.hash); syncAll();
   function buildLegends() {
     const lp = $('#lgPhase'); lp.append(H('b', null, 'Phase (dot colour)'));
     Object.keys(A.phases).forEach(c => { const r = H('div'); r.append(H('i', 'sw bg-' + c), A.phases[c]); lp.append(r); });
-    const lt = $('#lgParts'); lt.append(H('b', null, 'Parts (inner ring)'));
-    parts.forEach(p => { const r = H('div'); r.append(H('span', null, p.n), H('span', 'pl', p.id)); lt.append(r); });
+    const lt = $('#lgParts'); lt.append(H('b', null, 'Parts of the inner ring, clockwise:'));        /* a row above the wheel: long names never run into the disc */
+    parts.forEach(p => { const r = H('span', 'pp'); r.append(H('span', 'pl', p.id), p.n); lt.append(r); });
     const lm = $('#lgMarks'); lm.append(H('b', null, 'Topic marks'));
     STATI.forEach(s => { const r = H('div'); r.append(stGlyph(s), A.status[s] + (s === 'est' ? '' : ' (italic label)')); lm.append(r); });
     let r = H('div'); r.append(H('i', 'sq bg-i'), 'small square: further phase'); lm.append(r);
@@ -4528,6 +4620,7 @@ openFor(location.hash); syncAll();
       card.append(metaRow(n), H('p', null, n.s));
       const pb = plainBlock(n);                                 // the plain words replace the terse facts here; the facts stay in the pinned panel
       if (pb) card.append(pb); else if (n.f.length) card.append(factList(n));
+      if (A.sota && A.sota[n.id]) card.append(H('div', 'sotahint', 'State of the art with ' + A.sota[n.id].p.length + ' recent papers: click to pin'));
       card.append(H('div', 'foot', deg[n.id] + (deg[n.id] === 1 ? ' connection' : ' connections') + ' · click to pin for facts and connections'));
     } else {
       const ties = groupTies(n.id);
@@ -4697,6 +4790,7 @@ openFor(location.hash); syncAll();
       det.append(metaRow(n), H('p', 'sum', n.s));
       const pb = plainBlock(n); if (pb) det.append(pb);
       if (n.f.length) det.append(factList(n));
+      const sb = sotaBlock(n); if (sb) det.append(sb);
       if (A.eraNote[n.era]) det.append(H('p', 'era', 'Took off around the ' + n.era + 's. ' + A.eraNote[n.era] + '.'));
       const a = H('a', 'sheet', 'Go to the section ↓');
       a.href = '#' + n.sec;
