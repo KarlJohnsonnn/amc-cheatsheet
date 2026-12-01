@@ -26,6 +26,9 @@ web fonts come from Google Fonts. Without a network the page shows shorter plain
 - Evidence marks (established, debated, open problem) on the panels and topics where it matters.
 - Hover cards written for readers new to chemistry: short paragraphs, terms defined in each card, every equation
   on its own centred line, worked examples with the arithmetic.
+- A 3D field cloud (`cloud.html`, linked from the field map): the 94 topics as glowing point clusters around their domains
+  and parts, with the connections as curves. Rotate, zoom and pan; hover to read a topic, click to fly to it; colour by
+  part, phase or evidence. Needs WebGL; three.js comes from the jsDelivr CDN.
 - A light/dark switch in the section bar (follows the system until clicked).
 - Every section folds from its title; "Collapse all" in the section bar. A card index at the end lists every
   hover card as plain text, so the page can be searched and printed.

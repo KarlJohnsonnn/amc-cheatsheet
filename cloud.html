@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Multiphase Chemistry Field Cloud</title>
+<script>try{const t=localStorage.getItem("mcs-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=STIX+Two+Text:wght@400;500&display=swap">
+<style>
+/* One page: a 3D point cloud of the field map. Each topic is a cluster of points; clusters sit around their domain,
+   domains around their part. Same data (data.js) as the wheel. */
+:root{
+  --bg:#f3f5f9; --panel:#ffffffee; --sunk:#eef1f6; --ink:#16191d; --ink2:#464d57; --mute:#6b7380; --line:#dde2ea; --acc:#2a59d1;
+  --gas:#6a5fc0; --int:#0d7369; --aq:#2563c4; --sol:#8a5a12; --pho:#b03c24;
+  --f-b:"IBM Plex Sans",system-ui,sans-serif; --f-m:"IBM Plex Mono",ui-monospace,Menlo,monospace; --f-e:"STIX Two Text",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#070b12; --panel:#111823ee; --sunk:#18212d; --ink:#e7eaee; --ink2:#b0b7c1; --mute:#8e97a2; --line:#253140; --acc:#8fb0ff;
+  --gas:#a79ff2; --int:#3fcfc1; --aq:#6eaff7; --sol:#e0a850; --pho:#f4805f; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#070b12; --panel:#111823ee; --sunk:#18212d; --ink:#e7eaee; --ink2:#b0b7c1; --mute:#8e97a2; --line:#253140; --acc:#8fb0ff;
+  --gas:#a79ff2; --int:#3fcfc1; --aq:#6eaff7; --sol:#e0a850; --pho:#f4805f; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--f-b);overflow:hidden}
+#cv{position:fixed;inset:0;display:block;width:100%;height:100%;cursor:grab}
+#cv.drag{cursor:grabbing}
+.bar{position:fixed;left:16px;top:14px;right:376px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;pointer-events:none}
+.bar>*{pointer-events:auto}
+.bar h1{margin:0 8px 0 0;font:500 22px/1.1 var(--f-e);letter-spacing:-.01em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
+.seg button{all:unset;cursor:pointer;padding:5px 11px;font:500 12px var(--f-b);color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.bar input{border:1px solid var(--line);border-radius:99px;background:var(--panel);padding:5px 12px;width:210px;font:12.5px var(--f-b)}
+.bar .btn{all:unset;text-decoration:none;cursor:pointer;border:1px solid var(--line);border-radius:99px;background:var(--panel);padding:5px 11px;font:500 12px var(--f-b);color:var(--ink2)}
+.bar .btn:hover,.seg button:hover{color:var(--ink)}
+.help{position:fixed;left:16px;bottom:12px;font:11.5px/1.5 var(--f-m);color:var(--mute);pointer-events:none}
+.lgd{position:fixed;left:16px;bottom:40px;display:flex;flex-direction:column;gap:3px;font:12px/1.35 var(--f-b);color:var(--ink2);pointer-events:none;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 11px;backdrop-filter:blur(6px)}
+.lgd b{font-weight:600;color:var(--ink);margin-bottom:2px}
+.lgd i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.lab{position:fixed;left:0;top:0;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font:600 11.5px var(--f-b);color:var(--ink);
+  text-shadow:0 0 4px var(--bg),0 0 8px var(--bg);transition:opacity .2s}
+.lab.part{font:700 15px var(--f-m);opacity:.9}
+.lab.top{font:500 12px var(--f-b);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 7px;text-shadow:none}
+aside{position:fixed;right:12px;top:12px;bottom:12px;width:352px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:16px 18px;backdrop-filter:blur(8px)}
+aside h2{margin:2px 0 6px;font:500 23px/1.15 var(--f-e)}
+aside h3{margin:16px 0 6px;font:500 10.5px/1.3 var(--f-m);text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+aside p{margin:6px 0;font-size:13.5px;color:var(--ink2)}
+aside .kick{font:500 10.5px/1.3 var(--f-m);text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+aside .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+aside .chip{font:500 11px var(--f-m);border:1px solid var(--line);border-radius:99px;padding:2px 8px;color:var(--ink2)}
+aside .plain{border-left:3px solid var(--acc);background:var(--sunk);padding:7px 10px;border-radius:0 8px 8px 0;color:var(--ink);font-size:13.5px}
+aside ul{margin:4px 0;padding-left:18px;font-size:12.5px;color:var(--ink2)}
+aside .conn{list-style:none;padding:0;display:flex;flex-direction:column;gap:4px}
+aside .conn button{all:unset;cursor:pointer;font:500 12.5px var(--f-b);color:var(--ink)}
+aside .conn button:hover{text-decoration:underline}
+aside .conn span{font-size:11.5px;color:var(--mute)}
+aside .sota{background:var(--sunk);border-radius:10px;padding:10px 12px;margin-top:10px}
+aside .sota p{color:var(--ink);font-size:13px}
+aside .sota a{color:var(--acc);text-decoration:none;font:500 10.5px var(--f-m);vertical-align:super}
+aside .sota ol{padding-left:18px;margin:8px 0 0;font-size:11.5px} aside .sota ol a{font:inherit;vertical-align:baseline;color:var(--ink2)}
+aside .tour{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+aside .tour button{all:unset;cursor:pointer;font:500 12.5px var(--f-b);color:var(--ink)}
+aside .tour button:hover{text-decoration:underline}
+.nogl{position:fixed;inset:0;display:grid;place-items:center;color:var(--ink2)}
+@media (max-width:820px){ aside{top:auto;height:42vh;left:12px;width:auto} .bar{right:16px} .lgd{display:none} }
+</style>
+
+<canvas id="cv" aria-label="3D point cloud of atmospheric multiphase chemistry topics"></canvas>
+<div class="bar">
+  <a class="btn" id="back" href="index.html#map">← Cheat sheet</a>
+  <h1>Field cloud</h1>
+  <div class="seg" id="mode" role="group" aria-label="Colour by">
+    <button type="button" data-m="part" aria-pressed="true">Part</button><button type="button" data-m="phase" aria-pressed="false">Phase</button><button type="button" data-m="status" aria-pressed="false">Evidence</button>
+  </div>
+  <input id="q" type="search" placeholder="Search topics, e.g. H2O2" aria-label="Search topics">
+  <button class="btn" id="links" type="button" aria-pressed="true">Connections on</button>
+  <button class="btn" id="reset" type="button">Reset view</button>
+  <button class="btn" id="theme" type="button"></button>
+</div>
+<div class="lgd" id="lgd"></div>
+<div class="help">drag: rotate · scroll / pinch: zoom · right-drag or shift-drag: pan · hover: read · click: fly to topic · double-click: reset</div>
+<div id="labels"></div>
+<aside id="side" aria-live="polite"></aside>
+
+<script>/* Content of the multiphase-chemistry field map: the wheel (idea1_radial) and the Field map section of the cheat sheet.
+   Content is taken from DOCUMENTATION/multiphase_chemistry_cheatsheet.html (same numbers, same caveats).
+   Node: {id, n: name, ph: phases (g gas, i interface, a aqueous, s solid, p photochemistry),
+          era: approximate decade in which the topic took off, st: est | deb | open,
+          sec: anchor of the matching cheat-sheet section, s: summary, f: facts[] , children[]}
+   Link: {a, b, t: type, l: short label, d: what the connection is}  (a -> b is the direction of the label) */
+(function () {
+  const N = (id, n, ph, era, st, sec, s, f) => ({ id, n, ph, era, st, sec, s, f: f || [] });
+  const G = (id, n, s, children) => ({ id, n, s, children });
+  const L = (a, b, t, l, d) => ({ a, b, t, l, d });
+
+  const tree = G("root", "Atmospheric multiphase chemistry",
+    "How trace gases, water and particles react with each other in the troposphere. Read the wheel clockwise from A, as the life of a molecule: emitted and oxidised in the gas phase (A), it meets cloud drops and aerosol particles (B), is taken up across the interface (C), reacts in the bulk water (D) and ends up as secondary aerosol mass (E) with impacts on climate and health (F). Models and measurements (G) make the chain quantitative.", [
+
+    G("A", "Emissions and gas phase", "Start of the chain. Gases emitted by nature and people (SO₂, NOₓ, NH₃, volatile organics) are oxidised in the air, which makes the soluble molecules that drops and particles take up.", [
+      G("gas", "Gas-phase precursors", "The supply side. Emitted gases are first oxidised in the air, which turns insoluble molecules into soluble and low-volatility ones that clouds and particles can take up.", [
+        N("emis", "Emissions", "g", 1950, "est", "organics", "Anthropogenic and biogenic sources of SO₂, NOₓ, NH₃ and volatile organics.",
+          ["Biogenic VOC above 1000 Tg yr⁻¹; isoprene and other terpenes more than 65 % of it", "BVOC to AVOC ratio about 10"]),
+        N("gasox", "HOₓ–NOₓ–O₃ photochemistry", "gp", 1950, "est", "nitrogen", "Daytime •OH, night-time NO₃ and O₃ set the oxidation capacity.",
+          ["NO₂ + hν → NO + O; O + O₂ + M → O₃ + M", "1 ppb = 2.46×10¹⁰ molec cm⁻³ at 298 K, 1 atm"]),
+        N("vocox", "VOC oxidation to carbonyls", "g", 1980, "est", "organics", "H-abstraction and addition turn hydrocarbons into more polar, more soluble products.",
+          ["Isoprene gives methacrolein, MVK, glycolaldehyde, methylglyoxal, hydroxyacetone, formaldehyde", "Each step raises polarity and H*"]),
+        N("hom", "Autoxidation and HOM", "g", 2010, "est", "organics", "Repeated intramolecular H-shifts of peroxy radicals add several O₂ within seconds.",
+          ["H-shift 10⁻³ to above 1 s⁻¹", "Competes with RO₂ + NO: 0.2 s⁻¹ at 1 ppb NO, 0.002 s⁻¹ at 10 ppt", "HOM: six or more O atoms, LVOC to ELVOC"]),
+        N("terp", "Monoterpene SOA", "gs", 1990, "est", "organics", "α-Pinene and limonene oxidation products such as pinonic acid.",
+          ["Tracers: pinonic acid, pinic acid, MBTCA"]),
+        N("npf", "New particle formation", "g", 2000, "est", "organics", "Nucleation and early growth from sulfuric acid, ammonia and highly oxygenated organics.",
+          ["Isoprene oxidation products nucleate in the upper troposphere", "Not treated on the cheat sheet beyond this pointer"])
+      ])
+    ]),
+
+    G("B", "Clouds and aerosol", "Where condensed matter is: cloud and fog drops, rain, the water film on aerosol particles, and solid dust and soot. How much water there is decides which chemistry is possible.", [
+      G("water", "Condensed-phase water", "Clouds, fog, rain and the water bound in particles. Each is its own reactor, dilute or very concentrated, living minutes or days; their liquid water content differs by four orders of magnitude.", [
+        N("cloud", "Cloud droplets", "a", 1950, "est", "system", "Dilute, nearly ideal solutions that fill about 15 % of the tropospheric volume.",
+          ["LWC 0.05–3 g m⁻³, radius 1–25 µm", "Ionic strength 10⁻⁵–10⁻² M, pH 2–7", "Half of a gas is dissolved at H* ≈ 1.4×10⁵ M atm⁻¹ (0.3 g m⁻³)", "A drop lives minutes to an hour; most evaporate again"]),
+        N("fog", "Fog", "a", 1950, "est", "system", "Cloud water at the ground: closer to sources, more concentrated, long contact times.",
+          ["LWC 0.02–0.5 g m⁻³, ionic strength up to 0.1 M", "London fog and winter haze share the same S(IV) chemistry at different pH"]),
+        N("rain", "Rain and wet deposition", "a", 1950, "est", "system", "Large drops with little surface per volume; the main removal path for soluble material.",
+          ["Radius 0.1–3 mm, pH 4–6.5", "Chemistry during the fall is minor; below-cloud scavenging is efficient"]),
+        N("aerw", "Deliquesced particles", "a", 1990, "est", "system", "Concentrated electrolyte with organics; non-ideal, sometimes phase-separated or viscous.",
+          ["Water 1–100 µg m⁻³ (LWC 10⁻⁶–10⁻⁴ g m⁻³), radius 0.01–1 µm", "Ionic strength 1 to more than 10 M, pH −1 to 8", "Half of a gas is dissolved only at H* ≈ 1.4×10⁹ M atm⁻¹ (30 µg m⁻³)", "Surface-to-volume ratio 100 times that of a cloud drop"]),
+        N("hyg", "Hygroscopic growth", "ga", 1990, "est", "thermo", "How much water a particle holds below saturation, and when it activates into a droplet.",
+          ["κ-Köhler: a_w = (D³ − D_d³)/(D³ − D_d³(1 − κ))", "κ: NaCl 1.28, (NH₄)₂SO₄ 0.61, SOA 0.05–0.2, fresh soot ≈ 0", "Deliquescence / efflorescence RH: (NH₄)₂SO₄ 80 / 35 %, NaCl 75 / 45 %", "Hysteresis: water content depends on RH history"]),
+        N("ccn", "Cloud and ice nuclei", "sg", 1950, "est", "particles", "Particles are the seeds of droplets and ice crystals; composition decides which ones activate.",
+          ["Aitken 1881: dust is the germ of fogs and clouds", "Dust is a recognised ice-nucleating particle"]),
+        N("cycle", "Cloud processing cycles", "ga", 1990, "est", "system", "An air parcel passes through about ten cloud cycles before rain-out; each evaporation concentrates the solutes.",
+          ["Evaporation raises ionic strength and lowers pH", "Residue after evaporation: sulfate, oxalate, oligomers, organosulfates"])
+      ]),
+      G("sol", "Solid particles", "Dust, soot and viscous organic matter: surfaces to react on, sources of dissolved metals, and diffusion barriers that slow the chemistry down.", [
+        N("dust", "Mineral dust reactivity", "s", 1990, "est", "particles", "Carbonates neutralise acids, oxides carry transition metals; reactivity depends on mineralogy.",
+          ["CaCO₃ + 2 HNO₃ → Ca(NO₃)₂ + CO₂ + H₂O", "Calcite and dolomite are far more reactive toward HNO₃ than gypsum"]),
+        N("fesol", "Iron dissolution", "sa", 2010, "est", "particles", "Leaching of iron from oxides into particle water, promoted by acidity, ligands, reductants and light.",
+          ["Fractional solubility below 1 % in fresh Saharan dust, 10 % or more in aged particles", "Ferrihydrite ≫ goethite, hematite"]),
+        N("tio2", "Dust photocatalysis", "sp", 2020, "deb", "particles", "TiO₂ and iron oxides produce •OH and O₂•⁻ under UV and oxidise adsorbed SO₂ and NO₂.",
+          ["TiO₂ is the most photoactive dust mineral"]),
+        N("haca", "Soot formation", "s", 1980, "est", "particles", "Hydrogen abstraction, C₂H₂ addition: benzene to naphthalene to larger PAH to nuclei.",
+          ["Primary spherules 20–50 nm in fractal aggregates", "Black carbon is about 5–15 % of urban PM₂.₅"]),
+        N("sootage", "Soot ageing", "si", 2000, "est", "particles", "O₃, NO₂ and •OH add C=O, OH and COOH groups; hydrophobic soot becomes wettable.",
+          ["Initial O₃ uptake γ ≈ 10⁻⁴–10⁻³, decaying as sites are used", "Absorbs UV to near-IR; adsorbed PAH can form nitro-PAH"]),
+        N("visc", "Phase state and viscosity", "sa", 2010, "est", "particles", "Organic-rich particles can be semi-solid or glassy; bulk diffusion then limits everything.",
+          ["Liquid < 10² Pa s, semi-solid 10²–10¹² Pa s, glass > 10¹² Pa s", "D = k_BT/(6πηa); τ_mix = d_p²/(4π²D)", "A 200 nm particle mixes in about 1 ms at 1 Pa s and about a day at 10⁸ Pa s"])
+      ])
+    ]),
+
+    G("C", "Heterogeneous chemistry", "How a gas molecule gets into the water and how fast: diffusion through air, sticking at the surface, dissolving. The surface is a thin third phase with chemistry of its own.", [
+      G("transfer", "Phase transfer", "The physics of getting a gas into a drop: how much dissolves at equilibrium (Henry's law) the chain of transport steps that sets how fast that equilibrium is reached, and how organic vapours split between gas and particles.", [
+        N("henry", "Henry equilibrium", "ga", 1950, "est", "transfer", "Solubility of a gas, extended by acid–base dissociation to an effective constant.",
+          ["[A]aq = H·p;  H* = H(1 + K_a1/[H⁺] + K_a1K_a2/[H⁺]²)", "Aqueous fraction ε = H*RTL/(1 + H*RTL), L = LWC × 10⁻⁶", "H (M atm⁻¹): O₃ 1.1×10⁻², SO₂ 1.23, H₂O₂ 8.3×10⁴, HNO₃ 2.1×10⁵, glyoxal 4.2×10⁵", "H(T) = H₂₉₈ exp[B(1/T − 1/298)]"]),
+        N("gdiff", "Gas-phase diffusion", "g", 1980, "est", "transfer", "Transport of the gas to the surface; limits uptake for reactive gases on large drops.",
+          ["τ = r²/(3D_g): 2 µs at r = 10 µm", "1/Γ_g = c̄r/(4D_g), D_g ≈ 0.1–0.2 cm² s⁻¹", "Limiting for •OH, HO₂, HNO₃, N₂O₅ on cloud droplets"]),
+        N("alpha", "Mass accommodation", "i", 1980, "est", "transfer", "Probability α that a molecule striking the surface enters the liquid; the upper limit of γ.",
+          ["CAPRAM 4.0: SO₂ 0.11, H₂O₂ 0.15, O₃ 0.1, HNO₃ 0.09, NH₃ 0.09, •OH 0.05, HO₂ 0.01", "Simulations tend to give values near 1, droplet-train experiments lower"]),
+        N("kt", "Schwartz mass transfer", "gi", 1980, "est", "transfer", "One first-order coefficient that lumps gas diffusion and interfacial transfer.",
+          ["k_t = (r²/3D_g + 4r/3c̄α)⁻¹", "dc_aq/dt = (k_t/RT)(p − c_aq/H*) + R_aq", "r = 10 µm, α = 0.1, M = 34: k_t ≈ 4×10⁵ s⁻¹"]),
+        N("gamma", "Uptake coefficient", "gia", 1990, "est", "transfer", "Net loss probability per collision, written as resistances in series and parallel.",
+          ["1/γ = 1/Γ_g + 1/α + 1/(Γ_rxn + Γ_sol)", "Γ_rxn = (4HRT/c̄)√(D_aq k)[coth q − 1/q]", "k_het = γ c̄ S/4"]),
+        N("rdl", "Reacto-diffusive length", "a", 1990, "est", "transfer", "Distance a dissolved molecule diffuses before it reacts; decides between surface-shell and volume reaction.",
+          ["l = √(D_aq/k): 45 µm at k = 1 s⁻¹, 45 nm at 10⁶ s⁻¹", "q = r/l ≫ 1: uptake scales with surface; q ≪ 1: with volume"]),
+        N("gpp", "Organic gas–particle partitioning", "gs", 1990, "est", "transfer", "Absorptive (Pankow) partitioning and the volatility basis set.",
+          ["F_p = (1 + C*/C_OA)⁻¹", "ELVOC C* < 3×10⁻⁴, LVOC to 0.3, SVOC to 300, IVOC to 3×10⁶ µg m⁻³", "Assumes instant equilibrium; no water, ions or diffusion limits"])
+      ]),
+      G("int", "Air–water interface", "The air–water boundary, a layer a few molecules thick with its own composition, acidity and kinetics. Small particles have so much surface per volume that it can rival the bulk.", [
+        N("istr", "Interfacial structure", "i", 2010, "est", "interface", "The density drops from bulk to vapour over a few ångström; water is less coordinated there.",
+          ["Thickness 3–10 Å", "About 20 % of surface water molecules have a free O–H", "Reorientation 2–3 times faster than in the bulk", "Surface tension 72.8 mN m⁻¹"]),
+        N("gae", "Surface excess and surfactants", "i", 1990, "est", "interface", "Solutes that lower surface tension collect at the surface (Gibbs adsorption).",
+          ["c_s = −(1/RT)(∂σ/∂ ln a_s)", "In submicron droplets surface partitioning can deplete the bulk"]),
+        N("iph", "Surface acidity", "i", 2010, "deb", "interface", "Hydronium is enriched in the outermost layer, hydroxide below it; whether the surface is acidic or basic is not settled.",
+          ["Thermodynamic pH is uniform; local H₃O⁺ concentration and rates are not", "pK_a of octadecylphenol: 10 in bulk, 11.7 at the surface"]),
+        N("hof", "Ions at the surface", "i", 2000, "est", "interface", "Weakly hydrated, polarisable anions go to the surface (Hofmeister ordering).",
+          ["SO₄²⁻ < F⁻ < Cl⁻ < Br⁻ ≈ NO₃⁻ < I⁻ < ClO₄⁻ < SCN⁻; the place of NO₃⁻ depends on method"]),
+        N("irxn", "Interfacial reactions", "i", 2020, "deb", "interface", "Reactions that proceed at the surface without the reactant dissolving.",
+          ["Acts in parallel with the bulk branch: Γ_s", "Cases: SO₂ hydrolysis, NO₂ + S(IV), Mn-catalysed S(IV) oxidation, O₃ + I⁻", "Reasons: enrichment, partial solvation, local H₃O⁺ excess"]),
+        N("spont", "Spontaneous H₂O₂ in microdroplets", "i", 2020, "deb", "interface", "Reported dark formation of H₂O₂ and •OH at droplet surfaces; yields and mechanism are contested.",
+          ["Proposed start: OH⁻ ⇌ •OH + e⁻ in the interfacial field", "Counter-evidence: ozone in carrier gas, evaporation, contact electrification"]),
+        N("sml", "Sea-surface microlayer", "i", 2010, "est", "interface", "The organic-enriched skin of the ocean, 71 % of the Earth's surface.",
+          ["Source of surfactant films on sea-spray particles", "Ocean surface 361×10⁶ km²"]),
+        N("lh", "Surface rate laws", "is", 2000, "est", "interface", "Langmuir–Hinshelwood (both reactants adsorbed, rate saturates) and Eley–Rideal (one from the gas).",
+          ["R_LH = k_s[Y]_s K_X[X]_g/(1 + K_X[X]_g)", "Observed L-H: O₃ + PAH on soot"])
+      ])
+    ]),
+
+    G("D", "Bulk aqueous chemistry", "What the water does to a dissolved molecule. The solution sets acidity and saltiness; radicals, light and metal catalysts do the oxidising.", [
+      G("thermo", "Solution thermodynamics", "The properties of the solution itself: acidity (pH), saltiness (ionic strength) and how ions bind one another. They set solubilities and rates, and they are why particle water behaves unlike cloud water.", [
+        N("acid", "Acid–base equilibria", "a", 1950, "est", "thermo", "Fast proton transfer sets the speciation, which sets both solubility and reactivity.",
+          ["pK_a: SO₂·H₂O 1.91 / 7.18, HONO 3.29, HO₂ 4.8, formic 3.75, oxalic 1.25 / 4.27, NH₄⁺ 9.25", "SO₃²⁻ reacts with O₃ 4000 times faster than HSO₃⁻"]),
+        N("ph", "Cloud and particle pH", "a", 2010, "deb", "thermo", "Cloud pH is measured; particle pH is inferred from thermodynamic models.",
+          ["Sulfate–organic particles −1 to 4.6, biomass burning 1–6, dust 3–8, sea spray 4–8, cloud and fog 2–7", "Models disagree by up to about one pH unit", "Losing water lowers pH"]),
+        N("act", "Ionic strength and activity", "a", 1990, "est", "thermo", "At high ionic strength activities replace concentrations in equilibria and rate laws.",
+          ["I = ½ Σ c_i z_i²", "Debye–Hückel to about 0.01 M, Davies to about 0.5 M, Pitzer or AIOMFAC beyond", "Seawater 0.7 M, particles above 10 M"]),
+        N("salt", "Kinetic salt effects", "a", 1990, "est", "thermo", "Ion–ion rate constants change with ionic strength (Brønsted–Bjerrum).",
+          ["log(k/k₀) = 2A z_A z_B √I/(1 + √I)", "Strictly valid below about 0.1 M"]),
+        N("setsch", "Salting in and out", "ga", 1990, "est", "thermo", "Salts change gas solubility (Setschenow).",
+          ["log(H₀/H) = K_s c_salt", "Glyoxal is salted in by sulfate: K_s ≈ −0.24 kg mol⁻¹"]),
+        N("complex", "Metal–ligand complexation", "a", 2000, "est", "oxidants", "Ligands change metal solubility, redox rates and the partitioning of the ligand itself.",
+          ["K′_H = K_H[1 + (K_a1/[H⁺])(1 + K_ML[M⁺])]", "Fe(III)–oxalate log β ≈ 9.4, 16.2, 20.4, stepwise log K 9.4, 6.8, 4.2 (Smith and Martell 1977)", "About 95 % of cloud-water Fe bound to strong organic ligands (Puy de Dôme; González et al. 2022, one site)"])
+      ]),
+      G("ox", "Aqueous oxidants", "The oxidants that do the work in water, the radicals •OH, NO₃• and HO₂, and the light-driven reactions that make them.", [
+        N("ohaq", "•OH in water", "ap", 1980, "est", "oxidants", "The main aqueous oxidant; near diffusion-controlled and unselective.",
+          ["Sources: gas uptake, H₂O₂ and NO₃⁻ photolysis, Fenton, O₃ + O₂•⁻, Fe(III) photolysis", "Model levels 10⁻¹⁵–10⁻¹³ M in clouds; sink by organic carbon 3.8×10⁸ L (mol C)⁻¹ s⁻¹", "Lifetime about 10⁻⁵ s"]),
+        N("no3aq", "NO₃• in water", "a", 1990, "est", "oxidants", "Night-time oxidant that reacts by electron transfer.",
+          ["NO₃• + HSO₃⁻ 1.3×10⁹, + phenol 1.9×10⁹ M⁻¹ s⁻¹", "NO₃• + Cl⁻ ⇌ NO₃⁻ + Cl•, K = 3.4"]),
+        N("hox", "HO₂/O₂•⁻ and H₂O₂", "a", 1980, "est", "oxidants", "Superoxide chemistry makes and consumes hydrogen peroxide.",
+          ["pK_a(HO₂) = 4.8; HO₂ + O₂•⁻ 9.7×10⁷ M⁻¹ s⁻¹ (Bielski)", "H₂O₂ in cloud water 1–100 µM", "O₃ + O₂•⁻ → •OH, 1.5×10⁹ M⁻¹ s⁻¹"]),
+        N("secrad", "Secondary radicals", "a", 1990, "est", "oxidants", "SO₄•⁻, Cl₂•⁻, Br₂•⁻ and CO₃•⁻ formed from •OH or NO₃• with anions.",
+          ["•OH + Cl⁻ ⇌ ClOH•⁻, 4.3×10⁹ M⁻¹ s⁻¹", "SO₄•⁻ + Cl⁻ forward 2.5×10⁸ M⁻¹ s⁻¹"]),
+        N("phot", "Aqueous photolysis", "ap", 1980, "est", "oxidants", "Photolysis in droplets, with cage effects that lower quantum yields.",
+          ["H₂O₂ + hν → 2 •OH, Φ ≈ 1", "NO₃⁻ + hν → NO₂ + •OH, Φ ≈ 0.017", "FeOH²⁺ + hν → Fe²⁺ + •OH, Φ = 0.14 at 313 nm", "Actinic flux in droplets enhanced about 1.5–2 times"]),
+        N("ps", "Photosensitisation", "ap", 2010, "deb", "oxidants", "Chromophores reach a triplet state and pass on energy or an electron.",
+          ["³PS* + O₂ → ¹O₂; ³PS* + X⁻ → X•; ³PS* + SO₂ → SO₃•⁻", "Model result: 97 % of ¹O₂ is lost to physical quenching by water", "In organic-rich particles the triplet is mostly quenched by the matrix"]),
+        N("halo", "Halogen activation", "ai", 1990, "est", "oxidants", "Chloride and bromide are turned into reactive halogen species at and near the surface.",
+          ["Net Cl• formation from •OH + Cl⁻ only below pH 3", "N₂O₅ + Cl⁻ → ClNO₂"])
+      ]),
+      G("tmi", "Transition metals", "Iron, copper and manganese. In trace amounts they cycle between oxidation states, catalyse oxidation and make radicals; their chemistry depends strongly on pH and on organic ligands.", [
+        N("redox", "Fe/Cu/Mn redox cycling", "a", 1980, "est", "oxidants", "Metals shuttle between oxidation states and turn HO₂/O₂•⁻ into H₂O₂.",
+          ["Fe³⁺ + O₂•⁻ 1.5×10⁸; Cu²⁺ + O₂•⁻ 8×10⁹; Cu⁺ + HO₂ 2.3×10⁹; Cu⁺ + Fe³⁺ 1.3×10⁷ M⁻¹ s⁻¹", "Dissolved Fe 0.1–10 µM in cloud water, mM in particles"]),
+        N("fenton", "Fenton and photo-Fenton", "ap", 1990, "est", "oxidants", "Fe(II) + H₂O₂ as an •OH source, with Fe(III) photoreduction closing the cycle.",
+          ["k ≈ 50–80 M⁻¹ s⁻¹ (aquo), above 10³ with oxalate", "Suppressed by about 70 % in a non-ideal SPACCIM run"]),
+        N("ferryl", "Ferryl pathway", "a", 2020, "deb", "oxidants", "Ligands and pH above about 5 shift Fenton from •OH to Fe(IV)=O, a far more selective oxidant.",
+          ["k(FeO²⁺) is up to 10⁶ times lower than k(•OH) for typical solutes", "Example: HCOOH 160 against 1.3×10⁸ M⁻¹ s⁻¹"]),
+        N("feox", "Fe–carboxylate photolysis", "ap", 1990, "est", "oxidants", "Fe(III)–oxalato complexes photolyse with a quantum yield near 1.",
+          ["Products Fe(II), CO₂ and CO₂•⁻", "A sink for oxalate and a source of Fe(II)"]),
+        N("opot", "Oxidative potential", "as", 2020, "open", "oxidants", "Redox activity of particles as a measure of toxicity, driven by Fe, Cu and quinones.",
+          ["Short-lived reactive species contribute substantially", "Fe(II)–sulfate complexes stabilise oxidative potential"])
+      ])
+    ]),
+
+    G("E", "Secondary aerosol", "The products, sorted by element as the field sorts them: sulfur ends as sulfate, nitrogen as nitrate and ammonium, organics as acids, oligomers and brown carbon.", [
+      G("s", "Sulfur", "Sulfur dioxide to sulfate: the oldest and best-studied multiphase problem and the template for the rest. Several oxidants compete, and pH decides which one wins.", [
+        N("siv", "S(IV) equilibria", "ga", 1950, "est", "sulfur", "SO₂·H₂O, HSO₃⁻ and SO₃²⁻; solubility rises steeply with pH.",
+          ["H*(SO₂): 16.4 at pH 3, 1524 M atm⁻¹ at pH 5", "HSO₃⁻ dominates from pH 2 to 7"]),
+        N("sh2o2", "H₂O₂ pathway", "a", 1970, "est", "sulfur", "Acid-catalysed oxidation, nearly independent of pH; dominant in most clouds.",
+          ["R = k[H⁺][H₂O₂][HSO₃⁻]/(1 + 13[H⁺]), k = 7.5×10⁷ M⁻² s⁻¹", "About 800 % h⁻¹ per g m⁻³ of water at 1 ppb H₂O₂; limited by H₂O₂ supply"]),
+        N("so3", "O₃ pathway", "a", 1980, "est", "sulfur", "Fast only above pH 5 to 5.5 and self-limiting through the acid it makes.",
+          ["k₀ = 2.4×10⁴, k₁ = 3.7×10⁵, k₂ = 1.5×10⁹ M⁻¹ s⁻¹", "Mass-transfer limited in real drops at high pH"]),
+        N("schain", "Metal-catalysed radical chain", "a", 1990, "est", "sulfur", "CAPRAM carries elementary steps instead of an Fe/Mn rate law; catalysis emerges from them.",
+          ["SO₃•⁻ + O₂ → SO₅•⁻ (2.5×10⁹); SO₅•⁻ + HSO₃⁻ → HSO₅⁻ + SO₃•⁻ (8.6×10³)", "SO₅•⁻ + Mn²⁺ 1×10¹⁰, + Fe²⁺ 2.65×10⁷ M⁻¹ s⁻¹", "Empirical alternative: Ibusuki–Takeuchi fit, pH 2.6–6.5"]),
+        N("sno2", "NO₂ + S(IV)", "ai", 2010, "deb", "sulfur", "Proposed for ammonia-rich haze; needs pH above about 5 and is limited by NO₂ solubility.",
+          ["k ≥ 2×10⁶ M⁻¹ s⁻¹ at pH 5.8–6.4 (lower limit); 1.2–3×10⁷ over pH 5.3–13 (Clifton et al. 1988)", "Not in CAPRAM 4.0 as a direct reaction"]),
+        N("hms", "Hydroxymethanesulfonate", "a", 1980, "deb", "sulfur", "Adduct of free HCHO and S(IV), stable at low pH, found in winter haze.",
+          ["HCHO + HSO₃⁻ 7.9×10², + SO₃²⁻ 2.5×10⁷ M⁻¹ s⁻¹ (free HCHO only)", "Can be misread as sulfate"]),
+        N("miss", "Missing sulfate in haze", "ai", 2010, "open", "sulfur", "Cloud-only mechanisms underpredict sulfate in winter haze.",
+          ["Candidates: H₂O₂ at high ionic strength, NO₂, Mn on surfaces, Fe/Mn in particle water, organic peroxides, HMS"]),
+        N("dms", "DMS oxidation", "ga", 1990, "est", "organics", "Marine sulfur: dimethyl sulfide to methanesulfonate and sulfate, largely through the aqueous phase.",
+          ["H(DMS) ≈ 0.5 M atm⁻¹", "Methanesulfonate is the tracer"]),
+        N("strend", "Emission trends", "g", 2010, "est", "organics", "Sulfur emissions fall faster than nitrogen emissions.",
+          ["SO₂ in China about −70 % from 2006 to 2017", "Marine fuel sulfur limit 3.5 % to 0.5 % in 2020"])
+      ]),
+      G("n", "Nitrogen", "Nitrogen oxides and ammonia end as nitrate and ammonium salts. Much of it happens at night on wet particles, and its share of particle mass is growing.", [
+        N("nday", "Nitrate from •OH + NO₂", "g", 1950, "est", "nitrogen", "The daytime route to nitric acid, followed by uptake.",
+          ["HNO₃ H = 2.1×10⁵ M atm⁻¹, pK_a −1.34"]),
+        N("n2o5", "N₂O₅ hydrolysis", "ia", 1990, "est", "nitrogen", "Night and winter route to nitrate on wet particles.",
+          ["γ ≈ 0.005–0.04; lower with nitrate, organic coatings, little water", "Bertram–Thornton parameterisation"]),
+        N("clno2", "Nitryl chloride", "ia", 2000, "est", "nitrogen", "Side product of N₂O₅ uptake where chloride is present; returns NOₓ and a Cl atom after sunrise.",
+          ["φ = (1 + [H₂O]/(483[Cl⁻]))⁻¹"]),
+        N("hono", "HONO sources", "ip", 1990, "deb", "nitrogen", "Builds up at night on wet surfaces and gives •OH after sunrise.",
+          ["2 NO₂ + H₂O → HONO + HNO₃", "pK_a 3.3, H = 49 M atm⁻¹", "Particulate nitrate photolysis as a source is disputed"]),
+        N("nh4", "Ammonium salts", "gs", 1980, "est", "nitrogen", "NH₄NO₃ is semi-volatile; sulfate takes ammonia first.",
+          ["ln K_p = 118.87 − 24084/T − 6.025 ln T (ppb²): about 42 at 298 K, 3 at 288 K"]),
+        N("nfut", "Nitrate-dominated future", "ga", 2020, "open", "nitrogen", "With SO₂ falling and NH₃ rising, nitrate is expected to dominate inorganic particle mass.",
+          ["Changes particle water and pH", "Sources of nitrate in remote regions remain debated"])
+      ]),
+      G("org", "Organics in water", "Water-soluble organic molecules (carbonyls, acids) react in drops and particles and form secondary organic aerosol, oligomers and light-absorbing brown carbon.", [
+        N("carb", "Carbonyl uptake and hydration", "ga", 1990, "est", "organics", "Small dicarbonyls hydrate and partition into water; this is where most carbon crosses over.",
+          ["H*: glyoxal 4.2×10⁵, methylglyoxal 3.7×10³, glycolaldehyde 4.1×10⁴, HCHO 3.2×10³ M atm⁻¹", "MVK and MACR do not hydrate and stay in the gas phase"]),
+        N("acidform", "•OH-driven acid formation", "a", 2000, "est", "organics", "Carbonyls are oxidised to mono- and dicarboxylic acids, raising O/C.",
+          ["•OH + hydrated glyoxal 1.1×10⁹, + CH₂(OH)₂ 1.0×10⁹ M⁻¹ s⁻¹", "Carbonyl → mono-acid → diacid → CO₂"]),
+        N("oxal", "Oxalate", "a", 2000, "est", "organics", "End product of C₂–C₄ oxidation, found in nearly all particles.",
+          ["H ≈ 6×10⁸ M atm⁻¹, pK_a 1.25 / 4.27", "•OH + HC₂O₄⁻ 1.9×10⁸ M⁻¹ s⁻¹"]),
+        N("oligo", "Oligomers", "a", 2000, "est", "organics", "Glyoxal and methylglyoxal form larger products in evaporating drops and in particles.",
+          ["Catalysed by ammonium and amines", "Low-volatility products stay after the water evaporates"]),
+        N("iepox", "IEPOX and organosulfates", "ga", 2010, "est", "organics", "Isoprene epoxydiols open their ring in acidic particles and add water or sulfate.",
+          ["k_H⁺ ≈ 0.036–0.05 M⁻¹ s⁻¹", "γ ≈ 10⁻⁴–10⁻¹, rising with acidity", "Products: 2-methyltetrols, organosulfates, dimers"]),
+        N("arom", "Aromatics and phenols", "a", 2000, "est", "organics", "BTEX and phenols are oxidised in water to humic-like substances and nitrophenols.",
+          ["•OH + phenol 8.4×10⁹ M⁻¹ s⁻¹ (CAPRAM)", "Phenol H ≈ 2.9×10³ M atm⁻¹ (CAPRAM: 6.5×10²)"]),
+        N("brc", "Brown carbon", "ap", 2010, "deb", "organics", "Light-absorbing organics formed by several particle-phase routes; bleaches within hours to days.",
+          ["Absorbs near-UV to short visible", "Routes: phenol oxidation, aromatic nitration, carbonyl + NH₄⁺, primary biomass-burning emission"]),
+        N("bb", "Biomass-burning organics", "sa", 1990, "est", "organics", "Levoglucosan from cellulose pyrolysis and dicarboxylic acids as primary emissions.",
+          ["Levoglucosan degrades by •OH(aq)"]),
+        N("aqsoa", "Aqueous SOA", "a", 2000, "est", "organics", "Secondary organic aerosol formed in cloud and particle water, as opposed to gas-phase SOA.",
+          ["IEPOX and glyoxal uptake explain most of it in reduced models"])
+      ])
+    ]),
+
+    G("F", "Atmospheric impacts", "Climate forcing, air quality and haze, health, ecosystems and acid deposition: the reasons this chemistry is studied.", [
+      G("imp", "Impacts", "What multiphase chemistry changes in the world: climate forcing, haze, health, nutrients for ecosystems and acid deposition.", [
+        N("climate", "Climate forcing", "s", 1990, "est", "particles", "Particles scatter and absorb light and seed clouds.",
+          ["Black carbon ranks second (Bond et al. 2013) or third after CO₂ and CH₄ (IPCC AR6) as a warming agent", "Less ship sulfur: about +0.04 °C by 2050 in one model study"]),
+        N("haze", "Air quality and haze", "ga", 2010, "est", "sulfur", "Secondary inorganic and organic mass dominates fine particles in polluted regions.",
+          ["Sulfate above 50 µg m⁻³ in polluted urban air", "Sulfate is 10–20 % of urban particle mass"]),
+        N("health", "Health", "s", 2010, "est", "oxidants", "Inhaled particles deliver redox-active metals and organics.",
+          ["About 10–20 m³ of air breathed per person per day", "Particles below 100 nm reach the deep lung"]),
+        N("biogeo", "Biogeochemistry", "sa", 2000, "est", "particles", "Dust carries iron and phosphorus to oceans and forests.",
+          ["Saharan dust fertilises the Amazon"]),
+        N("aciddep", "Acid deposition", "a", 1970, "est", "thermo", "Sulfuric and nitric acid in precipitation.",
+          ["Background CO₂ alone gives pH 5.6"])
+      ])
+    ]),
+
+    G("G", "Models and measurements", "The tools: mechanisms and models that put the pieces together (SPACCIM is one), and the laboratory and field measurements that supply and test the numbers.", [
+      G("mod", "Models and mechanisms", "How the pieces are put together in a computer: explicit mechanisms, box and parcel models such as SPACCIM, thermodynamic solvers, reduced mechanisms and global models.", [
+        N("mcm", "Gas-phase mechanisms", "g", 1990, "est", "models", "Near-explicit VOC degradation (MCM); isoprene alone needs more than 800 reactions.",
+          ["MCM3.3.1 coupled to CAPRAM in SPACCIM"]),
+        N("capram", "CAPRAM", "a", 2000, "est", "models", "Chemical aqueous-phase radical mechanism, from version 2.3 (2000) to 4.0 with halogen, DMS, aromatics and photosensitiser modules.",
+          ["Explicit hydration of carbonyls; equilibria as fast forward and back reactions", "No direct NO₂ + S(IV); no empirical Fe/Mn law"]),
+        N("spaccim", "Parcel models", "ga", 2000, "est", "models", "SPACCIM couples size-resolved microphysics with multiphase chemistry and non-ideality.",
+          ["dc_aq/dt = R_aq + k_t(c_g − c_aq/(H*RT))", "Stiff, sparse ODE system"]),
+        N("kmsub", "Kinetic multilayer models", "is", 2010, "est", "models", "KM-SUB, KM-GAP, K2-SURF: sorption layer, quasi-static layer and bulk layers resolved.",
+          ["Resolve gradients, saturation of surface sites and bulk diffusion"]),
+        N("het", "Interface in mechanisms", "ia", 2020, "open", "models", "CAPRAM-HET2.0 scales bulk–interface partitioning with K_ow.",
+          ["Less soluble organics accumulate at the surface and are oxidised there", "HONO and halogens respond most"]),
+        N("eqm", "Thermodynamic models", "ga", 1990, "est", "thermo", "ISORROPIA, E-AIM, AIOMFAC: water content, phase state and H⁺ activity from composition.",
+          ["Disagree by up to about one pH unit"]),
+        N("red", "Mechanism reduction", "a", 2010, "est", "models", "Keep the dominant pathways: simpleGAMMA, AMORE-Isoprene.",
+          ["Reduced models reproduce the full mechanism for most conditions"]),
+        N("ctm", "Regional and global models", "g", 1990, "est", "models", "Chemistry-transport and climate models that need simplified multiphase chemistry.",
+          ["Early models assumed instant gas–particle equilibrium"])
+      ]),
+      G("obs", "Laboratory and field", "Where the numbers come from: laboratory rate constants, chamber experiments, online mass spectrometry, surface spectroscopy and sampling of real cloud and fog water.", [
+        N("kinlab", "Aqueous kinetics", "a", 1980, "est", "oxidants", "Laser flash photolysis and pulse radiolysis for radical rate constants; droplet trains for uptake.",
+          ["Diffusion limit in water about 10¹⁰ M⁻¹ s⁻¹"]),
+        N("chamber", "Chamber experiments", "gs", 1990, "est", "organics", "Experiments of intermediate complexity between reactor and atmosphere.",
+          ["Showed oligomerisation of dicarbonyls on sub-micrometre particles"]),
+        N("ams", "Online mass spectrometry", "s", 2000, "est", "models", "AMS and ACSM give size- and time-resolved particle composition.",
+          ["Opened the mechanistic study of SOA formation"]),
+        N("surfspec", "Surface spectroscopy", "i", 2000, "est", "interface", "SFG, SHG, photoelectron spectroscopy and molecular dynamics for the interface.",
+          ["Probe orientation, hydrogen bonding and acid–base equilibria at the surface"]),
+        N("cloudw", "Cloud and fog water sampling", "a", 1980, "est", "thermo", "Bulk and size-resolved collection of hydrometeors for composition and pH.",
+          ["Electrodes work for dilute cloud water, not for particle water"])
+      ])
+    ])
+  ]);
+
+  const links = [
+    // gas phase -> condensed phase
+    L("vocox", "carb", "flow", "supplies carbonyls", "Gas-phase oxidation of isoprene, aromatics and ethene makes glyoxal, methylglyoxal and glycolaldehyde. With H* of 10³–10⁵ M atm⁻¹ these are the carbon that crosses into cloud water."),
+    L("vocox", "iepox", "flow", "ISOPOOH → IEPOX", "Under low-NO conditions isoprene gives ISOPOOH, and ISOPOOH + •OH gives IEPOX with •OH regenerated. The ring opening itself does not happen in the gas phase."),
+    L("hom", "gpp", "flow", "condenses", "HOM are in the LVOC–ELVOC range and condense almost irreversibly, so their yield translates directly into particle mass."),
+    L("hom", "npf", "flow", "nucleates", "Extremely low-volatility autoxidation products take part in nucleation and early growth."),
+    L("terp", "hom", "flow", "precursor", "α-Pinene ozonolysis gives HOM with molar yields of a few per cent; isoprene gives less."),
+    L("gasox", "nday", "flow", "•OH + NO₂", "Daytime HNO₃ production is a gas-phase step; the multiphase part is the uptake that follows."),
+    L("gdiff", "ohaq", "flow", "•OH from the gas", "Uptake from the gas phase is the main •OH source in clean cloud water at midday, and it is limited by gas-phase diffusion, not by solubility."),
+    L("gpp", "aqsoa", "mech", "two routes to SOA", "Gas-phase SOA partitions by volatility (C*); aqueous SOA partitions by solubility (H*) and is then held by reaction. A compound can be too volatile for the first and soluble enough for the second."),
+    // water and transfer
+    L("cloud", "henry", "ctrl", "LWC sets the split", "The aqueous fraction is H*RTL/(1 + H*RTL). Going from a 0.3 g m⁻³ cloud to 30 µg m⁻³ of particle water moves the 50 % point from 1.4×10⁵ to 1.4×10⁹ M atm⁻¹."),
+    L("acid", "henry", "ctrl", "pH sets H*", "Dissociation multiplies solubility: H*(SO₂) is 16.4 M atm⁻¹ at pH 3 and 1524 at pH 5. For NH₃ the effect runs the other way."),
+    L("aerw", "act", "ctrl", "needs activities", "Above about 1 M, Debye–Hückel and Davies fail. Equilibria, Henry constants and rate constants in particle water have to be written in activities."),
+    L("ccn", "cloud", "flow", "activates into", "Above the critical supersaturation a particle becomes a droplet and its water content rises by 10⁴ or more."),
+    L("hyg", "aerw", "ctrl", "sets particle water", "κ and RH fix the water volume, and through it ionic strength and pH."),
+    L("cycle", "oxal", "flow", "leaves oxalate", "Oxalate made by •OH in cloud water stays in the residual particle when the drop evaporates."),
+    L("cycle", "aqsoa", "flow", "leaves residue", "Each evaporation leaves low-volatility products behind; repeated cycles accumulate them."),
+    L("rain", "aciddep", "flow", "delivers acid", "Sulfate and nitrate formed in clouds reach the ground with precipitation."),
+    L("kt", "spaccim", "model", "used as transfer term", "The Schwartz coefficient is the phase-transfer term of CAPRAM/SPACCIM and of most cloud chemistry models. The molar mass enters through the mean molecular speed."),
+    L("rdl", "visc", "ctrl", "D shrinks l", "In viscous particles D_aq can fall by ten orders of magnitude, so the reacto-diffusive length collapses and reaction is confined to the surface."),
+    L("visc", "gpp", "ctrl", "breaks equilibrium", "When mixing takes hours to days, instantaneous absorptive partitioning no longer holds."),
+    L("visc", "n2o5", "ctrl", "suppresses uptake", "Organic coatings and viscous matrices lower γ(N₂O₅) and that of other reactive gases."),
+    L("irxn", "gamma", "mech", "parallel channel Γ_s", "A surface reaction adds a branch in parallel with accommodation and bulk reaction: 1/γ = 1/Γ_g + 1/(Γ_s + (1/α + 1/(Γ_rxn + Γ_sol))⁻¹)."),
+    // thermodynamics
+    L("ph", "siv", "ctrl", "speciation", "pH decides how much S(IV) dissolves and whether it is HSO₃⁻ or SO₃²⁻, which react at very different rates."),
+    L("ph", "so3", "ctrl", "switches on above pH 5", "The O₃ path rises by orders of magnitude with pH because SO₃²⁻ reacts 4000 times faster than HSO₃⁻."),
+    L("ph", "iepox", "ctrl", "acid catalysis", "Ring opening needs H⁺ (k_H⁺ ≈ 0.036–0.05 M⁻¹ s⁻¹) and a nucleophile; uptake rises with acidity."),
+    L("ph", "fesol", "ctrl", "leaches iron", "Low pH promotes proton-driven dissolution of iron oxides; ligands and light add to it."),
+    L("ph", "nh4", "ctrl", "gas–particle split", "The NH₃/NH₄⁺ and HNO₃/NO₃⁻ ratios depend on pH and water. At 30 µg m⁻³ of water half of the ammonia is in the particle near pH 2."),
+    L("nh4", "ph", "ctrl", "the practical pH meter", "Because the split is pH-sensitive, measured gas–particle ratios of ammonia and nitrate are used to infer particle pH through a thermodynamic model."),
+    L("eqm", "ph", "model", "infers pH", "Particle pH cannot be measured directly. ISORROPIA, E-AIM and AIOMFAC-based models return it from composition, T and RH, and disagree by up to about one unit."),
+    L("cloudw", "ph", "model", "measures cloud pH", "Cloud and fog pH is measured in collected water. The same electrodes fail for the small volumes and high ionic strength of particle water."),
+    L("dust", "ph", "ctrl", "buffers acidity", "Carbonate and non-volatile cations neutralise acids; dust-rich coarse particles sit at higher pH."),
+    L("act", "fenton", "ctrl", "suppresses by 70 %", "Fe²⁺ + H₂O₂ involves a charged reactant whose activity coefficient falls with ionic strength. A non-ideal SPACCIM run gave about 70 % less Fenton turnover."),
+    L("act", "spaccim", "model", "AIOMFAC inside", "SPACCIM uses an AIOMFAC / modified-LIFAC treatment for the activity coefficients of ions and organics."),
+    L("salt", "hms", "open", "faster or slower?", "One study reports a higher HMS formation rate at high ionic strength, a later one suppression."),
+    L("salt", "miss", "open", "H₂O₂ at high I", "The H₂O₂ + S(IV) rate was 33–51 times faster than bulk-solution rates at an ionic strength of 14 mol kg⁻¹, but only about 1.5 times at 2–6.5 (Liu et al. 2020), one of the candidates for the missing sulfate."),
+    L("setsch", "carb", "ctrl", "glyoxal salted in", "Sulfate salts glyoxal in (K_s ≈ −0.24 kg mol⁻¹), raising its effective Henry constant in particle water to 10⁷–10⁸ M atm⁻¹. Methylglyoxal is salted out."),
+    L("complex", "redox", "ctrl", "changes every rate", "Aquo, hydroxo, sulfato and oxalato complexes of iron differ in rate constants by orders of magnitude."),
+    L("complex", "henry", "ctrl", "pseudo-Henry constant", "Complexation pulls weakly soluble ligands into solution: K′_H = K_H[1 + (K_a1/[H⁺])(1 + K_ML[M⁺])]."),
+    L("acid", "phot", "ctrl", "FeOH²⁺ window", "Fe³⁺ hydrolyses with pK_a 2.19; FeOH²⁺ is the photoactive Fe(III) species between pH 2.5 and 4."),
+    // oxidants
+    L("phot", "ohaq", "flow", "photolytic •OH", "H₂O₂, nitrate, nitrite and Fe(III)–hydroxo photolysis all end in •OH."),
+    L("fenton", "ohaq", "flow", "dark and photo •OH", "Fenton-type reactions gain weight as an •OH source in particles, where metal concentrations reach the mM range."),
+    L("ferryl", "ohaq", "ctrl", "less •OH", "If Fe(IV)=O forms in place of •OH, the oxidant is far more selective and the •OH budget shrinks."),
+    L("spont", "ohaq", "open", "missing •OH?", "Known •OH sources are too small to explain the oxidation seen in particles. Interfacial formation would be a dark source, if it is real at atmospheric droplet sizes."),
+    L("hox", "sh2o2", "flow", "supplies H₂O₂", "The H₂O₂ path is limited by peroxide supply: Henry uptake (8.3×10⁴ M atm⁻¹) plus in-situ formation from HO₂/O₂•⁻."),
+    L("redox", "hox", "ctrl", "Cu and Fe control HOₓ", "Copper and iron convert HO₂/O₂•⁻ into H₂O₂ catalytically; HO₂ uptake coefficients rise above 0.2 when Cu is present."),
+    L("ohaq", "acidform", "mech", "drives the O/C ladder", "•OH oxidises hydrated carbonyls at about 10⁹ M⁻¹ s⁻¹ to acids and finally to oxalate."),
+    L("ohaq", "schain", "mech", "starts the chain", "•OH + HSO₃⁻ → SO₃•⁻ at 2.7×10⁹ M⁻¹ s⁻¹."),
+    L("no3aq", "schain", "mech", "starts the chain at night", "NO₃• + HSO₃⁻ → SO₃•⁻ at 1.3×10⁹ M⁻¹ s⁻¹."),
+    L("no3aq", "arom", "mech", "nitrophenols", "NO₃• reacts with phenol at 1.9×10⁹ M⁻¹ s⁻¹, a route to nitrated aromatics."),
+    L("redox", "schain", "mech", "Fe–Mn synergy", "SO₅•⁻ + Mn²⁺ (1×10¹⁰) is about 400 times faster than the Fe(II) step and makes Mn³⁺, which reacts with MnHSO₃⁺ and Fe²⁺."),
+    L("secrad", "schain", "mech", "carries and ends it", "SO₄•⁻ propagates the chain with HSO₃⁻ (5.8×10⁸), but chloride and organics intercept it and shorten the chain."),
+    L("secrad", "iepox", "mech", "organosulfates", "Sulfate radical addition is a second route to organosulfates besides epoxide ring opening."),
+    L("ps", "siv", "mech", "³PS* + SO₂", "A triplet sensitiser can oxidise S(IV) directly to SO₃•⁻."),
+    L("ps", "halo", "mech", "³PS* + X⁻", "Triplets oxidise halides to halogen atoms."),
+    L("brc", "ps", "mech", "is a sensitiser", "Brown carbon, aromatic carbonyls and HULIS are the chromophores that act as photosensitisers."),
+    L("hof", "halo", "mech", "surface-driven", "Bromide and iodide prefer the surface, which is why their activation in sea-spray particles is interfacial."),
+    L("halo", "clno2", "mech", "N₂O₅ + Cl⁻", "NO₂⁺ from N₂O₅ is intercepted by chloride; ClNO₂ photolyses after sunrise to Cl• + NO₂."),
+    // metals
+    L("fesol", "redox", "flow", "feeds the cycle", "Iron leached from dust and combustion particles is the supply for Fenton and S(IV) catalysis."),
+    L("oxal", "feox", "mech", "binds and photolyses", "Oxalate binds Fe(III) strongly. The complex photolyses with Φ ≈ 1, destroying oxalate and making Fe(II)."),
+    L("oxal", "fenton", "ctrl", "speeds up and redirects", "Fe(II)–oxalato complexes react with H₂O₂ about 10⁴ M⁻¹ s⁻¹ fast and shift the mechanism towards ferryl."),
+    L("redox", "opot", "mech", "redox activity", "The same Fe/Cu cycling that makes radicals in particle water is what oxidative-potential assays respond to."),
+    L("opot", "health", "ctrl", "toxicity metric", "Oxidative potential links particle composition to oxidative stress in the lung."),
+    // sulfur and nitrogen
+    L("sno2", "schain", "mech", "also makes SO₃•⁻", "The first step NO₂ + SO₃²⁻ gives SO₃•⁻, so NO₂ can start the radical chain; sulfate per NO₂ then exceeds the ½ of the overall equation."),
+    L("sno2", "hono", "flow", "makes nitrite", "The reaction reduces NO₂ to nitrite, which leaves acidic particles as HONO."),
+    L("sno2", "miss", "open", "candidate pathway", "Proposed for ammonia-rich haze at pH above 5; models that put haze particles at pH 4–5 argue against it."),
+    L("irxn", "miss", "open", "surface pathways", "Interfacial NO₂ + S(IV) and Mn-catalysed oxidation on particle surfaces are among the candidates."),
+    L("tio2", "miss", "open", "photocatalytic sulfate", "UV-irradiated dust oxidises SO₂ and NO₂ on its surface."),
+    L("hms", "miss", "mech", "counted as sulfate", "Some instruments cannot tell HMS from sulfate, so part of the gap is a measurement issue."),
+    L("carb", "hms", "flow", "HCHO supply", "Only free, unhydrated HCHO reacts, about 1/2000 of dissolved formaldehyde."),
+    L("dms", "capram", "model", "DMS module", "Multiphase DMS chemistry is a CAPRAM module."),
+    L("strend", "nfut", "ctrl", "shifts the balance", "SO₂ falls faster than NOₓ while NH₃ rises. Less sulfate raises pH and lets more nitrate condense."),
+    L("strend", "climate", "ctrl", "less cooling", "Fewer sulfate particles mean fewer cloud droplets and less reflected sunlight."),
+    L("n2o5", "gamma", "model", "parameterised γ", "Models do not resolve N₂O₅ chemistry; they use an uptake coefficient that depends on water, nitrate and chloride."),
+    L("hono", "gasox", "flow", "morning •OH", "HONO photolysis can supply more •OH than O₃ photolysis in polluted boundary layers."),
+    L("phot", "hono", "open", "nitrate photolysis", "Whether photolysis of particulate nitrate is a relevant daytime HONO source is disputed."),
+    L("dust", "nday", "mech", "takes up HNO₃", "Calcite reacts with HNO₃ to deliquescent Ca(NO₃)₂, which gives a dry dust grain an aqueous coating."),
+    L("nfut", "ph", "open", "pH of future particles", "Nitrate-rich particles hold different amounts of water and sit at different pH than sulfate-rich ones."),
+    // organics
+    L("arom", "brc", "flow", "HULIS and nitrophenols", "Oxidation and nitration of phenols give light-absorbing products."),
+    L("oligo", "brc", "flow", "N-heterocycles", "Glyoxal and methylglyoxal with ammonium or amines give imidazoles and absorbing oligomers."),
+    L("bb", "brc", "flow", "primary brown carbon", "Biomass burning emits brown carbon directly (tar balls, nitroaromatics); aqueous oxidation of its phenols adds more."),
+    L("brc", "climate", "ctrl", "absorbs sunlight", "Absorption in the near-UV and short visible warms the atmosphere."),
+    L("aqsoa", "climate", "ctrl", "adds particle mass", "Aqueous SOA adds scattering mass and changes hygroscopicity."),
+    L("iepox", "red", "model", "simpleGAMMA", "A reduced model with only IEPOX and glyoxal uptake reproduces most of the aqueous SOA of the full GAMMA mechanism."),
+    L("iepox", "haze", "ctrl", "sulfate to organosulfate", "IEPOX converts inorganic sulfate into organosulfur and changes the physical properties of the particle."),
+    // solids, interface
+    L("sootage", "hyg", "ctrl", "becomes wettable", "Surface oxidation adds polar groups, a water film forms and soot can act as a cloud nucleus."),
+    L("sootage", "lh", "mech", "O₃ + PAH", "Ozonolysis of PAH on soot follows Langmuir–Hinshelwood kinetics."),
+    L("haca", "health", "ctrl", "carries toxics", "The carbon skeleton delivers adsorbed PAH and nitro-PAH deep into the lung."),
+    L("haca", "climate", "ctrl", "warming", "Black carbon absorbs across the whole solar spectrum, UV to near-IR."),
+    L("lh", "kmsub", "model", "built on these isotherms", "Kinetic multilayer models use Langmuir–Hinshelwood and Eley–Rideal steps for the sorption layer."),
+    L("gae", "ccn", "ctrl", "surface tension", "Surfactants lower surface tension and shift cloud droplet activation."),
+    L("sml", "gae", "flow", "source of films", "Organic material from the microlayer coats sea-spray particles."),
+    L("iph", "irxn", "ctrl", "local acid catalysis", "A hydronium-rich outer layer can accelerate acid-catalysed reactions while the bulk stays at equilibrium pH."),
+    L("istr", "het", "model", "bulk–interface partitioning", "CAPRAM-HET2.0 estimates interfacial concentrations from K_ow and couples them to the bulk mechanism."),
+    L("surfspec", "istr", "model", "how we see it", "SFG, SHG and photoelectron spectroscopy with molecular dynamics give thickness, orientation and surface speciation."),
+    L("surfspec", "iph", "model", "conflicting evidence", "Spectroscopy and simulation point to a hydronium-rich surface, electrophoresis to a negatively charged one."),
+    L("dust", "biogeo", "flow", "delivers Fe and P", "Deposited dust is a nutrient source; how much iron is bioavailable depends on its atmospheric processing."),
+    L("fesol", "biogeo", "ctrl", "bioavailable iron", "Only dissolved iron is available to phytoplankton."),
+    // tools
+    L("mcm", "capram", "model", "coupled gas–aqueous", "Gas and aqueous mechanisms are run together; phase transfer links their species."),
+    L("capram", "spaccim", "model", "runs in", "CAPRAM is the aqueous mechanism of SPACCIM."),
+    L("kinlab", "capram", "model", "rate constants", "Laser flash photolysis and pulse radiolysis supply the rate constants a mechanism is built from."),
+    L("chamber", "hom", "model", "where HOM were found", "Flow-tube and chamber studies with chemical-ionisation mass spectrometry established autoxidation."),
+    L("ams", "aqsoa", "model", "made SOA visible", "Online mass spectrometry showed that organics dominate fine particle mass and how they age."),
+    L("red", "ctm", "model", "makes it affordable", "Reduced mechanisms carry multiphase chemistry into three-dimensional models."),
+    L("ctm", "climate", "model", "predicts forcing", "Climate and air-quality predictions rest on the particle composition, size and lifetime these models compute."),
+    L("kmsub", "visc", "model", "resolves diffusion", "Multilayer models are the tool for particles where bulk diffusion limits uptake."),
+    L("emis", "vocox", "flow", "feeds oxidation", "Emitted isoprene, terpenes and aromatics are the starting material of everything organic that later reaches the condensed phase."),
+    L("alpha", "kt", "ctrl", "interfacial term", "The term 4r/(3c̄α) of the mass-transfer coefficient; it dominates when α is small, as for methyl hydroperoxide (α ≈ 0.007)."),
+    L("fog", "haze", "mech", "same chemistry at the ground", "Fog and haze water process SO₂, NOₓ and organics where people breathe; the historic London fog and present winter haze differ mainly in pH."),
+    L("haze", "health", "ctrl", "exposure", "Haze episodes set the dose of fine particles a population inhales.")
+  ];
+
+  const index = {}, parent = {};
+  (function walk(n, p) { index[n.id] = n; if (p) parent[n.id] = p.id; (n.children || []).forEach(c => walk(c, n)); })(tree, null);
+  links.forEach(l => { if (!index[l.a] || !index[l.b]) console.warn("AMC: link with unknown node", l.a, l.b); });
+
+  window.AMC = {
+    title: "Atmospheric multiphase chemistry: a field map",
+    source: "Content from the Multiphase Chemistry Cheat Sheet, built around Scheres Firak, Schaefer, Mujahid and Herrmann (2026), ChemTexts 12:12, doi:10.1007/s40828-026-00226-w. Values are rounded; see the cheat sheet for caveats and sources.",
+    phases: { g: "gas", i: "interface", a: "aqueous bulk", s: "solid / particle", p: "photochemistry" },
+    status: { est: "established", deb: "debated", open: "open problem" },
+    linkTypes: {
+      flow: "supplies material to",
+      ctrl: "controls",
+      mech: "shares a mechanism with",
+      model: "is represented or measured by",
+      open: "open question between"
+    },
+    eras: [1950, 1970, 1980, 1990, 2000, 2010, 2020],
+    eraNote: { 1950: "Bulk chemistry: smog, SO₂ in fog", 1970: "Acid rain, first cloud chemistry", 1980: "VOC oxidation; first aqueous reviews", 1990: "Multiphase chemistry, cloud models", 2000: "SOA emerges; online mass spectrometry", 2010: "HOM, IEPOX, particle pH, haze", 2020: "The interface" },
+    /* "Start here": a path once around the wheel for readers new to the field. [topic id, why it is on the path] */
+    tour: [
+      ["gasox", "Start in the air. Sunlight, ozone and NOₓ make the •OH radical, which oxidises almost everything that is emitted and so starts every story on this wheel."],
+      ["cloud", "The main reactor: dilute water drops that fill about 15 % of the troposphere, for minutes to an hour at a time."],
+      ["aerw", "The other reactor: tiny, very salty water films on aerosol particles. Same molecules as in a cloud, very different chemistry."],
+      ["henry", "How much of a gas dissolves at equilibrium. For any species, this is the first number to look up."],
+      ["gamma", "How fast it gets in: one probability that sums the transport steps like resistances in series."],
+      ["ph", "Acidity controls solubility and reaction rates; it is the master variable of aqueous chemistry, and hard to measure in particles."],
+      ["ohaq", "The main oxidant in water, and where it comes from."],
+      ["sh2o2", "The textbook multiphase reaction: H₂O₂ turns dissolved SO₂ into sulfate, the template for everything else."],
+      ["aqsoa", "Organic molecules that react in water and stay behind as particle mass."],
+      ["climate", "Why it matters: the particles made this way scatter sunlight and change clouds."],
+      ["spaccim", "How it is put together: a parcel model couples all of the above and integrates it in time as a stiff ODE system."]
+    ],
+    /* "In plain words" paragraph of each topic card, for readers new to chemistry */
+    plain: {
+      "emis": "Everything in this map starts with gases released at the ground: sulfur dioxide from burning coal and oil, nitrogen oxides from combustion, ammonia from agriculture, and volatile organic compounds (VOC, carbon-containing gases that evaporate easily) from both human activity and vegetation. Emissions are the source terms of a model. Their strength, timing and chemical mix set what the gas and aqueous chemistry has to work with.",
+      "gasox": "Sunlight splits nitrogen dioxide and ozone into fragments that start chains of radical reactions; a radical is a molecule with an unpaired electron, and very reactive. The key product is the hydroxyl radical, •OH, which attacks almost every gas and is often called the detergent of the atmosphere. At night, without light, the nitrate radical takes over. This gas-phase cycle also supplies the oxidants that enter clouds.",
+      "vocox": "Hydrocarbons emitted by plants and traffic are oily and barely dissolve in water. When •OH or ozone attacks them, oxygen is added step by step, producing carbonyls (molecules with a C=O group, such as aldehydes and ketones), alcohols and acids. Each step makes the products more water-soluble, until they can enter cloud drops and particle water. This is the bridge from gas-phase chemistry to aqueous organic chemistry.",
+      "hom": "A peroxy radical (an organic molecule carrying an O–O• group) can move a hydrogen atom within itself, after which oxygen from the air adds again. Repeating this quickly builds molecules with many oxygen atoms, called highly oxygenated organic molecules. They are so non-volatile that they condense on almost any particle and can even help form new ones. Whether this route wins depends on how much nitric oxide competes for the radical.",
+      "terp": "Monoterpenes are ten-carbon hydrocarbons emitted by trees, with α-pinene and limonene the best known. Their oxidation gives products of low volatility, such as pinonic and pinic acid, which condense on particles as secondary organic aerosol, organic mass made in the air rather than emitted. They are a major natural source of organic particles and of the highly oxygenated molecules behind new particle formation.",
+      "npf": "New particles form when vapours of extremely low volatility, such as sulfuric acid and some highly oxygenated organics, cluster together, often helped by ammonia or amines (bases that stabilise the acid clusters). The clusters must grow quickly before they are lost on existing particles. Once large enough, they can serve as seeds for cloud droplets. The cheat sheet only points to this process; it is a field of its own.",
+      "cloud": "A cloud is air filled with tiny water drops, each a small beaker of very dilute salt water. Gases dissolve into the drops and react there, often much faster than in air, before the drop evaporates and leaves its products behind as particle mass. For a model, cloud water is the large, simple end of the spectrum, where ideal-solution rules (concentrations used as written in textbook formulas) work well.",
+      "fog": "Fog is a cloud that touches the ground, so it forms in the same air that receives traffic, heating and industrial emissions. Its drops therefore start out dirtier and react with fresh pollution for hours. That makes fog a natural laboratory for the dissolved-sulfur chemistry also seen in clouds and polluted haze, and it ties cloud chemistry directly to the air people breathe.",
+      "rain": "Raindrops are big and few, so they offer little surface for gases to enter and little time for chemistry on the way down. Their main job is removal: they collect soluble gases and particles from the cloud and from the air below it and carry them to the ground, which is called wet deposition. In a model this is mostly a sink term, the end of the multiphase story.",
+      "aerw": "Many particles in humid air take up water and dissolve into tiny droplets of very concentrated salt solution; this is called deliquescence. Molecules there are so crowded that the simple dilute-solution rules fail, and the particle may split into separate watery and oily parts or turn syrupy. Although these particles hold far less water than a cloud, they are present all the time, so their slow chemistry adds up.",
+      "hyg": "A salt particle in moist air absorbs water and swells as relative humidity rises; this is hygroscopic growth. Below saturation it settles at an equilibrium size, a stable fixed point set by dissolved salt pulling water in and surface curvature pushing it out. Slightly above saturation, once it passes a critical size, it keeps growing and becomes a cloud droplet. Drying does not retrace the wetting path, so history matters.",
+      "ccn": "In the atmosphere water vapour does not condense on its own; it needs a particle to start on. Particles that can start a cloud drop are cloud condensation nuclei, and those that can start an ice crystal are ice-nucleating particles. Larger, more soluble particles activate more easily. Through this step, chemistry changes the number of cloud droplets and with it cloud brightness and rain, a central climate question.",
+      "cycle": "Most clouds do not rain; they evaporate and re-form many times. Each pass lets gases dissolve and react in the drops, and when the water leaves, the non-volatile products stay behind in the particle. Over repeated cycles particles therefore gain sulfate and oxidised organic material and change in size and composition. For a box model this means the same air parcel switches back and forth between a dilute and a concentrated chemical regime.",
+      "dust": "Mineral dust is ground-up rock lifted from deserts and dry soils. Its carbonate minerals, such as limestone, act as a base: they neutralise acid gases like nitric acid and turn into salts, which can then take up water. Its oxide minerals carry iron and other transition metals, which can later dissolve and catalyse chemistry. What happens therefore depends on which minerals a given dust source contains.",
+      "fesol": "Iron in dust and combustion particles sits mostly in insoluble oxides, like rust. Acidic particle water, organic molecules that bind iron (ligands) and sunlight slowly release some of it as dissolved iron. Only dissolved iron counts twice over: in the air it drives radical chemistry such as the Fenton reaction (iron plus hydrogen peroxide giving •OH), and once deposited to the ocean it is a nutrient for plankton.",
+      "tio2": "Some dust minerals, notably titanium dioxide and iron oxides, are semiconductors: when they absorb ultraviolet light they create free electrons and holes (missing electrons), which produce reactive oxygen species on the surface. These can oxidise adsorbed gases such as sulfur dioxide and nitrogen dioxide. How much this contributes in the real atmosphere, compared with laboratory conditions, is still debated.",
+      "haca": "Soot forms in flames when fuel burns with too little oxygen. Small hydrocarbon fragments grow step by step: a hydrogen atom is removed to open a reactive site, then acetylene (C₂H₂) adds on, building carbon rings. Repeating this makes polycyclic aromatic hydrocarbons (PAH, flat molecules of fused carbon rings) that stick together into particles. This is combustion chemistry, the origin of soot before it ages in the atmosphere.",
+      "sootage": "Fresh soot is water-repellent, so it neither forms cloud drops easily nor dissolves anything. In the air, oxidants such as ozone and •OH attack its surface and attach oxygen-containing groups, which make it attract water. Aged soot can then take part in clouds and be washed out by rain, which shortens its time in the atmosphere. The surface reactions slow down as reactive sites are used up.",
+      "visc": "Organic particles are not always liquid. In dry or cold air they can be as stiff as honey, tar or even glass. Molecules then diffuse so slowly that the particle no longer mixes, and gases react only near its skin. This breaks the common model assumption of a well-mixed droplet in equilibrium with the gas, and it slows down chemistry, water uptake and evaporation alike.",
+      "henry": "Henry's law says that, at equilibrium, the amount of a gas dissolved in water is proportional to its pressure above the water; the constant measures solubility. Gases that are acids or bases react with water to form ions, which pulls more of them into solution, so an effective constant that depends on acidity is used. This one number largely decides whether a species lives mainly in the air or in the drops.",
+      "gdiff": "Before a gas molecule can enter a drop, it has to travel through the surrounding air to the surface by random molecular motion, called diffusion. For most gases this is quick. For very reactive or very soluble gases, however, the drop takes them up faster than diffusion can resupply them, so the air next to the drop is depleted. Diffusion, not chemistry, then sets the uptake rate, and larger drops are affected more.",
+      "alpha": "When a gas molecule hits a water surface it can bounce back or be taken into the liquid. Mass accommodation is the fraction that is taken in. It is the best a surface can do: net uptake can never exceed it. Measured and simulated values do not always agree, so it is often an uncertain input in models, and it feeds into both the mass-transfer coefficient and the uptake coefficient.",
+      "kt": "Schwartz's formula combines two steps in series, diffusion through the air and entry through the surface, into one rate constant for moving a gas into a drop; whichever step is slower dominates. Multiphase box models use it to couple gas and aqueous concentrations, so the drive toward Henry equilibrium appears as an ordinary first-order term in the differential equations, often a very fast and therefore stiff one.",
+      "gamma": "The uptake coefficient is the fraction of gas–surface collisions that end with the gas permanently removed, whether by dissolving or by reacting. It is built from several resistances in a row: reaching the surface, passing through it, and dissolving or reacting inside. Laboratory studies usually report it directly, and large-scale models use it to turn particle surface area into a loss rate for the gas without resolving the inner details.",
+      "rdl": "A dissolved molecule wanders by diffusion while it waits to react. The reacto-diffusive length is how far it typically gets before it reacts. If this length is much smaller than the particle, reaction happens only in a thin shell under the surface and uptake scales with surface area; if it is larger, the whole volume takes part. It is the classic competition between a diffusion time and a reaction time.",
+      "gpp": "Many organic gases are semi-volatile: they split between the gas and an organic particle phase, much as a solute splits between two solvents. The absorptive partitioning model gives each compound a saturation concentration and puts more of it in the particle when more organic aerosol is present. The volatility basis set lumps thousands of species into a few volatility bins. Water, ions and slow diffusion are left out.",
+      "istr": "The boundary between air and water is not a sharp line but a layer only a few molecules thick. Water molecules there are less tightly bonded to their neighbours and move more freely, so solutes feel an environment unlike either the bulk liquid or the gas. This is why the surface is treated as a phase of its own, with its own concentrations, acidity and reaction rates.",
+      "gae": "Some dissolved molecules, called surfactants (surface-active agents, like soap), prefer the surface to the inside of the water. They gather there and lower the surface tension. Gibbs's relation links how much accumulates to how fast surface tension falls with concentration. In very small droplets the surface holds a large share of all molecules, so surfactants can leave the interior depleted, which affects both chemistry and droplet activation.",
+      "iph": "Acidity is set by the concentration of hydrogen ions, which in water exist as hydronium (H₃O⁺). At the air–water surface, hydronium and hydroxide (OH⁻) appear to sit at slightly different depths, so the outermost layer may behave as more acidic or more basic than the bulk. Experiments and simulations disagree, and the question is not settled. It matters because acid-dependent reactions at the surface could run at different rates.",
+      "hof": "Ions in water carry a shell of water molecules. Large, soft ions that hold this shell loosely, such as iodide and bromide, are pushed toward the surface, while small, strongly hydrated ions such as sulfate stay inside. This ordering, named after Hofmeister, helps explain why some halide ions react with gases at the surface faster than their bulk concentration suggests, and it links surface physics to halogen chemistry.",
+      "irxn": "Some reactions seem to happen right at the water surface, between a gas molecule that has landed and a solute enriched there, without the gas first dissolving into the bulk. In a model this is an extra pathway running in parallel with the bulk reaction. How large this pathway is in real atmospheric droplets is debated, partly because surface and bulk contributions are hard to separate in experiments.",
+      "spont": "Some laboratory studies report that tiny water droplets make hydrogen peroxide (H₂O₂) and hydroxyl radicals (•OH, a very reactive oxidant) on their own, without light or added oxidants, perhaps driven by strong electric fields at the surface. Other studies trace the signal to artefacts such as traces of ozone or evaporation. The claim is contested; if it holds, it would be an extra oxidant source in clouds and aerosol.",
+      "sml": "The very top skin of the ocean is enriched in organic material such as surfactants, fatty substances and other biological products. When waves break, bursting bubbles throw droplets of this skin into the air as sea-spray particles, which then carry an organic film on their surface. The microlayer thus links ocean biology to the composition and surface properties of one of the most common particle types.",
+      "lh": "For a reaction on a surface, molecules first have to stick to it, and there are only so many places to stick. In Langmuir–Hinshelwood kinetics both partners are adsorbed, so the rate rises with gas concentration and then levels off as the sites fill up, a saturating function. In Eley–Rideal kinetics a gas molecule hits an adsorbed one directly. The shape of the measured rate tells which picture applies.",
+      "acid": "Many atmospheric molecules are acids or bases: in water they give up or take up a hydrogen ion (a proton). These transfers are extremely fast, so each species is split among its charged and uncharged forms according to the acidity, the pH. The forms differ in how well they dissolve and how fast they react. Models often treat these fast equilibria as a stiff subsystem, or solve them algebraically.",
+      "ph": "pH measures acidity on a logarithmic scale: lower means more acidic. Cloud water can be collected and its pH measured, but particles are too small and too concentrated, so their pH is calculated from composition with thermodynamic models. Different models give different answers, and particle values are debated. Since pH controls solubility and many reaction rates, this uncertainty propagates through the whole chemistry.",
+      "act": "In dilute water each dissolved ion behaves almost independently, so concentrations can be used directly in equilibria and rate laws. When ions are crowded, as in particle water, they attract and shield each other, and each behaves as if its concentration were different. The correction factor is the activity coefficient. Ionic strength, a charge-weighted measure of how much salt is dissolved, indicates how large this effect will be.",
+      "salt": "When two ions react, the cloud of other ions around them changes how strongly they attract or repel each other. As a result, rate constants of reactions between charged species change with ionic strength: reactions between like charges speed up, reactions between opposite charges slow down. The classic formula for this holds only in fairly dilute solution, so it does not carry over to concentrated particle water.",
+      "setsch": "Dissolved salt changes how much of a neutral gas a solution can hold. Usually it lowers solubility (salting out), because ions bind water molecules that would otherwise surround the gas. Some molecules show the opposite effect (salting in), notably glyoxal in sulfate solutions, which matters for its uptake into particle water. Models capture the effect with one empirical constant per gas and salt.",
+      "complex": "A ligand is a molecule or ion that binds to a metal ion, as oxalate does to iron. Binding changes the metal's behaviour: how soluble it is, how fast it gains or loses electrons, and how it absorbs light. It also holds the ligand in solution, so the ligand's own gas–water partitioning shifts. This couples metal chemistry and organic chemistry in droplets tightly together.",
+      "ohaq": "The hydroxyl radical, •OH, is the main oxidant in cloud water; an oxidant takes electrons or hydrogen atoms from other molecules. It reacts with almost every organic molecule at nearly the rate at which they can meet by diffusion, so it lives only a very short time and stays at very low concentration. Its supply comes partly from the gas phase and partly from reactions inside the drop.",
+      "no3aq": "The nitrate radical, NO₃•, survives in air mainly at night, because sunlight destroys it quickly. Taken into drops, it oxidises mostly by removing a single electron from its partner rather than tearing off a hydrogen atom. It reacts quickly with sulfite and with aromatic molecules such as phenols, and with chloride it can pass its radical character to chlorine. It is the night-time counterpart to •OH.",
+      "hox": "Hydroperoxyl (HO₂) and its ionised form superoxide (O₂•⁻) are mild radicals that convert into each other depending on acidity. When two of them meet they make hydrogen peroxide, H₂O₂, which dissolves very well in water and is a key oxidant of dissolved sulfur dioxide in clouds. Superoxide can also react with ozone or with metals to make •OH, so this small family links several oxidant cycles.",
+      "secrad": "When •OH or the nitrate radical meets abundant anions (negative ions) such as chloride, bromide or carbonate, it can hand over its reactivity and create new radicals, for example the dichloride radical anion Cl₂•⁻. These secondary radicals are usually more selective than •OH: they react quickly with some molecules and slowly with others. In salty or concentrated water they can matter for which compounds get oxidised.",
+      "phot": "Photolysis is the breaking of a molecule by absorbed sunlight. In drops, hydrogen peroxide, nitrate and iron complexes absorb light and release •OH. Two things differ from the gas phase: drops focus light, so the light inside is stronger, and the surrounding water forms a cage that can push fragments back together before they escape, so fewer molecules split per absorbed photon.",
+      "ps": "Some organic molecules, especially in brown, light-absorbing material, absorb sunlight and enter a long-lived excited state called a triplet. From there they can pass energy to oxygen, making singlet oxygen (an energised form of O₂), or take or give an electron, creating radicals. This photosensitisation is a possible extra oxidant source in particles; how much it matters is debated, since water and the organic matrix quench much of the energy.",
+      "halo": "Sea salt and other particles contain chloride and bromide, which are unreactive ions. Reactions with oxidants, acids and nitrogen oxides at and near the particle surface turn them into reactive gases such as molecular chlorine, bromine or nitryl chloride, which sunlight splits into halogen atoms. These atoms destroy ozone and oxidise organics, so particle chemistry becomes a source of gas-phase oxidants, especially in coastal and polar air.",
+      "redox": "Iron, copper and manganese can each exist in more than one oxidation state, that is, with more or fewer electrons. Dissolved in droplets they hand electrons back and forth, so a small amount of metal acts as a catalyst, a substance that speeds up a reaction without being used up. Their main effect is converting superoxide (HO₂/O₂•⁻) into hydrogen peroxide, which then oxidises sulfur and feeds •OH production.",
+      "fenton": "Ferrous iron, Fe(II), reacts with hydrogen peroxide to make the hydroxyl radical •OH, the strongest common oxidant in water. Sunlight then reduces Fe(III) back to Fe(II), so the iron cycles rather than being consumed. This matters most in particle water, where iron is concentrated. Organic ligands, molecules that bind to the metal, speed it up, while non-ideal (concentrated) solutions can slow it down.",
+      "ferryl": "In some conditions the Fenton reaction may produce Fe(IV)=O, called ferryl, instead of free •OH. Ferryl is a much pickier oxidant: it attacks only some molecules and does so far more slowly. If it forms in cloud and particle water, models that assume •OH would overestimate how fast organics and other solutes are oxidised. How often it forms in the atmosphere is still debated.",
+      "feox": "Oxalate, a small organic acid anion, binds Fe(III) into complexes that absorb sunlight strongly. When light breaks such a complex, the iron gains an electron and the oxalate falls apart towards CO₂. This one step links the iron cycle, the organic cycle and the radical budget, because the Fe(II) it makes can feed Fenton chemistry. It is a daytime sink of oxalate and a source of Fe(II) in droplets.",
+      "opot": "Oxidative potential is a lab measure of how strongly particles can oxidise antioxidants or generate reactive oxygen species, used as a proxy for harm to lung tissue. It responds to the same metal and quinone redox chemistry that runs in particle water. Whether it predicts health effects better than particle mass alone is an open question, and different assays do not always agree.",
+      "siv": "Sulfur dioxide dissolves in water and reacts with it to form a family of species together called S(IV), sulfur in oxidation state +4. Which form dominates depends on pH, the measure of acidity. Because the dissolved forms are linked by fast acid–base equilibria, a less acidic drop can hold far more SO₂. Every aqueous sulfate pathway starts from this dissolved pool.",
+      "sh2o2": "Hydrogen peroxide oxidises dissolved S(IV) to sulfate, S(VI). Its rate barely changes with pH because two effects cancel: less acid means more dissolved sulfur but a slower acid-catalysed step. That makes it the workhorse sulfate pathway in most clouds. It usually runs until either the peroxide or the SO₂ is used up, so the outcome depends on which is scarcer.",
+      "so3": "Ozone also oxidises dissolved S(IV), but its rate rises steeply with pH because the less acidic sulfur forms react much faster. Each sulfate formed releases acid, lowering pH and slowing the reaction, a built-in negative feedback. It therefore matters mainly in drops kept less acidic, for example by ammonia or dust, and for a short time before it shuts itself off.",
+      "schain": "Dissolved iron and manganese speed up S(IV) oxidation through a chain reaction: a sequence of radical steps in which each step recreates the radical that drives the next. CAPRAM writes out each step rather than using one fitted rate law, so the speed-up emerges from the network. The cost is a stiff system, with rates spread over many orders of magnitude.",
+      "sno2": "Nitrogen dioxide can oxidise dissolved S(IV) directly, at least in laboratory solutions that are not very acidic. It has been proposed to explain fast sulfate formation in polluted winter haze where ammonia keeps pH high. Whether particle pH in haze is high enough, and whether the poorly soluble NO₂ gets into the particles fast enough, is still disputed.",
+      "hms": "Formaldehyde and dissolved S(IV) combine into an adduct, a compound formed by two molecules joining, called hydroxymethanesulfonate. It stores sulfur in a form protected from oxidants at low pH. Some instruments count it as sulfate, so part of the reported 'missing sulfate' in winter haze may be HMS. How large its share is in real haze is still debated.",
+      "miss": "Models of polluted winter haze, for example in northern China, produce less sulfate than is measured. Mechanisms built for dilute cloud water seem to miss something that happens in concentrated, humid particles. Several candidate pathways are on the table and none is accepted as the explanation. The puzzle is a test case for whether cloud chemistry can be carried over to particle water.",
+      "dms": "Dimethyl sulfide is a gas made by marine plankton and the largest natural sulfur source over the oceans. Its oxidation, partly in cloud and particle water, gives methanesulfonate and sulfate, which form new particles and help seed marine clouds. It is the classic link between ocean biology and cloud brightness, and its multiphase chemistry is part of CAPRAM.",
+      "strend": "Sulfur dioxide emissions have dropped sharply in many regions because of cleaner fuels and scrubbing, while nitrogen oxide and ammonia emissions fell less or rose. This changes the chemistry particles experience: less sulfate means less acid and less particle water. It reshapes which pathways matter, and it removes some of the cooling that sulfate particles gave the climate.",
+      "nday": "In daylight, the hydroxyl radical •OH joins nitrogen dioxide to make nitric acid, HNO₃, in the gas phase. Nitric acid is extremely soluble and fully dissociates into nitrate in water, so it is taken up by droplets and particles almost as fast as it reaches them. That uptake, limited by diffusion through air, is the multiphase part of the story.",
+      "n2o5": "At night, without sunlight to destroy it, NO₃ combines with NO₂ into dinitrogen pentoxide, N₂O₅. On wet particles N₂O₅ reacts with water to give two nitric acid molecules, which ends the cycle of reactive nitrogen. The probability of reacting per collision depends on particle water, existing nitrate and organic coatings, so models need a parameterisation rather than a single number.",
+      "clno2": "When N₂O₅ meets particles that contain chloride, such as sea salt, part of it forms nitryl chloride, ClNO₂, instead of nitric acid. ClNO₂ is not very soluble, escapes to the gas and survives the night. At sunrise light splits it into NO₂ and a chlorine atom, a strong oxidant. Chlorine chemistry thus reaches inland air, away from the coast.",
+      "hono": "Nitrous acid, HONO, accumulates at night and splits in morning sunlight into NO and •OH, giving the early day a head start in oxidation. Known gas-phase sources cannot explain observed levels, so heterogeneous sources, reactions on wet ground, building and particle surfaces, are invoked. Which surface processes dominate, and how much particle nitrate photolysis adds, is not settled.",
+      "nh4": "Ammonia, a base, neutralises sulfuric and nitric acid in particles to form ammonium salts. Ammonium sulfate is essentially non-volatile, but ammonium nitrate can evaporate back into ammonia and nitric acid when it is warm. Sulfate binds ammonia first; only the leftover ammonia makes nitrate. That makes particle nitrate sensitive to temperature and to the sulfate supply, which models must track.",
+      "nfut": "As sulfur emissions fall and ammonia emissions do not, nitrate is expected to make up a growing share of inorganic particle mass. Nitrate particles behave differently: they are semi-volatile, hold water differently and change pH. How fast this shift proceeds, and where remote nitrate comes from, is still open, so this entry is a projection rather than settled knowledge.",
+      "carb": "Carbonyls are organic molecules with a C=O group, such as aldehydes and ketones. Small ones with two such groups, like glyoxal, react with water to form hydrates, which makes them far more soluble than their volatility suggests. This hydration is the main door through which organic carbon enters cloud and particle water, where it then oxidises or links into larger molecules.",
+      "acidform": "Once dissolved, carbonyls are attacked by •OH, which strips hydrogen and adds oxygen step by step. The products are carboxylic acids, molecules with a COOH group, first with one acid group and then two, and eventually CO₂. This raises the oxygen-to-carbon ratio of the organic matter, a common marker of how processed it is, and lowers its volatility.",
+      "oxal": "Oxalate is the anion of oxalic acid, the smallest dicarboxylic acid, with two carbons and two acid groups. It is near the end of the aqueous oxidation chain for small organics, so it piles up in clouds and remains in particles after drops evaporate. That makes it a widely used marker of cloud processing. One of its losses is breakdown by light in iron complexes.",
+      "oligo": "Oligomers are molecules built from a few smaller units joined together, much like short polymers. Glyoxal and methylglyoxal form them when water evaporates and the solutes become concentrated, helped by ammonium and amines. Because oligomers are far less volatile than their building blocks, they stay in the particle, so cloud cycles can leave more organic mass behind.",
+      "iepox": "Isoprene, the most emitted plant hydrocarbon, is oxidised in clean air to epoxydiols, IEPOX, which contain a strained three-atom ring. In acidic particle water the ring opens and the molecule adds water or sulfate, giving tetrols and organosulfates that stay in the particle. This makes biogenic organic aerosol depend on man-made sulfate and on particle acidity.",
+      "arom": "Aromatics are ring-shaped hydrocarbons such as benzene, toluene and xylenes from traffic and industry; phenols carry an OH group on the ring and come largely from wood burning. In droplets they are oxidised by •OH and nitrated, giving larger, coloured molecules similar to natural humic substances. They feed the light-absorbing brown carbon fraction and are part of CAPRAM's aromatics module.",
+      "brc": "Brown carbon is organic material that absorbs ultraviolet and blue light, unlike most organics, which only scatter. It warms the air a little and drives photochemistry inside particles. It forms by several routes and also bleaches in sunlight, so its net effect depends on age. How much each route contributes, and its climate effect, are still debated.",
+      "bb": "Burning vegetation releases organics directly as particles and gases. Levoglucosan, a sugar-like molecule from the breakdown of cellulose, is the standard tracer for wood smoke. These compounds dissolve in particle water and are slowly oxidised there by •OH, which means tracers decay with time. Smoke also supplies phenols that lead to brown carbon.",
+      "aqsoa": "Secondary organic aerosol is organic particle mass formed in the atmosphere from gases. The classic route is condensation of low-volatility gas products. Aqueous SOA is the other route: soluble gases dissolve in droplets or particle water and react there into products that stay behind when the water evaporates. Its global importance is still being quantified, but it explains oxygen-rich organics that gas-only models miss.",
+      "climate": "Particles cool the climate by scattering sunlight and by providing more, smaller cloud droplets that make clouds brighter. Absorbing particles such as black and brown carbon warm it. Multiphase chemistry changes particle size, composition and water uptake, and so changes both effects. Aerosol effects remain one of the largest uncertainties in estimates of human influence on climate.",
+      "haze": "In polluted regions most fine particle mass is not emitted directly but formed in the air from gases: sulfate, nitrate, ammonium and secondary organics. Much of it forms in particle water and fog, especially in humid winter haze. Knowing which pathways dominate tells regulators which emissions to cut, which is why this chemistry is policy-relevant.",
+      "health": "Fine particles are inhaled deep into the lung, where they carry metals and organic compounds that can create reactive oxygen species and inflammation. Exposure to fine particles is associated with heart and lung disease. Multiphase chemistry decides which of these compounds are present and in what chemical form, for example whether iron is soluble.",
+      "biogeo": "Iron and phosphorus are scarce nutrients in parts of the ocean and in some forests. Dust delivers them, but only the dissolved fraction can be used by organisms. Acidic processing in particles and clouds dissolves more iron from dust minerals during transport. Multiphase chemistry thus links pollution, desert dust and the productivity of ecosystems far away.",
+      "aciddep": "Sulfuric and nitric acid formed in clouds and particles are washed out by rain, snow and fog, making them more acidic than pure water in equilibrium with CO₂. Acid rain damaged lakes, forests and buildings and led to the first international emission controls. It is the historical reason multiphase sulfur chemistry was studied in the first place.",
+      "mcm": "A gas-phase mechanism is a list of reactions with rate constants, which a model turns into a system of ordinary differential equations. The Master Chemical Mechanism writes the breakdown of each organic compound out almost step by step, which makes it large but transparent. In SPACCIM it supplies the gas-phase side, while CAPRAM covers the aqueous side.",
+      "capram": "CAPRAM is a large, hand-curated list of reactions in cloud and particle water, with rate constants and equilibria for inorganic and organic species. It is written as elementary steps, so catalysis and feedbacks emerge rather than being fitted. Fast equilibria are written as pairs of very fast forward and back reactions, which makes the resulting ODE system very stiff. It is the aqueous part of SPACCIM.",
+      "spaccim": "A parcel model follows one air parcel as it rises, cools, forms a cloud and evaporates again, rather than resolving space. SPACCIM couples droplet growth by size class to the full gas and aqueous chemistry and to mass transfer between them. The result is a stiff, sparse ODE system solved implicitly. It is a process laboratory, not a weather or climate model.",
+      "kmsub": "Kinetic multilayer models slice a particle into a surface layer and a stack of bulk layers, and solve for transport and reaction in each. They are essentially discretised diffusion–reaction equations, as in a method-of-lines scheme. They are needed when diffusion inside a viscous particle or the filling of surface sites controls the rate, conditions a well-mixed model cannot represent.",
+      "het": "Standard multiphase mechanisms treat a droplet as a gas plus a well-mixed bulk. Newer versions add the air–water interface as a separate compartment where surface-loving organics collect and react. Which species should go to the surface, and with which rates, is not settled, so these extensions are still experimental. They matter most for HONO and halogen chemistry.",
+      "eqm": "Thermodynamic models compute the equilibrium state of a particle: how much water it holds, which salts are dissolved or solid, and the activity of H⁺, the effective acidity. Activity corrects concentration for crowding of ions in concentrated solutions. Mechanisms use these models as a closure for pH and water, and different models can disagree noticeably.",
+      "red": "A full mechanism can have many thousands of reactions, far too costly for a three-dimensional model. Mechanism reduction keeps only the pathways that dominate the result and lumps similar species. It is the chemistry analogue of a surrogate or reduced-order model: cheaper, validated against the full version, and trustworthy only within the conditions it was tested on.",
+      "ctm": "Chemistry-transport and climate models carry chemistry on a three-dimensional grid together with winds, clouds and emissions. Each grid cell can afford only a small mechanism, so multiphase chemistry enters as simplified schemes or uptake coefficients. These are the models used for policy and climate assessment, which is why getting the reduced multiphase chemistry right matters.",
+      "kinlab": "Most aqueous rate constants come from laboratory experiments in which a short pulse of light or radiation makes radicals in a solution, and their decay is followed in time. Droplet trains, streams of identical drops passing through a gas, measure how fast gases are taken up. These measurements are the numbers inside mechanisms such as CAPRAM, so their quality bounds model quality.",
+      "chamber": "An atmospheric chamber is a large bag or vessel filled with air, gases and particles, often lit to mimic sunlight. It sits between a clean laboratory reactor and the real atmosphere: complex enough to show coupled chemistry, controlled enough to compare with a model. Chamber data are a main test bed for mechanisms, though wall losses complicate interpretation.",
+      "ams": "Online mass spectrometers draw in air, separate particles from gas, vaporise them and identify the fragments by mass. They report particle composition continuously, minutes apart, rather than after days of filter sampling. They revealed that organic matter is a large part of fine particle mass and how its oxygen content increases with ageing, which guides model evaluation.",
+      "surfspec": "Ordinary spectroscopy sees mainly the bulk of a liquid. Surface-specific methods, such as sum-frequency generation, a laser technique that gives signal only where the symmetry of the bulk is broken, see the top molecular layers alone. Combined with molecular dynamics simulations, they show how water and ions arrange at the interface. They underpin the interface entries on this map.",
+      "cloudw": "Cloud and fog water is collected by drawing air past strings or plates that catch droplets, sometimes sorted by drop size. The water is then analysed for ions, organics, metals and pH. These samples are the main ground truth for cloud chemistry models. Particle water cannot be sampled this way, so its pH must be calculated instead."
+    },
+    /* "State of the art" notes (so far: sulfur, models and mechanisms). Researched from papers retrieved on the date given, every DOI checked
+       at Crossref, every sentence checked against the abstracts it cites. s: summary, o: open, c: indices into p. */
+    sota: {"siv": {"searched": "2026-12-01", "s": [{"t": "A 2021 review calls acidity (pH) a key parameter: it sets how acidic and basic gases split between gas and liquid, and how fast their reactions in water run.", "c": [0]}, {"t": "A 2020 review finds clouds and fogs generally acidic, but less so than aerosol particles, with a pH sensitive to emissions of sulfur and nitrogen oxides and to ambient ammonia.", "c": [1]}, {"t": "Dissolved SO₂, called S(IV), includes bisulfite and several tautomers, forms that differ in where a hydrogen sits.", "c": [2]}, {"t": "A 2024 study measured their pKa values (the pH at which an acid is half dissociated) and simulated the surface with molecular dynamics (computer simulation of moving molecules).", "c": [2]}, {"t": "It finds bisulfite depleted at the liquid–vapour surface at low pH; the map's 'HSO₃⁻ dominates from pH 2 to 7' describes bulk solution.", "c": [2]}], "o": [{"t": "How far surface speciation changes S(IV) uptake and reaction rates is not settled, though the 2024 study says the tautomer ratio affects SO₂ uptake kinetics.", "c": [2, 3]}, {"t": "A 2026 study of single trapped droplets about 4 µm in radius reports SO₂ loss at higher pH than in bulk solution, which its authors read as extra protons at the surface.", "c": [3]}], "p": [{"doi": "10.5194/acp-21-13483-2021", "a": "Tilgner", "y": 2021, "t": "Acidity and the multiphase chemistry of atmospheric aqueous particles and clouds", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-20-4809-2020", "a": "Pye", "y": 2020, "t": "The acidity of atmospheric particles and clouds", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1038/s41467-024-53186-5", "a": "Buttersack", "y": 2024, "t": "Direct observation of the complex S(IV) equilibria at the liquid-vapor interface", "j": "Nature Communications"}, {"doi": "10.1021/acs.jpca.6c00609", "a": "Tam", "y": 2026, "t": "Evolution of the Composition and pH of Single Aqueous Aerosols Produced from Bulk Aqueous Sulfite Solutions", "j": "The Journal of Physical Chemistry A"}]}, "sh2o2": {"searched": "2026-12-01", "s": [{"t": "A 2021 climate-model study (CESM2) added detailed droplet chemistry of HOx radicals (OH, HO₂), iron, nitrogen and carbonate, which reduced its SO₂ overestimate over Europe, the USA and China.", "c": [0]}, {"t": "Organic peroxides from isoprene (ISOPOOH) oxidise dissolved SO₂ by a different pathway from H₂O₂; a 2021 study at cloud-relevant pH 3 to 6 notes this can matter regionally for sulfate.", "c": [1]}, {"t": "In concentrated aerosol water, a 2020 flow-reactor study finds that high solute strength speeds the H₂O₂ pathway, so the map's dilute-solution rate constant may underestimate the rate in particles.", "c": [2]}, {"t": "A 2024 study with the global model GEOS-Chem estimates that H₂O₂ oxidation in aerosol water could strongly affect sulfate over continents.", "c": [3]}, {"t": "In typical cities, it finds, rising oxidants such as H₂O₂ have prevented a steady fall in sulfate over the past two decades despite lower SO₂ emissions.", "c": [3]}], "o": [{"t": "The CESM2 study gives no H₂O₂ share, so it does not test the map's 'dominant in most clouds'; it ranks iron and HOx chemistry above nitrogen chemistry.", "c": [0]}, {"t": "The flow-reactor study covered submicrometre particles at 73 to 90 % relative humidity and discusses only severe haze, so how much the faster rate matters elsewhere is open.", "c": [2]}], "p": [{"doi": "10.5194/acp-21-16093-2021", "a": "Ge", "y": 2021, "t": "Influence of atmospheric in-cloud aqueous-phase chemistry on the global simulation of SO2in CESM2", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-21-8999-2021", "a": "Dovrou", "y": 2021, "t": "Towards a chemical mechanism of the oxidation of aqueous sulfur dioxide via isoprene hydroxyl hydroperoxides (ISOPOOH)", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1073/pnas.1916401117", "a": "Liu", "y": 2020, "t": "Fast oxidation of sulfur dioxide by hydrogen peroxide in deliquesced aerosol particles", "j": "Proceedings of the National Academy of Sciences"}, {"doi": "10.1038/s41467-024-48793-1", "a": "Gao", "y": 2024, "t": "Hydrogen peroxide serves as pivotal fountainhead for aerosol aqueous sulfate formation from a global perspective", "j": "Nature Communications"}]}, "so3": {"searched": "2026-12-01", "s": [{"t": "A 2021 review states that acidity feeds back on key aqueous reaction mechanisms and rates, and that information on some chemical subsystems is incomplete.", "c": [0]}, {"t": "A 2020 review finds that cloud and fog pH has changed in recent decades in response to controls on anthropogenic emissions.", "c": [1]}, {"t": "A 2021 Greenland ice-core study of sulfate oxygen isotopes implies a larger role of acidity-dependent in-cloud oxidation by ozone in sulfate production since the 1960s (up to 17 to 27 %).", "c": [2]}, {"t": "This agrees with the map's statement that the O₃ pathway needs high pH: the study links the growing ozone share to falling acidity and expects the feedback to continue.", "c": [2]}], "o": [{"t": "A 2024 study of aerosol water, not cloud water, finds that ammonia buffering (which resists pH change) can keep acidification slow, over days, enough to sustain sulfate production.", "c": [3]}, {"t": "So, at least in aerosol water, the map's 'self-limiting' description may not hold where ammonia is abundant.", "c": [3]}], "p": [{"doi": "10.5194/acp-21-13483-2021", "a": "Tilgner", "y": 2021, "t": "Acidity and the multiphase chemistry of atmospheric aqueous particles and clouds", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-20-4809-2020", "a": "Pye", "y": 2020, "t": "The acidity of atmospheric particles and clouds", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1126/sciadv.abd4610", "a": "Hattori", "y": 2021, "t": "Isotopic evidence for acidity-driven enhancement of sulfate formation after SO2emission control", "j": "Science Advances"}, {"doi": "10.1029/2024av001238", "a": "Zheng", "y": 2024, "t": "Multiphase Buffering by Ammonia Sustains Sulfate Production in Atmospheric Aerosols", "j": "AGU Advances"}]}, "schain": {"searched": "2026-12-01", "s": [{"t": "A 2021 review states that in-cloud oxidation of SO₂ is well known to often dominate over gas-phase oxidation.", "c": [0]}, {"t": "Models mostly assume cloud-water kinetics also hold for aerosol particles, which, the review notes, fails to reproduce fast sulphate formation in cloud-free polluted air in East Asia.", "c": [0]}, {"t": "A 2021 model study constrained by observations in the North China Plain finds metal-catalysed aqueous oxidation the most important sulphate pathway in both winter and summer.", "c": [1]}, {"t": "The same study also modelled published fog and cloud cases: NO2 oxidation dominates for fog at higher pH, while hydroperoxide and ozone oxidation dominate for cloud.", "c": [1]}, {"t": "A 2026 single-droplet study reports that larger cloud and fog droplets follow the bulk pathway, while smaller aerosol droplets are limited by SO₂ uptake and favour surface oxidation.", "c": [4]}], "o": [{"t": "One 2021 study argues that manganese-catalysed oxidation on aerosol surfaces is one to two orders of magnitude larger than known routes, giving about 69 % of particulate sulphur production in Chinese winter haze.", "c": [3]}, {"t": "A 2021 laboratory study finds metal-catalysed oxidation of dissolved SO₂ 10 to 100 times faster in micron-sized aerosol than in bulk solution, more than enrichment of dissolved species explains.", "c": [2]}, {"t": "Whether bulk rate laws carry over to small particles therefore remains open.", "c": [2]}], "p": [{"doi": "10.1021/acs.est.0c06496", "a": "Liu", "y": 2021, "t": "Multiphase Oxidation of Sulfur Dioxide in Aerosol Particles: Implications for Sulfate Formation in Polluted Environments", "j": "Environmental Science & Technology"}, {"doi": "10.5194/acp-21-13713-2021", "a": "Song", "y": 2021, "t": "A comprehensive observation-based multiphase chemical model analysis of sulfur dioxide oxidations in both summer and winter", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1021/acs.est.1c01932", "a": "Angle", "y": 2021, "t": "Enhanced Rates of Transition-Metal-Ion-Catalyzed Oxidation of S(IV) in Aqueous Aerosols: Insights into Sulfate Aerosol Formation in the Atmosphere", "j": "Environmental Science & Technology"}, {"doi": "10.1038/s41467-021-22091-6", "a": "Wang", "y": 2021, "t": "Sulfate formation is dominated by manganese-catalyzed oxidation of SO2 on aerosol surfaces during haze events", "j": "Nature Communications"}, {"doi": "10.1021/acs.estlett.6c00512", "a": "Gong", "y": 2026, "t": "Size-Dependent Reaction Pathways in Multiphase SO2 Oxidation Chemistry", "j": "Environmental Science & Technology Letters"}]}, "sno2": {"searched": "2026-12-01", "s": [{"t": "A 2016 study combining measurements in two Chinese megacities with laboratory experiments reports that NO₂ oxidises dissolved SO₂ efficiently only on ammonia-neutralised fine particles at high humidity, or in clouds.", "c": [0]}, {"t": "A 2020 field study of one Beijing haze event reports rapid SO₂ oxidation by NO₂ and nitrous acid (HONO), with sulphate shifting to larger sizes.", "c": [1]}, {"t": "The authors take this as a sign of fog and cloud processing at pH above 5.5 from elevated ammonia, in line with the map's threshold of about pH 5.", "c": [1]}, {"t": "A 2021 model study finds that NO2 oxidation dominates for fog at higher pH, while hydroperoxide and ozone oxidation dominate for cloud.", "c": [3]}, {"t": "In water-laden particles at pH 4–5, a 2021 laboratory study finds an NO₂ + sulphite rate constant over a thousand times the dilute-solution value, far above the map's 2×10⁶ to 3×10⁷.", "c": [2]}], "o": [{"t": "The positions differ on pH: the 2020 Beijing study needs pH above 5.5 in fog or cloud water, while the 2021 laboratory study reports fast reaction in aerosol particles at pH 4–5, probably at the surface.", "c": [1, 2]}, {"t": "A 2021 model study for winter and summer in the North China Plain ranks metal-catalysed oxidation first, so the NO₂ share is still debated.", "c": [3]}], "p": [{"doi": "10.1073/pnas.1616540113", "a": "Wang", "y": 2016, "t": "Persistent sulfate formation from London Fog to Chinese haze", "j": "Proceedings of the National Academy of Sciences"}, {"doi": "10.1038/s41467-020-16683-x", "a": "Wang", "y": 2020, "t": "Fast sulfate formation from oxidation of SO2 by NO2 and HONO observed in Beijing haze", "j": "Nature Communications"}, {"doi": "10.1038/s41557-021-00777-0", "a": "Liu", "y": 2021, "t": "Oxidation of sulfur dioxide by nitrogen dioxide accelerated at the interface of deliquesced aerosol particles", "j": "Nature Chemistry"}, {"doi": "10.5194/acp-21-13713-2021", "a": "Song", "y": 2021, "t": "A comprehensive observation-based multiphase chemical model analysis of sulfur dioxide oxidations in both summer and winter", "j": "Atmospheric Chemistry and Physics"}]}, "hms": {"searched": "2026-12-01", "s": [{"t": "A 2019 study of aerosol mass spectrometer data in northern China proposes that HMS (hydroxymethanesulfonate, formed from formaldehyde and dissolved SO₂) was misidentified as sulphate in earlier observations.", "c": [0]}, {"t": "HMS could account for up to about one third of the sulphate that models fail to explain.", "c": [0]}, {"t": "A 2021 GEOS-Chem global simulation generally reproduces Beijing HMS observations and finds HMS highest in East Asia, then Europe and North America, and higher in the colder period.", "c": [1]}, {"t": "A 2024 study in Fairbanks, Alaska, finds HMS to be about 50 % of S(IV) (dissolved SO₂ and its adducts) in total suspended particles and 70 % in fine particles (PM2.5).", "c": [2]}], "o": [{"t": "Ionic strength (total dissolved ions) is contested: a 2025 flow-tube study finds it slows HMS formation up to tenfold, leaving aerosol water negligible next to cloud or fog in North China Plain winter haze.", "c": [3]}, {"t": "A 2025 Nanjing study finds that ionic strength can raise the rate constants but lowers SO₂ solubility, so the enhancement peaks near 4 mol per kg and then falls.", "c": [4]}, {"t": "Part of the Fairbanks S(IV) remains unidentified, possibly further aldehyde–S(IV) adducts, so earlier studies that counted all S(IV) as HMS may have overestimated it.", "c": [2]}], "p": [{"doi": "10.5194/acp-19-1357-2019", "a": "Song", "y": 2019, "t": "Possible heterogeneous chemistry of hydroxymethanesulfonate (HMS) in northern China winter haze", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-21-457-2021", "a": "Song", "y": 2021, "t": "Global modeling of heterogeneous hydroxymethanesulfonate chemistry", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1021/acsestair.4c00012", "a": "Dingilian", "y": 2024, "t": "Hydroxymethanesulfonate and Sulfur(IV) in Fairbanks Winter During the ALPACA Study", "j": "ACS ES&T Air"}, {"doi": "10.1021/acs.est.5c06148", "a": "Yu", "y": 2025, "t": "Ionic Strength Inhibits the Multiphase Reaction Rate between Dissolved SO2and HCHO in Aqueous Aerosols: Implications for Sources of Atmospheric Hydroxymethanesulfonate", "j": "Environmental Science & Technology"}, {"doi": "10.5194/acp-25-12721-2025", "a": "Xu", "y": 2025, "t": "Hydroxymethanesulfonate (HMS) formation in urban and marine atmospheres: role of aerosol ionic strength", "j": "Atmospheric Chemistry and Physics"}]}, "miss": {"searched": "2026-12-01", "s": [{"t": "A 2023 review says gas- and aqueous-phase SO₂ oxidation are widely regarded as important sulfate sources; oxidation on particle surfaces is controversial and considered missing from models of East Asian haze.", "c": [0]}, {"t": "A 2024 analysis counts more than 10 high-impact studies of sulfate in northern China winter haze whose conclusions from field, laboratory and model work are inconsistent or even contradictory.", "c": [1]}, {"t": "The map already lists three candidates, each put forward by a different study: NO₂, manganese on particle surfaces, and HMS (hydroxymethanesulfonate, from formaldehyde and dissolved SO₂).", "c": [3, 4, 2]}, {"t": "A 2020 Beijing field study finds fast SO₂ oxidation by NO₂ and nitrous acid (HONO), with signs of fog or cloud processing, and argues ammonia lifts that water above pH 5.5.", "c": [3]}, {"t": "A 2021 study combining chamber, model and field work argues instead that manganese-catalysed oxidation on aerosol surfaces dominates, at 69.2 % of particulate sulfur production during haze.", "c": [4]}], "o": [{"t": "No single pathway is accepted; the 2024 analysis proposes a method intended to reach a convergent view.", "c": [1]}, {"t": "Part of the gap may be a measurement issue: a 2019 study proposes that HMS was misidentified as sulfate and could explain up to about one third of the unexplained sulfate.", "c": [2]}], "p": [{"doi": "10.1080/10643389.2023.2190315", "a": "Ma", "y": 2023, "t": "A review on the heterogeneous oxidation of SO2on solid atmospheric particles: Implications for sulfate formation in haze chemistry", "j": "Critical Reviews in Environmental Science and Technology"}, {"doi": "10.1093/pnasnexus/pgae291", "a": "Liu", "y": 2024, "t": "Can we reach consensus on the dominant sulfate formation pathway in China's haze?", "j": "PNAS Nexus"}, {"doi": "10.5194/acp-19-1357-2019", "a": "Song", "y": 2019, "t": "Possible heterogeneous chemistry of hydroxymethanesulfonate (HMS) in northern China winter haze", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1038/s41467-020-16683-x", "a": "Wang", "y": 2020, "t": "Fast sulfate formation from oxidation of SO2 by NO2 and HONO observed in Beijing haze", "j": "Nature Communications"}, {"doi": "10.1038/s41467-021-22091-6", "a": "Wang", "y": 2021, "t": "Sulfate formation is dominated by manganese-catalyzed oxidation of SO2 on aerosol surfaces during haze events", "j": "Nature Communications"}]}, "dms": {"searched": "2026-12-01", "s": [{"t": "A 2025 review of modelling studies calls DMS (dimethyl sulfide, a gas emitted by the ocean) a precursor of non-sea-salt aerosol and asks for updated long-term DMS maps and simplified emission and chemistry formulas.", "c": [0]}, {"t": "A 2020 aircraft study found a previously unquantified DMS product, HPMTF (hydroperoxymethyl thioformate), which its model suggests takes more than 30 % of emitted DMS; the map does not yet mention it.", "c": [1]}, {"t": "A 2021 study combining ambient observations and global modelling finds that uptake of HPMTF into cloud droplets is a dominant loss pathway, which short-circuits gas-phase oxidation.", "c": [2]}, {"t": "A 2025 Azores study, with a box model (a single-point chemistry model) constrained by its measurements, finds that clouds cause 79–91 % of HPMTF loss and cut DMS-derived SO₂ by 52–60 %.", "c": [3]}, {"t": "A 2021 global-model study adds multiphase methanesulfonic acid formation in water-laden particles and finds it contributes up to 60 % of the sulfate burden over the Southern Ocean and polar regions.", "c": [4]}, {"t": "This supports the map's point that the aqueous phase matters for DMS.", "c": [4]}], "o": [{"t": "The Azores study also infers that HPMTF loss to cloud is faster than the timescales prescribed in global chemical transport models.", "c": [3]}], "p": [{"doi": "10.3390/atmos16030350", "a": "Pino-Cortés", "y": 2025, "t": "Simulating the Fate of Dimethyl Sulfide (DMS) in the Atmosphere: A Review of Emission and Chemical Parameterizations", "j": "Atmosphere"}, {"doi": "10.1073/pnas.1919344117", "a": "Veres", "y": 2020, "t": "Global airborne sampling reveals a previously unobserved dimethyl sulfide oxidation mechanism in the marine atmosphere", "j": "Proceedings of the National Academy of Sciences"}, {"doi": "10.1073/pnas.2110472118", "a": "Novak", "y": 2021, "t": "Rapid cloud removal of dimethyl sulfide oxidation products limits SO2and cloud condensation nuclei production in the marine atmosphere", "j": "Proceedings of the National Academy of Sciences"}, {"doi": "10.5194/acp-25-1931-2025", "a": "Kilgour", "y": 2025, "t": "Cloud processing of dimethyl sulfide (DMS) oxidation products limits sulfur dioxide (SO2) and carbonyl sulfide (OCS) production in the eastern North Atlantic marine boundary layer", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1029/2021gl094068", "a": "Hoffmann", "y": 2021, "t": "The Importance of the Representation of DMS Oxidation in Global Chemistry‐Climate Simulations", "j": "Geophysical Research Letters"}]}, "strend": {"searched": "2026-12-01", "s": [{"t": "A bottom-up inventory (built from activity data) finds that China's SO₂ emissions fell 62 % from 2010 to 2017 and NOx (nitrogen oxides) 17 %, while ammonia barely changed.", "c": [0]}, {"t": "The map's −70 % covers 2006 to 2017, so the two figures are not directly comparable.", "c": [0]}, {"t": "A 2022 assessment finds that human aerosol precursor emissions fell in most regions, and that the aerosol effect on Earth's energy balance has become 0.1 to 0.3 W m⁻² less negative since 2000.", "c": [1]}, {"t": "Shipping fuel rules cut ship SO₂ by about 80 % in 2020; a 2024 study estimates a resulting warming push (radiative forcing) of +0.2 ± 0.11 W m⁻² over the global ocean.", "c": [2]}, {"t": "A global model study (GEOS-Chem) finds that ammonium and carboxylic acids strongly buffer the effect of falling SO₂ and NOx emissions on cloud water pH at northern mid-latitudes.", "c": [3]}], "o": [{"t": "Climate-effect estimates differ in scope: the assessment covers the global aerosol change since 2000, the shipping study the 2020 fuel rules alone, over the global ocean.", "c": [1, 2]}, {"t": "How far cloud water acidity responds to the sulfur decline is not settled; the buffering found in one model study qualifies the map's statement that less sulfate raises pH.", "c": [3]}], "p": [{"doi": "10.5194/acp-18-14095-2018", "a": "Zheng", "y": 2018, "t": "Trends in China's anthropogenic emissions since 2010 as the consequence of clean air actions", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-22-12221-2022", "a": "Quaas", "y": 2022, "t": "Robust evidence for reversal of the trend in aerosol effective climate forcing", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1038/s43247-024-01442-3", "a": "Yuan", "y": 2024, "t": "Abrupt reduction in shipping emission as an inadvertent geoengineering termination shock produces substantial radiative warming", "j": "Communications Earth & Environment"}, {"doi": "10.5194/acp-20-12223-2020", "a": "Shah", "y": 2020, "t": "Global modeling of cloud water acidity, precipitation acidity, and acid inputs to ecosystems", "j": "Atmospheric Chemistry and Physics"}]}, "mcm": {"searched": "2026-12-01", "s": [{"t": "The Master Chemical Mechanism (MCM) is a highly detailed, near-explicit set of gas-phase reactions.", "c": [0]}, {"t": "A 2019 perspective describes a newer approach: build a detailed mechanism such as the MCM, test it against laboratory and field data, then condense it. The authors suggest combining this with the older chamber-based approach.", "c": [0]}, {"t": "MCM v3.3.1 is still being extended. A 2024 study adds a near-explicit scheme for oxidation of dimethyl sulfide (DMS, a sulphur gas from the ocean) by the hydroxyl radical (OH).", "c": [1]}, {"t": "Against chamber data, this scheme had the lowest error (fractional gross error, a measure of model-measurement mismatch) for 8 of 14 products.", "c": [1]}, {"t": "A 2020 study couples the MCM with the aqueous mechanism CAPRAM to model secondary aerosol formation along trajectories to Mt. Tai, China, with and without cloud passages.", "c": [3]}], "o": [{"t": "A SAPHIR outdoor-chamber study compared the MCM's one-isomer scheme for isoprene oxidation by the nitrate radical (NO3) with two other mechanisms. Measurements indicate that extra pathways from quantum chemical calculations play a role.", "c": [2]}, {"t": "A 2026 paper benchmarks GECKO-A v1.0, a generator of near-explicit mechanisms, against the MCM.", "c": [4]}], "p": [{"doi": "10.1080/10962247.2019.1694605", "a": "Stockwell", "y": 2019, "t": "A perspective on the development of gas-phase chemical mechanisms for Eulerian air quality models", "j": "Journal of the Air & Waste Management Association"}, {"doi": "10.5194/acp-24-3329-2024", "a": "Jacob", "y": 2024, "t": "Extension, development, and evaluation of the representation of the OH-initiated dimethyl sulfide (DMS) oxidation mechanism in the Master Chemical Mechanism (MCM) v3.3.1 framework", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-23-3147-2023", "a": "Carlsson", "y": 2023, "t": "Comparison of isoprene chemical mechanisms under atmospheric night-time conditions in chamber experiments: evidence of hydroperoxy aldehydes and epoxy products from NO3oxidation", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-20-6725-2020", "a": "Zhu", "y": 2020, "t": "Multiphase MCM–CAPRAM modeling of the formation and processing of secondary aerosol constituents observed during the Mt. Tai summer campaign in 2014", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/gmd-19-10395-2026", "a": "Aumont", "y": 2026, "t": "GECKO-A v1.0: exploring VOC oxidation trajectories through comparison with the master chemical mechanism", "j": "Geoscientific Model Development"}]}, "capram": {"searched": "2026-12-01", "s": [{"t": "CAPRAM (Chemical Aqueous-Phase Radical Mechanism) grows by modules. Recent papers confirm the map's modules for aromatics, photosensitisers, dimethyl sulfide (DMS) and halogens.", "c": [0, 1, 2]}, {"t": "CAPRAM-AM1.0 (2018) adds 292 processes for aromatic compounds. In simulations with the air parcel model SPACCIM, aromatic aqueous chemistry, particularly in clouds, raises organic aerosol mass by up to 10 %.", "c": [0]}, {"t": "CAPRAM-PS1.0 (2025) adds 284 processes for photosensitisers, molecules that become reactive after absorbing sunlight. Under cloud conditions in its simulations, oxygen dominates the quenching (deactivation) of the activated photosensitisers.", "c": [1]}, {"t": "A 2020 study used SPACCIM mass fluxes to reduce the CAPRAM DMS and halogen modules to a size usable in the chemistry transport model COSMO-MUSCAT.", "c": [2]}], "o": [{"t": "A 2021 comparison of five cloud chemistry box models at Whiteface Mountain, New York, finds that daytime OH differs by about a factor of ten in gas-phase-only runs. The spread grows with aqueous chemistry.", "c": [3]}, {"t": "A 2022 sensitivity study finds that assuming iron is spread evenly over all cloud droplets underestimates aqueous OH by up to a factor of ten. Its authors conclude that models should consider droplet properties, not only the mechanism.", "c": [4]}], "p": [{"doi": "10.1039/c7cp08576a", "a": "Hoffmann", "y": 2018, "t": "Oxidation of substituted aromatic hydrocarbons in the tropospheric aqueous phase: kinetic mechanism development and modelling", "j": "Physical Chemistry Chemical Physics"}, {"doi": "10.1021/acsearthspacechem.5c00033", "a": "Hoffmann", "y": 2025, "t": "Modeling the Tropospheric Aqueous-Phase Chemistry of Photosensitizers under Wildfire-Plume and Urban Conditions with CAPRAM-PS1.0", "j": "ACS Earth and Space Chemistry"}, {"doi": "10.5194/gmd-13-2587-2020", "a": "Hoffmann", "y": 2020, "t": "CAPRAM reduction towards an operational multiphase halogen and dimethyl sulfide chemistry treatment in the chemistry transport model COSMO-MUSCAT(5.04e)", "j": "Geoscientific Model Development"}, {"doi": "10.1029/2021jd035486", "a": "Barth", "y": 2021, "t": "Box Model Intercomparison of Cloud Chemistry", "j": "Journal of Geophysical Research: Atmospheres"}, {"doi": "10.1021/acs.jpca.2c05527", "a": "Ervens", "y": 2022, "t": "Average Cloud Droplet Size and Composition: Good Assumptions for Predicting Oxidants in the Atmospheric Aqueous Phase?", "j": "The Journal of Physical Chemistry A"}]}, "spaccim": {"searched": "2026-12-01", "s": [{"t": "SPACCIM (SPectral Aerosol Cloud Chemistry Interaction Model) is an air parcel model that follows a volume of air. It was used to analyse multiphase mass fluxes for pristine and polluted marine boundary layers.", "c": [1]}, {"t": "A 2020 study ran SPACCIM with and without non-ideality, the departure of concentrated solutions from ideal behaviour. In aerosol at 90 % relative humidity, activity coefficients (corrections for that departure) of inorganic ions were often below one.", "c": [0]}, {"t": "In deliquesced aerosol particles, non-ideality considerably affected the processing of transition metal ions, oxidants and organic compounds, as the map says.", "c": [0]}, {"t": "A 2023 Arctic cruise and modelling study suggests that fog droplets form semivolatile compounds such as methanesulfonic acid (MSA). When the fog evaporates, these move into small unactivated (Aitken-mode) particles; modelled MSA mass rises 18-fold.", "c": [2]}, {"t": "A 2021 intercomparison of five cloud chemistry box models at Whiteface Mountain spans mechanisms suited to 3-D models up to ones with thousands of reactions.", "c": [3]}], "o": [{"t": "In the 2021 intercomparison, model spread in OH and aqueous products increased substantially once aqueous chemistry was added.", "c": [3]}, {"t": "A 2022 sensitivity study finds that predicted secondary organic aerosol mass can vary by an order of magnitude depending on assumed droplet size and composition.", "c": [4]}], "p": [{"doi": "10.5194/acp-20-10351-2020", "a": "Rusumdar", "y": 2020, "t": "Treatment of non-ideality in the SPACCIM multiphase model – Part 2: Impacts on the multiphase chemical processing in deliquesced aerosol particles", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/gmd-13-2587-2020", "a": "Hoffmann", "y": 2020, "t": "CAPRAM reduction towards an operational multiphase halogen and dimethyl sulfide chemistry treatment in the chemistry transport model COSMO-MUSCAT(5.04e)", "j": "Geoscientific Model Development"}, {"doi": "10.1093/pnasnexus/pgad124", "a": "Kecorius", "y": 2023, "t": "Rapid growth of Aitken-mode particles during Arctic summer by fog chemical processing and its implication", "j": "PNAS Nexus"}, {"doi": "10.1029/2021jd035486", "a": "Barth", "y": 2021, "t": "Box Model Intercomparison of Cloud Chemistry", "j": "Journal of Geophysical Research: Atmospheres"}, {"doi": "10.1021/acs.jpca.2c05527", "a": "Ervens", "y": 2022, "t": "Average Cloud Droplet Size and Composition: Good Assumptions for Predicting Oxidants in the Atmospheric Aqueous Phase?", "j": "The Journal of Physical Chemistry A"}]}, "kmsub": {"searched": "2026-12-01", "s": [{"t": "A 2022 paper calls kinetic multilayer models, which resolve mass transport and reactions in many layers of a particle, the state-of-the-art method for aerosol and film processes. Examples are KM-SUB and KM-GAP.", "c": [0]}, {"t": "MultilayerPy is an open-source Python framework for building, running and fitting these models to data, including Bayesian inference of parameters.", "c": [0]}, {"t": "One study fitted KM-SUB to 11 literature data sets and one new set on oleic acid ozonolysis, and reconciled most of them with consistent parameter sets.", "c": [1]}, {"t": "The family has grown beyond aerosols: a 2025 paper describes and annotates kinetic multilayer models for indoor surfaces (K2-SURF, KM-FILM and others).", "c": [2]}, {"t": "A 2026 paper extends the effective mass accommodation coefficient, a simple analytical equation, to surface reactions. Once quasi-equilibrium is reached, it agrees well with a kinetic multilayer benchmark.", "c": [3]}], "o": [{"t": "For the oleic acid system, fixing the kinetic parameters uniquely still needs further experiments.", "c": [1]}, {"t": "A 2026 cloud-droplet study with the CLEPS model finds that organic films can make mass accommodation (α) a main rate limit for small droplets and low-α species. Most atmospheric models omit this.", "c": [4]}], "p": [{"doi": "10.5194/gmd-15-7139-2022", "a": "Milsom", "y": 2022, "t": "MultilayerPy (v1.0): a Python-based framework for building, running and optimising kinetic multi-layer models of aerosols and films", "j": "Geoscientific Model Development"}, {"doi": "10.1021/acsearthspacechem.1c00232", "a": "Berkemeier", "y": 2021, "t": "Ozonolysis of Oleic Acid Aerosol Revisited: Multiphase Chemical Kinetics and Reaction Mechanisms", "j": "ACS Earth and Space Chemistry"}, {"doi": "10.1039/d4em00549j", "a": "Lakey", "y": 2025, "t": "Kinetic multilayer models for surface chemistry in indoor environments", "j": "Environmental Science: Processes & Impacts"}, {"doi": "10.1021/acs.jpca.6c02721", "a": "Lakey", "y": 2026, "t": "Effective Mass Accommodation Model for Surface and Bulk Reactions in Particles", "j": "The Journal of Physical Chemistry A"}, {"doi": "10.1021/acsestair.6c00164", "a": "Berland", "y": 2026, "t": "Modeling the Effect of Organic Coatings on the Mass-Transfer of Chemical Compounds across the Air–Cloud Droplet Interface", "j": "ACS ES&T Air"}]}, "het": {"searched": "2026-12-01", "s": [{"t": "A 2023 opinion article argues that molecular-level understanding underpins accurate prediction, and that multiphase chemistry is strongest when tightly connected to atmospheric modelling and field observations.", "c": [0]}, {"t": "A 2024 review uses theory and experiments to follow N2O5, a nitrogen oxide that reacts on aerosol water, from surface adsorption to reaction or evaporation. It calls N2O5 a sensitive probe of aerosol interfaces.", "c": [1]}, {"t": "A 2023 thermodynamic framework based on AIOMFAC (a model of activity coefficients in organic–inorganic mixtures) treats surface-versus-bulk partitioning in droplets from 10 nm upwards. It finds deviations from classical cloud droplet activation theory.", "c": [3]}, {"t": "A 2025 extension of CAPRAM, CAPRAM-HET2.0, derives bulk–interface partition coefficients from octanol–water partition coefficients, a standard measure of how water-loving a molecule is; less soluble species prefer the interface.", "c": [2]}, {"t": "In its urban scenario, HONO and the halogens Cl₂, Br₂ and I₂ were the gas-phase species most affected, with HONO up to 348 % higher during cloud periods.", "c": [2]}], "o": [{"t": "Neither paper quantifies interface reactions in regional or global model budgets, although the 2024 review states that aerosol reactions of N2O5 significantly affect global ozone, OH and methane.", "c": [0, 1]}, {"t": "The CAPRAM-HET2.0 results come from simulations of one urban scenario, so how much interface chemistry matters in real cloud and fog drops remains to be tested.", "c": [2]}], "p": [{"doi": "10.5194/acp-23-9765-2023", "a": "Abbatt", "y": 2023, "t": "Opinion: Atmospheric multiphase chemistry – past, present, and future", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.1146/annurev-physchem-083122-121620", "a": "Limmer", "y": 2024, "t": "Molecular Insights into Chemical Reactions at Aqueous Aerosol Interfaces", "j": "Annual Review of Physical Chemistry"}, {"doi": "10.1021/acsearthspacechem.5c00031", "a": "Aiyuk", "y": 2025, "t": "Modeling Tropospheric Aqueous Interfacial Chemistry and Bulk Interaction with CAPRAM-HET2.0", "j": "ACS Earth and Space Chemistry"}, {"doi": "10.5194/acp-23-7741-2023", "a": "Schmedding", "y": 2023, "t": "A thermodynamic framework for bulk–surface partitioning in finite-volume mixed organic–inorganic aerosol particles and cloud droplets", "j": "Atmospheric Chemistry and Physics"}]}, "eqm": {"searched": "2026-12-01", "s": [{"t": "A 2020 review notes that no operational technique measures fine-particle pH directly, so many pH estimates rest on thermodynamic models. Cloud and fog drops are acidic too, but generally less so than particles.", "c": [0]}, {"t": "A 2021 review describes how acidity governs reaction rates and the gas–liquid partitioning of acidic and basic gases in aerosol and cloud water, and lists remaining uncertainties.", "c": [1]}, {"t": "A 2026 study compares three thermodynamic aerosol models (ISORROPIA, E-AIM, AIOMFAC) for the activity coefficient of ammonium nitrate, which sets how much nitrate stays in the particle. AIOMFAC values are about 33 % lower.", "c": [2]}, {"t": "Taking E-AIM as the benchmark, the authors suggest the other two may under-represent the effect of chemical composition.", "c": [2]}, {"t": "In the global model EMAC, a 2024 study finds that ISORROPIA II v2.3 and the faster ISORROPIA-lite differ by less than 11 % in major aerosol components. At 20-60 % humidity, ISORROPIA-lite predicts less aerosol than ISORROPIA II with solid salts allowed.", "c": [3]}], "o": [{"t": "The 2024 EMAC study finds mean annual aerosol pH from two ISORROPIA versions differs by less than one unit on average, mostly for coarse particles over the Middle East. The 2026 study quantifies differences in ammonium nitrate activity coefficients instead.", "c": [2]}, {"t": "Its authors encourage testing how these differences affect ammonium nitrate in three-dimensional chemistry transport models, which suggests the effect on large-scale models is not yet quantified.", "c": [2]}], "p": [{"doi": "10.5194/acp-20-4809-2020", "a": "Pye", "y": 2020, "t": "The acidity of atmospheric particles and clouds", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-21-13483-2021", "a": "Tilgner", "y": 2021, "t": "Acidity and the multiphase chemistry of atmospheric aqueous particles and clouds", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-26-1795-2026", "a": "Wan", "y": 2026, "t": "Driving factors for the activity coefficient of atmospheric ammonium nitrate: discrepancies among thermodynamic models and impact on nitrate pollutions", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/gmd-17-1111-2024", "a": "Milousis", "y": 2024, "t": "Implementation of the ISORROPIA-lite aerosol thermodynamics model into the EMAC chemistry climate model (based on MESSy v2.55): implications for aerosol composition and acidity", "j": "Geoscientific Model Development"}]}, "red": {"searched": "2026-12-01", "s": [{"t": "A 2023 study built AMORE-Isoprene by automated graph-based model reduction: 12 isoprene-specific species and 22 reactions.", "c": [0]}, {"t": "Inside CRACMM (Community Regional Atmospheric Chemistry Multiphase Mechanism) in the US air quality model CMAQ, it improved agreement with observed ozone and formaldehyde without a significant change in computation time.", "c": [0]}, {"t": "A 2020 study reduced the CAPRAM aqueous-phase halogen and DMS modules using mass fluxes from the air parcel model SPACCIM. For pristine and polluted marine air, reduced and full mechanisms differ by less than 5 % for key species.", "c": [1]}, {"t": "This supports the map's claim that the reduced CAPRAM modules stay within 5 % of the full ones for marine conditions.", "c": [1]}, {"t": "A 2023 study trained machine-learning surrogates (polynomial chaos expansion and neural networks) of a kinetic multi-layer aerosol model. It describes them as fast, accurate and robust, and suggests using them as sub-modules in large-scale models.", "c": [2]}], "o": [{"t": "The CAPRAM reduction was compared with the full mechanism only for pristine and polluted marine conditions. AMORE-Isoprene was tested against chamber data, other mechanisms and, inside CMAQ, US air quality observations.", "c": [1, 0]}, {"t": "The machine-learning surrogates were demonstrated for laboratory-scale kinetic models and have yet to be shown inside large-scale models.", "c": [2]}], "p": [{"doi": "10.5194/gmd-16-1801-2023", "a": "Wiser", "y": 2023, "t": "AMORE-Isoprene v1.0: a new reduced mechanism for gas-phase isoprene oxidation", "j": "Geoscientific Model Development"}, {"doi": "10.5194/gmd-13-2587-2020", "a": "Hoffmann", "y": 2020, "t": "CAPRAM reduction towards an operational multiphase halogen and dimethyl sulfide chemistry treatment in the chemistry transport model COSMO-MUSCAT(5.04e)", "j": "Geoscientific Model Development"}, {"doi": "10.5194/gmd-16-2037-2023", "a": "Berkemeier", "y": 2023, "t": "Accelerating models for multiphase chemical kinetics through machine learning with polynomial chaos expansion and neural networks", "j": "Geoscientific Model Development"}]}, "ctm": {"searched": "2026-12-01", "s": [{"t": "A 2021 study with the global model EMAC notes that most global models include only basic SO2 oxidation in cloud water. With simplified in-cloud chemistry, clouds scavenge about 13 Tg ozone per year; with the detailed organic scheme JAMOC, 336 Tg.", "c": [0]}, {"t": "A 2021 global simulation with the climate model CESM2 replaced default in-cloud SO2 reactions with detailed chemistry of HOx (OH and HO2), iron, nitrogen and carbonate.", "c": [1]}, {"t": "This cut the SO2 bias by 46 %, 41 % and 22 % in Europe, the USA and China.", "c": [1]}, {"t": "A 2018 study with the global model GEOS-Chem finds that most methanesulfonic acid forms by oxidation in cloud droplets and aerosols. Reactive halogens and aqueous OH are its largest uncertainties for marine sulfur chemistry.", "c": [2]}, {"t": "A 2021 GEOS-Chem study of hydroxymethanesulfonate suggests that clouds are the main medium for its chemistry.", "c": [3]}], "o": [{"t": "The two 2021 studies look at different quantities, the SO2 bias in CESM2 and the ozone sink in EMAC. The EMAC study compares three levels of in-cloud detail, but only for oxidants and ozone.", "c": [1, 0]}, {"t": "The hydroxymethanesulfonate study leaves open whether aerosol water contributes, because that depends on whether its rate constant there is much larger than in cloud water.", "c": [3]}], "p": [{"doi": "10.5194/acp-21-9909-2021", "a": "Rosanka", "y": 2021, "t": "Oxidation of low-molecular-weight organic compounds in cloud droplets: global impact on tropospheric oxidants", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-21-16093-2021", "a": "Ge", "y": 2021, "t": "Influence of atmospheric in-cloud aqueous-phase chemistry on the global simulation of SO2in CESM2", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-18-13617-2018", "a": "Chen", "y": 2018, "t": "DMS oxidation and sulfur aerosol formation in the marine troposphere: a focus on reactive halogen and multiphase chemistry", "j": "Atmospheric Chemistry and Physics"}, {"doi": "10.5194/acp-21-457-2021", "a": "Song", "y": 2021, "t": "Global modeling of heterogeneous hydroxymethanesulfonate chemistry", "j": "Atmospheric Chemistry and Physics"}]}},
+    tree, links, index, parent,
+    /* link to the matching cheat-sheet section: relative file when opened from disk, artifact link otherwise */
+    sheetUrl(sec) {
+      const h = sec ? "#" + sec : "";
+      return location.protocol === "file:" ? "../multiphase_chemistry_cheatsheet.html" + h : "https://claude.ai/artifact/YQQ1YkyQAbxNrCWceiBSyq" + h;
+    }
+  };
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const A = window.AMC, $ = s => document.querySelector(s);
+const H = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const parts = A.tree.children, domains = parts.flatMap(p => p.children), leaves = domains.flatMap(d => d.children);
+const partOf = {}, domOf = {};
+parts.forEach(p => p.children.forEach(d => d.children.forEach(l => { partOf[l.id] = p; domOf[l.id] = d; })));
+const deg = {}; leaves.forEach(l => deg[l.id] = 0); A.links.forEach(l => { deg[l.a]++; deg[l.b]++; });
+const nbr = {}; leaves.forEach(l => nbr[l.id] = new Set()); A.links.forEach(l => { nbr[l.a].add(l.b); nbr[l.b].add(l.a); });
+
+/* ---------- colours ---------- */
+const isDark = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+const PART_D = ['#a78bfa', '#60a5fa', '#2dd4bf', '#fbbf24', '#fb923c', '#f472b6', '#94a3b8'];
+const PART_L = ['#7c3aed', '#2563eb', '#0d9488', '#b45309', '#ea580c', '#db2777', '#475569'];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const STATUS = { est: ['#34d399', '#059669'], deb: ['#fbbf24', '#b45309'], open: ['#f472b6', '#be185d'] };
+let mode = 'part';
+function topicColour(l) {
+  const dk = isDark();
+  if (mode === 'part') return new THREE.Color((dk ? PART_D : PART_L)[parts.indexOf(partOf[l.id])]);
+  if (mode === 'phase') return new THREE.Color(css({ g: '--gas', i: '--int', a: '--aq', s: '--sol', p: '--pho' }[l.ph[0]]));
+  return new THREE.Color(STATUS[l.st][dk ? 0 : 1]);
+}
+
+/* ---------- layout: parts on a sphere, domains around parts, topics around domains, relaxed by the links ---------- */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+function fib(n, i) { if (n === 1) return new THREE.Vector3(0, 0, 0); const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), t = i * Math.PI * (3 - Math.sqrt(5)); return new THREE.Vector3(r * Math.cos(t), y, r * Math.sin(t)); }
+const C = {};                                         // centre of every node
+parts.forEach((p, i) => { C[p.id] = fib(parts.length, i).multiplyScalar(58); });
+domains.forEach(d => { const p = parts.find(q => q.children.includes(d)), k = p.children.indexOf(d);
+  C[d.id] = C[p.id].clone().add(fib(p.children.length, k).multiplyScalar(p.children.length > 1 ? 22 : 0)); });
+leaves.forEach(l => { const d = domOf[l.id], k = d.children.indexOf(l);
+  C[l.id] = C[d.id].clone().add(fib(d.children.length, k).multiplyScalar(10 + d.children.length * .6)); });
+for (let it = 0; it < 260; it++) {                      // anchor to the domain, pull along links, keep clusters apart
+  const F = {}; leaves.forEach(l => F[l.id] = new THREE.Vector3());
+  leaves.forEach(l => F[l.id].add(C[domOf[l.id].id].clone().sub(C[l.id]).multiplyScalar(.035)));
+  A.links.forEach(k => { const d = C[k.b].clone().sub(C[k.a]).multiplyScalar(.0025); F[k.a].add(d); F[k.b].sub(d); });
+  for (let i = 0; i < leaves.length; i++) for (let j = i + 1; j < leaves.length; j++) {
+    const a = leaves[i].id, b = leaves[j].id, d = C[a].clone().sub(C[b]), r = d.length() || .01, m = 10;
+    if (r < m) { d.multiplyScalar((m - r) / r * .25); F[a].add(d); F[b].sub(d); }
+  }
+  leaves.forEach(l => C[l.id].add(F[l.id]));
+}
+
+/* ---------- three.js scene ---------- */
+const cv = $('#cv');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); }
+catch (e) { document.body.append(Object.assign(H('div', 'nogl', 'This view needs WebGL, which this browser does not provide.'))); throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, .1, 2000);
+const HOME = new THREE.Vector3(0, 35, 175);
+camera.position.copy(HOME);
+const controls = new OrbitControls(camera, cv);
+Object.assign(controls, { enableDamping: true, dampingFactor: .08, minDistance: 8, maxDistance: 420, autoRotate: true, autoRotateSpeed: .45, zoomToCursor: true });
+controls.addEventListener('start', () => { controls.autoRotate = false; cv.classList.add('drag'); });
+controls.addEventListener('end', () => cv.classList.remove('drag'));
+
+/* points: one cluster per topic, more points for better-connected topics */
+const P = [], topicIdx = [], base = [];
+leaves.forEach((l, ti) => {
+  const n = 80 + 36 * deg[l.id], s = .75 + .16 * Math.cbrt(n);
+  for (let k = 0; k < n; k++) { const r = new THREE.Vector3(gauss(), gauss(), gauss()).multiplyScalar(s * (k < 12 ? .25 : 1));
+    P.push(C[l.id].x + r.x, C[l.id].y + r.y, C[l.id].z + r.z); topicIdx.push(ti); base.push(k < 12 ? 2.6 : .7 + rnd() * 1.1); }   /* 12 bright core points, then the halo */
+});
+const N = topicIdx.length;
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(N * 3), 3));
+geo.setAttribute('size', new THREE.Float32BufferAttribute(base, 1));
+geo.setAttribute('hl', new THREE.Float32BufferAttribute(new Float32Array(N).fill(1), 1));
+const mat = new THREE.ShaderMaterial({
+  uniforms: { uPix: { value: renderer.getPixelRatio() }, uDark: { value: 1 } },
+  vertexShader: `attribute float size; attribute float hl; attribute vec3 color; varying vec3 vC; varying float vA; uniform float uPix;
+    void main(){ vec4 mv = modelViewMatrix * vec4(position,1.); vC = color; vA = hl;
+      gl_PointSize = size * (0.6 + 0.9*hl) * uPix * 220. / -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `varying vec3 vC; varying float vA; uniform float uDark;
+    void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
+      float core = smoothstep(.5, .0, d); float a = mix(core*core*1.25, core*.9, 1.-uDark) * (0.1 + 0.9*vA);
+      gl_FragColor = vec4(vC * (uDark > .5 ? 1.15 : .9), a); }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+const cloud = new THREE.Points(geo, mat);
+scene.add(cloud);
+
+/* connections: curves between cluster centres, bent towards the middle like the wheel's bundles */
+function curvePts(a, b) { const m = a.clone().add(b).multiplyScalar(.5).multiplyScalar(.55), out = [];
+  for (let k = 0; k <= 18; k++) { const t = k / 18, p = a.clone().multiplyScalar((1 - t) * (1 - t)).add(m.clone().multiplyScalar(2 * t * (1 - t))).add(b.clone().multiplyScalar(t * t)); out.push(p); }
+  return out; }
+const LP = [], LI = [];
+A.links.forEach((k, i) => { const c = curvePts(C[k.a], C[k.b]); for (let s = 0; s < c.length - 1; s++) { LP.push(...c[s].toArray(), ...c[s + 1].toArray()); LI.push(i, i); } });
+const lgeo = new THREE.BufferGeometry();
+lgeo.setAttribute('position', new THREE.Float32BufferAttribute(LP, 3));
+lgeo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(LP.length), 3));
+const lmat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending });
+const lines = new THREE.LineSegments(lgeo, lmat);
+scene.add(lines);
+
+/* ---------- labels: parts and domains always, topics on hover ---------- */
+const labs = [];
+parts.forEach(p => labs.push({ el: H('div', 'lab part', p.id), at: C[p.id].clone().multiplyScalar(1.02) }));
+domains.forEach(d => labs.push({ el: H('div', 'lab', d.n), at: C[d.id].clone().add(C[d.id].clone().normalize().multiplyScalar(13)) }));
+labs.forEach(l => $('#labels').append(l.el));
+const topLab = H('div', 'lab top'); topLab.hidden = true; $('#labels').append(topLab);
+const v3 = new THREE.Vector3();
+function placeLabels() {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  labs.forEach(l => { v3.copy(l.at).project(camera); const vis = v3.z < 1 && Math.abs(v3.x) < 1.1 && Math.abs(v3.y) < 1.1;
+    l.el.style.opacity = vis ? (hover || pinned ? .35 : 1) : 0;
+    l.el.style.transform = `translate(${(v3.x + 1) / 2 * w}px,${(1 - v3.y) / 2 * h}px) translate(-50%,-50%)`; });
+  const t = hover || pinned;
+  if (t) { v3.copy(C[t]).project(camera); topLab.hidden = v3.z >= 1; topLab.textContent = A.index[t].n;
+    topLab.style.transform = `translate(${(v3.x + 1) / 2 * w}px,${(1 - v3.y) / 2 * h - 30}px) translate(-50%,-50%)`; }
+  else topLab.hidden = true;
+}
+
+/* ---------- state: colours, highlight, search ---------- */
+let hover = null, pinned = null, q = '', showLinks = true;
+const norm = s => String(s).toLowerCase().replace(/[₀-₉]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x2080 + 48)).replace(/•/g, '');
+const hay = {}; leaves.forEach(l => hay[l.id] = norm(l.n + ' ' + l.s + ' ' + (l.f || []).join(' ') + ' ' + ((A.plain || {})[l.id] || '')));
+function refresh() {
+  const col = geo.attributes.color.array, hl = geo.attributes.hl.array;
+  const tc = leaves.map(topicColour), focus = hover || pinned, qq = norm(q.trim());
+  const lit = leaves.map(l => { if (qq && hay[l.id].indexOf(qq) < 0) return .08;
+    if (!focus) return 1; return l.id === focus ? 1.25 : nbr[focus].has(l.id) ? .85 : .22; });
+  for (let i = 0; i < N; i++) { const c = tc[topicIdx[i]]; col[3 * i] = c.r; col[3 * i + 1] = c.g; col[3 * i + 2] = c.b; hl[i] = lit[topicIdx[i]]; }
+  geo.attributes.color.needsUpdate = geo.attributes.hl.needsUpdate = true;
+  const lc = lgeo.attributes.color.array, dk = isDark(), grey = new THREE.Color(dk ? '#56657a' : '#9aa6b5');
+  for (let s = 0; s < LI.length; s++) { const k = A.links[LI[s]], on = focus && (k.a === focus || k.b === focus);
+    const c = on ? tc[leaves.indexOf(A.index[k.a === focus ? k.b : k.a])] : grey, f = !showLinks ? 0 : focus ? (on ? 1 : .08) : .55;
+    lc[3 * s] = c.r * f; lc[3 * s + 1] = c.g * f; lc[3 * s + 2] = c.b * f; }
+  lgeo.attributes.color.needsUpdate = true;
+  mat.uniforms.uDark.value = dk ? 1 : 0;
+  mat.blending = lmat.blending = dk ? THREE.AdditiveBlending : THREE.NormalBlending; mat.needsUpdate = lmat.needsUpdate = true;
+  legend();
+}
+function legend() {
+  const g = $('#lgd'); g.replaceChildren(H('b', null, mode === 'part' ? 'Part (inner ring of the wheel)' : mode === 'phase' ? 'Main phase' : 'Evidence'));
+  const row = (c, t) => { const r = H('div'); const i = H('i'); i.style.background = c; r.append(i, t); g.append(r); };
+  if (mode === 'part') parts.forEach((p, i) => row((isDark() ? PART_D : PART_L)[i], p.id + ' · ' + p.n));
+  else if (mode === 'phase') Object.entries(A.phases).forEach(([k, v]) => row(css({ g: '--gas', i: '--int', a: '--aq', s: '--sol', p: '--pho' }[k]), v));
+  else Object.entries(A.status).forEach(([k, v]) => row(STATUS[k][isDark() ? 0 : 1], v));
+  const n = H('div'); n.style.marginTop = '4px'; n.style.color = 'var(--mute)'; n.textContent = 'cluster size = number of connections'; g.append(n);
+}
+
+/* ---------- side panel ---------- */
+function intro() {
+  const s = $('#side'); s.replaceChildren();
+  s.append(H('div', 'kick', 'Field cloud'), H('h2', null, A.tree.n), H('p', null, A.tree.s),
+    H('p', null, 'Each glowing cluster is one of the ' + leaves.length + ' topics of the field map; bigger clusters have more connections. Clusters sit around their domain, domains around their part, and the curves are the ' + A.links.length + ' cross-connections. Hover a cluster to read it, click to fly there.'));
+  if (A.tour && A.tour.length) { s.append(H('h3', null, 'New here? Start with these ' + A.tour.length + ' stops'));
+    const t = H('div', 'tour'); A.tour.forEach(([id], k) => { const b = H('button', null, (k + 1) + '. ' + A.index[id].n); b.type = 'button'; b.onclick = () => pin(id); t.append(b); }); s.append(t); }
+}
+function details(id) {
+  const n = A.index[id], s = $('#side'); s.replaceChildren();
+  const crumb = partOf[id].id + ' · ' + partOf[id].n + ' › ' + domOf[id].n;
+  const chips = H('div', 'chips'); n.ph.split('').forEach(c => chips.append(H('span', 'chip', A.phases[c]))); chips.append(H('span', 'chip', A.status[n.st]), H('span', 'chip', '≈ ' + n.era + 's'));
+  s.append(H('div', 'kick', crumb), H('h2', null, n.n), chips, H('p', null, n.s));
+  const pl = (A.plain || {})[id]; if (pl) s.append(H('div', 'plain', pl));
+  if (n.f && n.f.length) { s.append(H('h3', null, 'Facts')); const ul = H('ul'); n.f.forEach(f => ul.append(H('li', null, f))); s.append(ul); }
+  const so = (A.sota || {})[id];
+  if (so) { const b = H('div', 'sota'); b.append(H('h3', null, 'State of the art · searched ' + so.searched));
+    const para = (L, lead) => { const p = H('p'); if (lead) p.append(H('b', null, lead + ' ')); L.forEach((x, k) => { if (k) p.append(' '); p.append(x.t);
+      x.c.forEach(i => { const a = H('a', null, '[' + (i + 1) + ']'); a.href = 'https://doi.org/' + so.p[i].doi; a.target = '_blank'; a.rel = 'noopener'; p.append(a); }); }); return p; };
+    b.append(para(so.s), para(so.o, 'Open:')); const ol = H('ol'); so.p.forEach(r => { const li = H('li'), a = H('a', null, r.a + ' et al. (' + r.y + ') ' + r.t); a.href = 'https://doi.org/' + r.doi; a.target = '_blank'; a.rel = 'noopener'; li.append(a); ol.append(li); }); b.append(ol); s.append(b); }
+  const cs = A.links.filter(k => k.a === id || k.b === id);
+  if (cs.length) { s.append(H('h3', null, 'Connections (' + cs.length + ')')); const ul = H('ul', 'conn');
+    cs.forEach(k => { const o = k.a === id ? k.b : k.a, li = H('li'), b = H('button', null, (k.a === id ? '→ ' : '← ') + A.index[o].n); b.type = 'button'; b.onclick = () => pin(o);
+      li.append(b, H('div', null, k.l)); li.lastChild.style.cssText = 'font-size:11.5px;color:var(--mute)'; ul.append(li); }); s.append(ul); }
+  const back = H('button', null, '← Overview'); back.type = 'button'; back.className = 'chip'; back.style.cssText = 'all:unset;cursor:pointer;margin-top:14px;display:inline-block;font:500 12px var(--f-b);color:var(--acc)';
+  back.onclick = () => pin(null); s.append(back);
+}
+
+/* ---------- camera flights ---------- */
+let fly = null;
+function flyTo(target, dist) {
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  fly = { t: 0, p0: camera.position.clone(), q0: controls.target.clone(), p1: target.clone().add(dir.multiplyScalar(dist)), q1: target.clone() };
+  controls.autoRotate = false;
+}
+function pin(id) { pinned = id; hover = null; if (id) { details(id); flyTo(C[id], 34); } else { intro(); flyTo(new THREE.Vector3(), HOME.length()); } refresh(); }
+
+/* ---------- picking ---------- */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let moved = 0, downAt = null;
+function pick(e) {
+  const r = cv.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.params.Points.threshold = Math.max(.6, camera.position.distanceTo(controls.target) / 110);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObject(cloud)[0];
+  return hit ? leaves[topicIdx[hit.index]].id : null;
+}
+cv.addEventListener('pointermove', e => { if (downAt) moved += Math.abs(e.movementX) + Math.abs(e.movementY);
+  if (e.buttons) return; const id = pick(e); if (id !== hover) { hover = id; if (id && !pinned) details(id); else if (!id && !pinned) intro(); refresh(); cv.style.cursor = id ? 'pointer' : ''; } });
+cv.addEventListener('pointerdown', () => { downAt = Date.now(); moved = 0; });
+cv.addEventListener('pointerup', e => { const click = moved < 6 && Date.now() - downAt < 400; downAt = null; if (!click) return; const id = pick(e); if (id) pin(id); });
+cv.addEventListener('dblclick', () => pin(null));
+cv.addEventListener('pointerleave', () => { if (hover) { hover = null; if (!pinned) intro(); refresh(); } });
+
+/* ---------- controls ---------- */
+$('#mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.m;
+  $('#mode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); refresh(); });
+$('#q').addEventListener('input', e => { q = e.target.value; refresh(); });
+$('#links').addEventListener('click', e => { showLinks = !showLinks; e.target.setAttribute('aria-pressed', String(showLinks)); e.target.textContent = showLinks ? 'Connections on' : 'Connections off'; refresh(); });
+$('#reset').addEventListener('click', () => pin(null));
+if (location.protocol === 'file:' || /idea3_cloud/.test(location.pathname)) $('#back').href = '../multiphase_chemistry_cheatsheet.html#map';
+const syncTheme = () => { $('#theme').textContent = isDark() ? '☀ Light' : '☾ Dark'; };
+$('#theme').addEventListener('click', () => { const t = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = t; try { localStorage.setItem('mcs-theme', t) } catch (e) {} syncTheme(); refresh(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { syncTheme(); refresh(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') pin(null); });
+
+/* ---------- loop ---------- */
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function frame() {
+  if (fly) { fly.t = Math.min(1, fly.t + .022); const k = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, k); controls.target.lerpVectors(fly.q0, fly.q1, k); if (fly.t >= 1) fly = null; }
+  controls.update(); renderer.render(scene, camera); placeLabels(); requestAnimationFrame(frame);
+}
+syncTheme(); intro(); refresh(); frame();
+</script>
+</html>
