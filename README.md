@@ -11,9 +11,12 @@ web fonts come from Google Fonts. Without a network the page shows shorter plain
 ## What is on it
 
 - A droplet schematic of the six uptake steps (gas diffusion, accommodation, bulk diffusion, Henry equilibrium,
-  bulk and interfacial reaction).
-- A field map: 94 topics of the field on one wheel, with 108 cross-connections. Hover a topic or a curve to
-  read it, click to pin it; a pinned topic links to its section of the sheet. Filters for connection type,
+  bulk and interfacial reaction) and the processes coupled to them, with a key to every symbol of the uptake
+  equation under it.
+- A field map: 94 topics of the field on one wheel, with 108 cross-connections, in seven parts read clockwise
+  from emissions to impacts. Each topic card has a plain-language paragraph; an 11-stop path guides newcomers.
+  Hover a topic or a curve to read it, click to pin it; a pinned topic keeps its connections lit and links to
+  its section of the sheet. Filters for connection type,
   evidence level and decade, and a search.
 - Three live calculators: aqueous partitioning against the effective Henry constant, S(IV) oxidation rates
   against pH, and an uptake and time-scale calculator.
@@ -22,6 +25,7 @@ web fonts come from Google Fonts. Without a network the page shows shorter plain
 - Evidence marks (established, debated, open problem) on the panels and topics where it matters.
 - Hover cards written for readers new to chemistry: short paragraphs, terms defined in each card, every equation
   on its own centred line, worked examples with the arithmetic.
+- A light/dark switch in the section bar (follows the system until clicked).
 - Every section folds from its title; "Collapse all" in the section bar. A card index at the end lists every
   hover card as plain text, so the page can be searched and printed.
 
