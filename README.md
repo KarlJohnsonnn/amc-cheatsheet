@@ -16,7 +16,7 @@ web fonts come from Google Fonts. Without a network the page shows shorter plain
 - A field map: 94 topics of the field on one wheel, with 108 cross-connections, in seven parts read clockwise
   from emissions to impacts. Each topic card has a plain-language paragraph; an 11-stop path guides newcomers.
   Hover a topic or a curve to read it, click to pin it; a pinned topic keeps its connections lit and links to
-  its section of the sheet. The nine sulfur topics carry a "state of the art" note (pilot): written from papers
+  its section of the sheet. The sulfur topics and the models-and-mechanisms topics (17 of 94) carry a "state of the art" note: written from papers
   retrieved on 2026-12-01, every DOI checked at Crossref and every sentence checked against the abstracts it cites. Filters for connection type,
   evidence level and decade, and a search.
 - Three live calculators: aqueous partitioning against the effective Henry constant, S(IV) oxidation rates
