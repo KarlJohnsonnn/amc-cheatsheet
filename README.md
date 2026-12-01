@@ -16,7 +16,7 @@ web fonts come from Google Fonts. Without a network the page shows shorter plain
 - A field map: 94 topics of the field on one wheel, with 108 cross-connections, in seven parts read clockwise
   from emissions to impacts. Each topic card has a plain-language paragraph; an 11-stop path guides newcomers.
   Hover a topic or a curve to read it, click to pin it; a pinned topic keeps its connections lit and links to
-  its section of the sheet. The sulfur topics and the models-and-mechanisms topics (17 of 94) carry a "state of the art" note: written from papers
+  its section of the sheet. The sulfur, nitrogen and models-and-mechanisms topics (23 of 94) carry a "state of the art" note: written from papers
   retrieved on 2026-12-01, every DOI checked at Crossref and every sentence checked against the abstracts it cites. Filters for connection type,
   evidence level and decade, and a search.
 - Three live calculators: aqueous partitioning against the effective Henry constant, S(IV) oxidation rates
@@ -26,9 +26,10 @@ web fonts come from Google Fonts. Without a network the page shows shorter plain
 - Evidence marks (established, debated, open problem) on the panels and topics where it matters.
 - Hover cards written for readers new to chemistry: short paragraphs, terms defined in each card, every equation
   on its own centred line, worked examples with the arithmetic.
-- A 3D field cloud (`cloud.html`, linked from the field map): the 94 topics as glowing point clusters around their domains
-  and parts, with the connections as curves. Rotate, zoom and pan; hover to read a topic, click to fly to it; colour by
-  part, phase or evidence. Needs WebGL; three.js comes from the jsDelivr CDN.
+- A 3D field cloud (`cloud.html`, linked from the field map): the 94 topics as glowing point clusters, each domain marked
+  by a typical glyph (H₂O, •OH, SO₄²⁻, …). Two layouts: Structure (part > domain > topic, pulled together by the
+  connections) and Axes (x where it happens, y decade, z how settled). Zooming in names every topic in view and shows
+  a group's dependencies by type with its meta information. Rotate, zoom and pan; hover to read, click to fly to a topic. Needs WebGL; three.js comes from the jsDelivr CDN.
 - A light/dark switch in the section bar (follows the system until clicked).
 - Every section folds from its title; "Collapse all" in the section bar. A card index at the end lists every
   hover card as plain text, so the page can be searched and printed.
